@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5 (2026-12-06)
+- Food Space rebuilt as a Claude artifact app (`apps/food-space/`): same versioned vault, cook mode, thermometer gates and cook log, now saved to the person's Claude account (db) with photos in assets.
+- TheMealDB and Pexels removed (artifact pages can't call outside hosts). Replaced by Claude: Kitchen (find a recipe, use what I have, paste a recipe), Tune with Claude (drafts the next version from cook notes, never overwrites), Ask while cooking, read step aloud.
+- New look: saffron and white test-kitchen binder, drawn plates instead of stock photos, a rating ladder per recipe.
+- Imports backups from the old phone app. Registry now points Food Space at the artifact; GitHub Pages kept as alt_link.
+
 ## v0.4 (2026-12-06)
 
 - Home screen layout: Today (Needs you + Running), then Tools, Life, Play zones. Folder tiles: "Kids' learning" (5 apps) and "Arcade" (6 games); open state remembered per browser; folders auto-open while searching or filtering.
