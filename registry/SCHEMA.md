@@ -1,4 +1,4 @@
-# Registry schema `canon-os.registry/0.1`
+# Registry schema `canon-os.registry/0.2`
 
 Top level
 
@@ -17,7 +17,8 @@ App
 |---|---|---|
 | `id` | string | kebab-case, stable |
 | `name` | string | Display name |
-| `group` | string | Football, Health, Learning, Home, Games (new groups are fine) |
+| `group` | string | Home screen zone: Tools, Life, Play (new zones are fine and sort after these) |
+| `folder` | string, optional | Puts the app inside a folder tile in its zone, e.g. "Arcade", "Kids' learning" |
 | `purpose` | string | One line |
 | `status` | `active` \| `planned` \| `paused` \| `retired` \| `unknown` | |
 | `link` | https URL or null | Where to open it. Only `https://` links are shown |

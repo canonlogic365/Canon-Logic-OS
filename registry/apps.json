@@ -1,5 +1,5 @@
 {
- "schema": "canon-os.registry/0.1",
+ "schema": "canon-os.registry/0.2",
  "updated": "2026-12-06",
  "updated_by": "Claude (checked each repo and artifact)",
  "notes": "Live registry for Canon Logic OS. The home screen reads this file. Claude threads edit it directly; a snapshot is committed to github.com/canonlogic365/Canon-Logic-OS (registry/apps.json) with each release. Fields marked guess:true were inferred by Claude and need Jonathon to confirm.",
@@ -31,7 +31,7 @@
   {
    "id": "team-calendar",
    "name": "Team Calendar",
-   "group": "Football",
+   "group": "Tools",
    "purpose": "Practice, game and event calendar for 1st and 10 / Junior Raiders parents and trainers.",
    "status": "planned",
    "link": null,
@@ -43,7 +43,7 @@
   {
    "id": "canon-fitness",
    "name": "Canon Fitness Pro",
-   "group": "Health",
+   "group": "Life",
    "purpose": "Training, habit and nutrition coach for your phone: lift targets, readiness check, habit streaks, calorie and protein tracking.",
    "status": "active",
    "link": "https://canonlogic365.github.io/Canon-fitness/",
@@ -56,7 +56,7 @@
   {
    "id": "learning-library",
    "name": "Canon Learning Library",
-   "group": "Learning",
+   "group": "Life",
    "purpose": "Canon Learning Library: kids' lessons and practice.",
    "status": "active",
    "link": "https://canonlogic365.github.io/Home-learning/library.html",
@@ -64,60 +64,65 @@
    "repo": "canonlogic365/Home-learning",
    "platform": "claude",
    "guess": false,
-   "alt_link": "https://claude.ai/artifact/1GTXb1ocyTvp1AVS5LMHnL"
+   "alt_link": "https://claude.ai/artifact/1GTXb1ocyTvp1AVS5LMHnL",
+   "folder": "Kids' learning"
   },
   {
    "id": "grade3-hub",
    "name": "Grade 3 Learning Hub",
-   "group": "Learning",
+   "group": "Life",
    "purpose": "Grade 3 learning hub (v0.3.x): lessons across subjects.",
    "status": "active",
    "link": "https://canonlogic365.github.io/Home-learning/",
    "data": "In the browser on each device, no accounts",
    "repo": "canonlogic365/Home-learning",
    "platform": "claude",
-   "guess": true
+   "guess": true,
+   "folder": "Kids' learning"
   },
   {
    "id": "math-studio",
    "name": "Math Studio, Grade 3",
-   "group": "Learning",
+   "group": "Life",
    "purpose": "Grade 3 math practice (GPT build v1.3.1).",
    "status": "active",
    "link": "https://claude.ai/artifact/4Qaxfg5gRUtfD3xpvsP12N",
    "data": "Unknown",
    "repo": null,
    "platform": "gpt",
-   "guess": true
+   "guess": true,
+   "folder": "Kids' learning"
   },
   {
    "id": "science-studio",
    "name": "Science Studio, Grade 3",
-   "group": "Learning",
+   "group": "Life",
    "purpose": "Grade 3 science practice (GPT build v0.6).",
    "status": "active",
    "link": "https://claude.ai/artifact/JKwvn5GoDz8yG5ZHEardsY",
    "data": "Unknown",
    "repo": null,
    "platform": "gpt",
-   "guess": true
+   "guess": true,
+   "folder": "Kids' learning"
   },
   {
    "id": "fact-lab",
    "name": "Canon Fact Lab",
-   "group": "Learning",
+   "group": "Life",
    "purpose": "Kids' math fact practice with flashcards, arrays and mystery-box problems.",
    "status": "active",
    "link": "https://claude.ai/artifact/G5QA24Pj6wczZCj3vEYQ8N",
    "data": "Unknown",
    "repo": null,
    "platform": "claude",
-   "guess": false
+   "guess": false,
+   "folder": "Kids' learning"
   },
   {
    "id": "brain-gym",
    "name": "Brain Gym",
-   "group": "Learning",
+   "group": "Life",
    "purpose": "Brain training: 11 short adaptive games across 6 skills, a daily 3-game workout and a progress profile.",
    "status": "active",
    "link": "https://canonlogic365.github.io/Brain-Gym/",
@@ -129,7 +134,7 @@
   {
    "id": "foodspace",
    "name": "Food Space",
-   "group": "Home",
+   "group": "Life",
    "purpose": "Kitchen app: recipe search, a versioned recipe vault, step-by-step cook mode with timers, and a cook log.",
    "status": "active",
    "link": "https://canonlogic365.github.io/FoodSpace-/",
@@ -141,7 +146,7 @@
   {
    "id": "planetfall",
    "name": "Planetfall",
-   "group": "Games",
+   "group": "Play",
    "purpose": "Sci-fi shooter: arena modes, missions and a 5-chapter story campaign. Desktop or phone.",
    "status": "active",
    "link": "https://canonlogic365.github.io/Planet-Fall/",
@@ -149,12 +154,13 @@
    "repo": "canonlogic365/Planet-Fall",
    "platform": "claude",
    "guess": false,
-   "alt_link": "https://claude.ai/artifact/7mjbWMPY79mX2WetoNaVeV"
+   "alt_link": "https://claude.ai/artifact/7mjbWMPY79mX2WetoNaVeV",
+   "folder": "Arcade"
   },
   {
    "id": "arrow-escape",
    "name": "Arrow Escape",
-   "group": "Games",
+   "group": "Play",
    "purpose": "Puzzle pack: Arrow Escape plus 5 more puzzle games.",
    "status": "active",
    "link": "https://canonlogic365.github.io/Arrows-2/pack/",
@@ -162,68 +168,67 @@
    "repo": "canonlogic365/Arrows-2",
    "platform": "claude",
    "guess": false,
-   "alt_link": "https://claude.ai/artifact/9icd8Wo3NPXbHAjNg9DiMz"
+   "alt_link": "https://claude.ai/artifact/9icd8Wo3NPXbHAjNg9DiMz",
+   "folder": "Arcade"
   },
   {
    "id": "nova-raid",
    "name": "Nova Raid",
-   "group": "Games",
+   "group": "Play",
    "purpose": "80s arcade-style space shooter.",
    "status": "active",
    "link": "https://claude.ai/artifact/LKbcfcsXtSAGmTAayGTtdQ",
    "data": "In the browser",
    "repo": null,
    "platform": "claude",
-   "guess": false
+   "guess": false,
+   "folder": "Arcade"
   },
   {
    "id": "skybrawl",
    "name": "Skybrawl",
-   "group": "Games",
+   "group": "Play",
    "purpose": "Platform brawler, up to 4 fighters.",
    "status": "active",
    "link": "https://claude.ai/artifact/73JpyhLawpKXPrz11U1yB1",
    "data": "In the browser",
    "repo": null,
    "platform": "claude",
-   "guess": false
+   "guess": false,
+   "folder": "Arcade"
   },
   {
    "id": "bunker-z",
    "name": "Bunker Z",
-   "group": "Games",
+   "group": "Play",
    "purpose": "Round-based zombie survival shooter in a 3D bunker.",
    "status": "active",
    "link": "https://claude.ai/artifact/HLHACHymRD9yTL1ZmyhwCN",
    "data": "In the browser",
    "repo": null,
    "platform": "claude",
-   "guess": false
+   "guess": false,
+   "folder": "Arcade"
   },
   {
    "id": "squad-clash",
    "name": "Squad Clash",
-   "group": "Games",
+   "group": "Play",
    "purpose": "Cartoon team shooter on a 3D island.",
    "status": "active",
    "link": "https://claude.ai/artifact/9CnHaxsFcP8XXQuJLRLV9f",
    "data": "In the browser",
    "repo": null,
    "platform": "claude",
-   "guess": false
+   "guess": false,
+   "folder": "Arcade"
   }
  ],
- "running": [
-  {
-   "title": "Rearrange the home screen",
-   "detail": "Today, Tools, Life and Play zones with an Arcade folder",
-   "since": "2026-12-06"
-  }
- ],
+ "running": [],
  "needs_you": [
   {
-   "title": "Review the dev docs PR",
-   "detail": "README, architecture, decisions and registry schema in the Canon-Logic-OS repo.",
+   "title": "Review and merge the Canon OS PR",
+   "detail": "v0.1 to v0.3: registry, Command Deck, Verba Studio, Canon Mail, new layout.",
    "link": "https://github.com/canonlogic365/Canon-Logic-OS/pull/1"
   },
   {

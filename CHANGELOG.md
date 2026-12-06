@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4 (2026-12-06)
+
+- Home screen layout: Today (Needs you + Running), then Tools, Life, Play zones. Folder tiles: "Kids' learning" (5 apps) and "Arcade" (6 games); open state remembered per browser; folders auto-open while searching or filtering.
+- Registry schema 0.2: `group` is now the zone; new optional `folder` field.
+
 ## v0.3 (2026-12-06)
 
 - New app: Canon Mail (`apps/mail/`). Gmail via the connector (search_threads, get_thread, create_draft, send_message), thread summaries and reply drafts by Claude in the page, send behind an inline confirm.

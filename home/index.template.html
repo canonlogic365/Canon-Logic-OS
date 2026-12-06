@@ -761,6 +761,16 @@
       color: var(--accent);
     }
 
+    /* Folders */
+    button.app-tile { font: inherit; text-align: left; cursor: pointer; width: 100%; }
+    .folder-tile { border-style: solid; border-color: var(--border-strong); }
+    .folder-tile:hover { background: var(--surface-hover); }
+    .folder-minis { width: 44px; height: 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; flex-shrink: 0; }
+    .folder-minis span { display: grid; place-items: center; font: 700 0.62rem var(--font-display); background: rgba(148, 163, 184, 0.16); border-radius: 5px; }
+    .folder-open { grid-column: 1 / -1; display: grid; grid-template-columns: inherit; gap: 14px; padding: 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); background: rgba(13, 19, 33, 0.45); }
+    @media (min-width: 600px) { .folder-open { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .folder-open { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
     /* Wallpaper Modal / Drawer */
     .modal-backdrop {
       position: fixed;
@@ -916,7 +926,8 @@
     </header>
 
     <main>
-      <section class="command-grid" aria-label="Command status">
+      <div class="group-header"><span class="group-dot" style="background:#F59E0B"></span><h2 class="group-title">Today</h2></div>
+      <section class="command-grid" aria-label="Today">
         <section class="panel panel-needs" aria-labelledby="needsHeading">
           <div class="panel-header">
             <h2 class="panel-title" id="needsHeading">Needs You</h2>
@@ -988,14 +999,15 @@
     (function () {
       "use strict";
 
-      const GROUP_ORDER = ["Football", "Health", "Learning", "Home", "Games"];
+      const GROUP_ORDER = ["Tools", "Life", "Play"];
       const GROUP_COLORS = {
-        Football: "#22C55E",
-        Health: "#F43F5E",
-        Learning: "#38BDF8",
-        Home: "#A78BFA",
-        Games: "#F97316"
+        Tools: "#38BDF8",
+        Life: "#22C55E",
+        Play: "#F97316"
       };
+      const openFolders = new Set();
+      try { JSON.parse(localStorage.getItem("canon_os_open_folders") || "[]").forEach(function (f) { openFolders.add(String(f)); }); } catch (e) {}
+      function saveFolders() { try { localStorage.setItem("canon_os_open_folders", JSON.stringify(Array.from(openFolders))); } catch (e) {} }
       const STATUS_ORDER = ["all", "active", "planned", "unknown", "paused", "retired"];
       const STORAGE_KEY = "canon_logic_os_wallpaper_v1";
 
@@ -1301,7 +1313,7 @@
           const grid = document.createElement("div");
           grid.className = "app-grid";
 
-          apps.forEach(function (app) {
+          function makeTile(app) {
             const hasLink = isSafeHttps(app.link);
             const status = (typeof app.status === "string" ? app.status.toLowerCase() : "unknown");
             const isPlanned = status === "planned";
@@ -1374,7 +1386,72 @@
 
             tile.appendChild(top);
             tile.appendChild(footer);
-            grid.appendChild(tile);
+            return tile;
+          }
+
+          const loose = apps.filter(function (a) { return !a.folder; });
+          const folders = new Map();
+          apps.forEach(function (a) {
+            if (!a.folder) return;
+            const f = String(a.folder);
+            if (!folders.has(f)) folders.set(f, []);
+            folders.get(f).push(a);
+          });
+          loose.forEach(function (a) { grid.appendChild(makeTile(a)); });
+          const expandAll = !!q || activeStatus !== "all";
+          folders.forEach(function (list, fname) {
+            const isOpen = expandAll || openFolders.has(fname);
+            const ft = document.createElement("button");
+            ft.type = "button";
+            ft.className = "app-tile folder-tile";
+            ft.setAttribute("aria-expanded", isOpen ? "true" : "false");
+            const top = document.createElement("div");
+            top.className = "tile-top";
+            const minis = document.createElement("div");
+            minis.className = "folder-minis";
+            minis.setAttribute("aria-hidden", "true");
+            list.slice(0, 4).forEach(function (a) {
+              const m = document.createElement("span");
+              m.textContent = getMonogram(a.name);
+              m.style.color = color;
+              minis.appendChild(m);
+            });
+            const heads = document.createElement("div");
+            heads.className = "tile-headings";
+            const nm = document.createElement("h3");
+            nm.className = "tile-name";
+            nm.textContent = fname;
+            const pp = document.createElement("p");
+            pp.className = "tile-purpose";
+            pp.textContent = list.map(function (a) { return a.name; }).join(", ");
+            heads.appendChild(nm);
+            heads.appendChild(pp);
+            top.appendChild(minis);
+            top.appendChild(heads);
+            const foot = document.createElement("div");
+            foot.className = "tile-footer";
+            const b = document.createElement("span");
+            b.className = "badge badge-platform";
+            b.textContent = list.length + " apps";
+            const h = document.createElement("span");
+            h.className = "link-hint";
+            h.textContent = isOpen ? "Close folder" : "Open folder";
+            foot.appendChild(b);
+            foot.appendChild(h);
+            ft.appendChild(top);
+            ft.appendChild(foot);
+            ft.addEventListener("click", function () {
+              if (openFolders.has(fname)) openFolders.delete(fname); else openFolders.add(fname);
+              saveFolders();
+              renderApps();
+            });
+            grid.appendChild(ft);
+            if (isOpen) {
+              const sub = document.createElement("div");
+              sub.className = "folder-open";
+              list.forEach(function (a) { sub.appendChild(makeTile(a)); });
+              grid.appendChild(sub);
+            }
           });
 
           section.appendChild(grid);

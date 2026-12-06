@@ -6,6 +6,8 @@ Newest first. Status: Decided (Jonathon said so), Proposed (Claude's call, open 
 
 | # | Decision | Status | Why |
 |---|---|---|---|
+| D9 | Home screen arranged by what you do (Today, Tools, Life, Play) with games and kids' learning in folders | Decided | Jonathon: games shouldn't dominate; practical tools first |
+| D8 | Next apps: Verba Studio, Canon Mail (Gmail connector, send behind confirm), in that order | Decided | Jonathon chose a, b, c in order |
 | D7 | Main home screen is the Gemini-designed Command Deck (option B), wired by Claude | Decided | Jonathon picked it; scored 7.8 vs 7.0 for option A (A had a CSS class collision) |
 | D6 | Wallpaper choice is saved into the page itself (artifact capability); uploaded photos go to artifact assets, not the public repo | Proposed | Sticks across devices without a database; keeps personal photos out of GitHub |
 | D5 | Don't port the old boot sequence or the ALIGN > TI-22 > MPML > CMB > Context Guard load order | Decided (coordinator brief) | v0.1 stays small; old "load canon" phrasing tripped Claude's injection defenses |
