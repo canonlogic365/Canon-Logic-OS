@@ -2,6 +2,7 @@
 
 ## v0.3 (2026-12-06)
 
+- New app: Canon Mail (`apps/mail/`). Gmail via the connector (search_threads, get_thread, create_draft, send_message), thread summaries and reply drafts by Claude in the page, send behind an inline confirm.
 - New app: Verba Studio (`apps/verba-studio/`). Restyle into 8 voices, translate into 16 languages (Claude in the page, Verba Omni v3 rules), and a scanner ported line-for-line from `verba_real_scanner_v4.py` (same score on a test text: 78/100, all 11 signals match).
 - Registry: all apps verified against repos and artifacts; GitHub Pages links added.
 

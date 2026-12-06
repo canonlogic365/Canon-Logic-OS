@@ -17,6 +17,18 @@
    "guess": false
   },
   {
+   "id": "mail",
+   "name": "Canon Mail",
+   "group": "Tools",
+   "purpose": "Your Gmail: read threads, summarize, and draft replies in your voice. Sends only after you confirm.",
+   "status": "active",
+   "link": "https://claude.ai/artifact/YWPGuv638uv5V3yK567guT",
+   "data": "Gmail (your connector); nothing stored in the page",
+   "repo": "canonlogic365/Canon-Logic-OS",
+   "platform": "claude",
+   "guess": false
+  },
+  {
    "id": "team-calendar",
    "name": "Team Calendar",
    "group": "Football",
@@ -203,8 +215,8 @@
  ],
  "running": [
   {
-   "title": "Build Mail app",
-   "detail": "Inbox and Verba-voiced drafts via your Gmail",
+   "title": "Rearrange the home screen",
+   "detail": "Today, Tools, Life and Play zones with an Arcade folder",
    "since": "2026-12-06"
   }
  ],
