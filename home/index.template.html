@@ -59,18 +59,61 @@ a.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
 .empty{color:var(--soft);padding:20px 0}
 footer.band{color:var(--soft);font-size:14px;border-top:1px solid var(--line);margin-top:24px}
 footer code{font-size:13px}
+/* wallpaper */
+#wall{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center}
+#scrim{position:fixed;inset:0;z-index:-1;background:var(--bg);opacity:0;pointer-events:none}
+body{position:relative;z-index:0;background:transparent}
+html{background:var(--bg)}
+body.walled header.band>div,body.walled h3,body.walled footer.band{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:10px}
+body.walled header.band>div{padding:10px 14px}
+body.walled h3{display:inline-flex;padding:4px 12px}
+body.walled footer.band{border-top:0}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+dialog{border:0;border-radius:14px;padding:0;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 24px));box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dlg{padding:20px}
+.dlg h2{margin:0 0 4px;font-size:20px}
+.dlg p{margin:0 0 14px;color:var(--soft);font-size:14px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.sw button{height:72px;padding:0;border-radius:10px;border:2px solid var(--line);background-size:cover;background-position:center;position:relative;overflow:hidden}
+.sw button span{position:absolute;left:0;right:0;bottom:0;font-size:13px;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;text-align:left}
+.sw button[aria-pressed=true]{border-color:var(--brick);box-shadow:0 0 0 2px var(--brick)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.row label{font-size:14px}
+input[type=range]{flex:1 1 160px;accent-color:var(--brick);min-height:44px}
+.up{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px dashed var(--soft);border-radius:8px;cursor:pointer;font-size:15px}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+.up:focus-within{outline:3px solid var(--brick);outline-offset:2px}
+.acts{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#wmsg{font-size:14px;color:var(--soft);min-height:1.5em;margin-top:8px}
 @media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}a.tile:hover{transform:none}}
 </style>
 </head>
 <body>
+<div id="wall" aria-hidden="true"></div><div id="scrim" aria-hidden="true"></div>
 <header class="band">
   <div>
     <h1>Canon Logic OS</h1>
     <div class="meta"><span id="src"><span class="dot"></span>Loading registry…</span><span id="upd"></span></div>
   </div>
-  <button id="reload" type="button">Refresh from registry</button>
+  <div class="hbtns"><button id="wbtn" type="button">Wallpaper</button><button id="reload" type="button">Refresh from registry</button></div>
 </header>
+
+<dialog id="wdlg" aria-labelledby="wh">
+  <div class="dlg">
+    <h2 id="wh">Wallpaper</h2>
+    <p>Pick one, or use your own photo. Tiles stay on solid cards so they're readable either way.</p>
+    <div class="sw" id="sw" role="group" aria-label="Wallpapers"></div>
+    <div class="row">
+      <label class="up">Use my own photo<input type="file" id="wfile" accept="image/*"></label>
+    </div>
+    <div class="row"><label for="dim">Dim</label><input type="range" id="dim" min="0" max="85" step="5"><span id="dimv"></span></div>
+    <div id="wmsg" role="status"></div>
+    <div class="acts"><button type="button" id="wcancel">Cancel</button><button type="button" id="wsave" class="pri">Save wallpaper</button></div>
+  </div>
+</dialog>
 
 <section class="band top">
   <div class="sheet" aria-labelledby="ny"><h2 id="ny">Needs you <span id="nyc"></span></h2><ol id="needs"></ol></div>
@@ -91,6 +134,7 @@ footer code{font-size:13px}
 </footer>
 
 <script type="application/json" id="snapshot">__SNAPSHOT__</script>
+<script type="application/json" id="settings">{"wallpaper":"none","dim":35}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -163,6 +207,92 @@ async function loadLive(){
   setSource(false,'Could not read live registry, showing built-in snapshot');
 }
 $('#reload').addEventListener('click',loadLive);
+
+/* ---------- wallpaper ---------- */
+const svgUrl=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
+const field=svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="#2f6b3a"/><rect width="120" height="240" fill="#2a6234"/><rect x="0" width="3" height="240" fill="#e9efe6" opacity=".75"/><g fill="#e9efe6" opacity=".55"><rect x="58" y="20" width="2" height="12"/><rect x="58" y="110" width="2" height="12"/><rect x="58" y="200" width="2" height="12"/><rect x="178" y="20" width="2" height="12"/><rect x="178" y="110" width="2" height="12"/><rect x="178" y="200" width="2" height="12"/></g></svg>');
+const grid=svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="#1d3f73"/><path d="M48 0H0V48" fill="none" stroke="#5f86c4" stroke-opacity=".45"/><path d="M24 0V48M0 24H48" stroke="#5f86c4" stroke-opacity=".18"/></svg>');
+const dots=svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"><rect width="22" height="22" fill="#d9d4cc"/><circle cx="11" cy="11" r="1.6" fill="#8d857a"/></svg>');
+const PRESETS=[
+ {id:'none',name:'None',css:'none'},
+ {id:'field',name:'Field',css:field+' center/auto'},
+ {id:'raiders',name:'Game night',css:'radial-gradient(120% 80% at 20% 0%,#c8371e 0%,#5a1a10 45%,#120c0a 100%)'},
+ {id:'dusk',name:'Dusk',css:'linear-gradient(160deg,#f3b562 0%,#d9643a 38%,#5b2a4e 72%,#1c1530 100%)'},
+ {id:'blueprint',name:'Blueprint',css:grid+' center/auto'},
+ {id:'paper',name:'Pinboard',css:dots+' center/auto'},
+ {id:'slate',name:'Slate',css:'linear-gradient(180deg,#3a4048 0%,#1b1e22 100%)'}
+];
+const LKEY='cos-wallpaper';
+const idOk=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(s);
+let saved={wallpaper:'none',dim:35};
+try{Object.assign(saved,JSON.parse($('#settings').textContent))}catch(e){}
+try{const l=JSON.parse(localStorage.getItem(LKEY)||'null');if(l&&l.wallpaper)saved=l}catch(e){}
+let draft={...saved},pendingBlob=null;
+
+function wallCss(w){
+  if(!w||w==='none')return 'none';
+  const p=PRESETS.find(x=>x.id===w);if(p)return p.css;
+  if(w.startsWith('asset:')&&idOk(w.slice(6)))return 'url("/_blob/'+w.slice(6)+'") center/cover';
+  if(w.startsWith('data:image/'))return 'url("'+w.replace(/"/g,'%22')+'") center/cover';
+  return 'none';
+}
+function applyWall(s){
+  const css=wallCss(s.wallpaper);
+  $('#wall').style.background=css==='none'?'':css;
+  if(css!=='none'&&!/center\/auto/.test(css))$('#wall').style.backgroundSize='cover';
+  $('#scrim').style.opacity=css==='none'?0:(Number(s.dim)||0)/100;
+  document.body.classList.toggle('walled',css!=='none');
+}
+function renderSw(){
+  const custom=draft.wallpaper&&!PRESETS.some(p=>p.id===draft.wallpaper);
+  $('#sw').innerHTML=PRESETS.map(p=>'<button type="button" data-w="'+p.id+'" aria-pressed="'+(draft.wallpaper===p.id)+'" style="background:'+(p.css==='none'?'var(--bg)':esc(p.css))+'"><span>'+esc(p.name)+'</span></button>').join('')
+   +(custom?'<button type="button" data-w="__custom" aria-pressed="true" id="cust"><span>My photo</span></button>':'');
+  const c=$('#cust');if(c){const css=wallCss(draft.wallpaper);c.style.background=css;}
+  $('#dim').value=draft.dim;$('#dimv').textContent=draft.dim+'%';
+}
+const wdlg=$('#wdlg');
+$('#wbtn').addEventListener('click',()=>{draft={...saved};pendingBlob=null;$('#wmsg').textContent='';renderSw();
+  if(wdlg.showModal)wdlg.showModal();else wdlg.setAttribute('open','')});
+function closeDlg(){if(wdlg.close)wdlg.close();else wdlg.removeAttribute('open')}
+$('#wcancel').addEventListener('click',()=>{applyWall(saved);closeDlg()});
+wdlg.addEventListener('cancel',()=>applyWall(saved));
+$('#sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.w==='__custom')return;draft.wallpaper=b.dataset.w;pendingBlob=null;renderSw();applyWall(draft)});
+$('#dim').addEventListener('input',e=>{draft.dim=Number(e.target.value);$('#dimv').textContent=draft.dim+'%';applyWall(draft)});
+
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,2400/Math.max(img.width,img.height));const c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',.85)};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('read'))};img.src=u})}
+$('#wfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(!f.type.startsWith('image/')){$('#wmsg').textContent='That file is not an image.';return}
+  $('#wmsg').textContent='Preparing photo…';
+  try{pendingBlob=await shrink(f);const r=new FileReader();r.onload=()=>{draft.wallpaper=r.result;renderSw();applyWall(draft);$('#wmsg').textContent='Preview ready. Save to keep it.'};r.readAsDataURL(pendingBlob)}
+  catch(x){$('#wmsg').textContent='Could not open that image. Try a JPEG or PNG.'}});
+
+async function publishSettings(s){
+  const art=await claude.use('artifact').catch(()=>null);if(!art)return false;
+  let src=null;
+  for(const p of ['index.html',location.pathname]){try{const r=await fetch(p,{cache:'no-store'});if(r.ok){const t=await r.text();if(/^<!DOCTYPE html>/i.test(t)&&t.includes('id="settings"')){src=t;break}}}catch(e){}}
+  if(!src)return false;
+  const json=JSON.stringify({wallpaper:s.wallpaper,dim:s.dim}).replace(/</g,'\\u003c');
+  const html=src.replace(/(<script type="application\/json" id="settings">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+  try{await art.publish(html);return true}catch(e){return false}
+}
+$('#wsave').addEventListener('click',async()=>{
+  const btn=$('#wsave');btn.disabled=true;$('#wmsg').textContent='Saving…';
+  const s={...draft};
+  if(pendingBlob){
+    const assets=await claude.use('assets').catch(()=>null);
+    if(assets){try{const up=await assets.upload(pendingBlob);if(idOk(up.id))s.wallpaper='asset:'+up.id}catch(e){}}
+  }
+  let where='this browser only';
+  if(!s.wallpaper.startsWith('data:')&&await publishSettings(s)){where='everywhere you open it';try{localStorage.removeItem(LKEY)}catch(e){}}
+  else{try{localStorage.setItem(LKEY,JSON.stringify(s))}catch(e){where='this visit only (storage blocked)'}}
+  saved=s;applyWall(saved);btn.disabled=false;$('#wmsg').textContent='Saved for '+where+'.';
+  setTimeout(closeDlg,900);
+});
+applyWall(saved);
 if(window.claude&&claude.use)window.addEventListener('load',()=>setTimeout(loadLive,300));
 }
 </script>

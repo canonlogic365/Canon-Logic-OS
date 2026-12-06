@@ -6,6 +6,7 @@ Newest first. Status: Decided (Jonathon said so), Proposed (Claude's call, open 
 
 | # | Decision | Status | Why |
 |---|---|---|---|
+| D6 | Wallpaper choice is saved into the page itself (artifact capability); uploaded photos go to artifact assets, not the public repo | Proposed | Sticks across devices without a database; keeps personal photos out of GitHub |
 | D5 | Don't port the old boot sequence or the ALIGN > TI-22 > MPML > CMB > Context Guard load order | Decided (coordinator brief) | v0.1 stays small; old "load canon" phrasing tripped Claude's injection defenses |
 | D4 | Live registry in Claude project files, snapshot in this repo | Proposed | Only place the home screen artifact can read live; repo gives GPT a public copy and history |
 | D3 | "Running" and "Needs you" are registry lists, maintained by Claude | Proposed | No API exposes thread state to an artifact |
