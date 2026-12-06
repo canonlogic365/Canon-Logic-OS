@@ -41,6 +41,18 @@
       "guess": false
     },
     {
+      "id": "classroom",
+      "name": "Masterclass Classroom",
+      "group": "Tools",
+      "purpose": "Virtual classroom that runs Canon Masterclass Protocol v1.2.1: source brief, one section at a time, controlled rep or mini test graded /10, Clean Notes, ledger, CI-Lock capstone, protocol-coloured diagrams.",
+      "status": "active",
+      "link": "https://claude.ai/artifact/W6gev6DnELFqc1ckS93m2Y",
+      "data": "Your Claude account (artifact db, private per person). Sources from Google Drive, PC (Desktop Commander), upload or paste.",
+      "platform": "claude-artifact",
+      "source": "apps/classroom/index.html",
+      "guess": false
+    },
+    {
       "id": "canon-fitness",
       "name": "Canon Fitness Pro",
       "group": "Life",
