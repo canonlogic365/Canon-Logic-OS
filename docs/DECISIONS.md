@@ -1,0 +1,13 @@
+# Decision log
+
+Newest first. Status: Decided (Jonathon said so), Proposed (Claude's call, open to change), Guess (inferred, needs checking).
+
+## 2026-12-06
+
+| # | Decision | Status | Why |
+|---|---|---|---|
+| D5 | Don't port the old boot sequence or the ALIGN > TI-22 > MPML > CMB > Context Guard load order | Decided (coordinator brief) | v0.1 stays small; old "load canon" phrasing tripped Claude's injection defenses |
+| D4 | Live registry in Claude project files, snapshot in this repo | Proposed | Only place the home screen artifact can read live; repo gives GPT a public copy and history |
+| D3 | "Running" and "Needs you" are registry lists, maintained by Claude | Proposed | No API exposes thread state to an artifact |
+| D2 | First planned app: Team Calendar for 1st and 10 / Junior Raiders | Decided | Parents and trainers are the first real users |
+| D1 | This repo holds the dev package (docs, schema, changelog, home screen source) | Decided | Matches how the other Canon apps are tracked |

@@ -1,0 +1,30 @@
+{
+  "schema": "canon-os.registry/0.1",
+  "updated": "2026-12-06",
+  "updated_by": "Claude (Build Canon Logic OS home screen thread)",
+  "notes": "Live registry for Canon Logic OS. The home screen reads this file. Claude threads edit it directly; a snapshot is committed to github.com/canonlogic365/Canon-Logic-OS (registry/apps.json) with each release. Fields marked guess:true were inferred by Claude and need Jonathon to confirm.",
+  "apps": [
+    {"id":"team-calendar","name":"Team Calendar","group":"Football","purpose":"Practice, game and event calendar for 1st and 10 / Junior Raiders parents and trainers.","status":"planned","link":null,"data":"Not decided. Kids' and parents' info must not go in the public repo.","repo":null,"platform":"claude","guess":false},
+    {"id":"canon-fitness","name":"Canon Fitness Pro","group":"Health","purpose":"Adaptive training, nutrition and habit app.","status":"active","link":"https://claude.ai/artifact/NF95fYS5TWRFitRdWTS6EQ","data":"Unknown, check the app","repo":"canonlogic365/Canon-fitness","platform":"claude","guess":true},
+    {"id":"learning-library","name":"Canon Learning Library","group":"Learning","purpose":"Kids' home learning hub.","status":"active","link":"https://claude.ai/artifact/1GTXb1ocyTvp1AVS5LMHnL","data":"Unknown, check the app","repo":"canonlogic365/Home-learning","platform":"claude","guess":true},
+    {"id":"math-studio","name":"Math Studio, Grade 3","group":"Learning","purpose":"Grade 3 math practice (GPT build v1.3.1).","status":"active","link":"https://claude.ai/artifact/4Qaxfg5gRUtfD3xpvsP12N","data":"Unknown","repo":"canonlogic365/Home-learning","platform":"gpt","guess":true},
+    {"id":"science-studio","name":"Science Studio, Grade 3","group":"Learning","purpose":"Grade 3 science practice (GPT build v0.6).","status":"active","link":"https://claude.ai/artifact/JKwvn5GoDz8yG5ZHEardsY","data":"Unknown","repo":"canonlogic365/Home-learning","platform":"gpt","guess":true},
+    {"id":"fact-lab","name":"Canon Fact Lab","group":"Learning","purpose":"Fact practice.","status":"active","link":"https://claude.ai/artifact/G5QA24Pj6wczZCj3vEYQ8N","data":"Unknown","repo":null,"platform":"claude","guess":true},
+    {"id":"brain-gym","name":"Brain Gym","group":"Learning","purpose":"Unknown, repo only.","status":"unknown","link":null,"data":"Unknown","repo":"canonlogic365/Brain-Gym","platform":"unknown","guess":true},
+    {"id":"foodspace","name":"FoodSpace","group":"Home","purpose":"Unknown, repo only.","status":"unknown","link":null,"data":"Unknown","repo":"canonlogic365/FoodSpace-","platform":"unknown","guess":true},
+    {"id":"planetfall","name":"Planetfall","group":"Games","purpose":"Hybrid shooter game.","status":"active","link":"https://claude.ai/artifact/7mjbWMPY79mX2WetoNaVeV","data":"In the browser","repo":"canonlogic365/Planet-Fall","platform":"claude","guess":true},
+    {"id":"arrow-escape","name":"Arrow Escape","group":"Games","purpose":"Puzzle game.","status":"active","link":"https://claude.ai/artifact/9icd8Wo3NPXbHAjNg9DiMz","data":"In the browser","repo":"canonlogic365/Arrows-2","platform":"claude","guess":true},
+    {"id":"nova-raid","name":"Nova Raid","group":"Games","purpose":"Game.","status":"active","link":"https://claude.ai/artifact/LKbcfcsXtSAGmTAayGTtdQ","data":"In the browser","repo":null,"platform":"claude","guess":true},
+    {"id":"skybrawl","name":"Skybrawl","group":"Games","purpose":"Game.","status":"active","link":"https://claude.ai/artifact/73JpyhLawpKXPrz11U1yB1","data":"In the browser","repo":null,"platform":"claude","guess":true},
+    {"id":"bunker-z","name":"Bunker Z","group":"Games","purpose":"Game.","status":"active","link":"https://claude.ai/artifact/HLHACHymRD9yTL1ZmyhwCN","data":"In the browser","repo":null,"platform":"claude","guess":true},
+    {"id":"squad-clash","name":"Squad Clash","group":"Games","purpose":"Game.","status":"active","link":"https://claude.ai/artifact/9CnHaxsFcP8XXQuJLRLV9f","data":"In the browser","repo":null,"platform":"claude","guess":true}
+  ],
+  "running": [
+    {"title":"Build Canon Logic OS home screen","detail":"Registry, home screen and dev docs, v0.1","since":"2026-12-06"}
+  ],
+  "needs_you": [
+    {"title":"Review the dev docs PR","detail":"README, architecture, decisions and registry schema in the Canon-Logic-OS repo.","link":"https://github.com/canonlogic365/Canon-Logic-OS/pulls"},
+    {"title":"Confirm the guessed app details","detail":"Most purposes, statuses and repo links were inferred by Claude. Brain Gym and FoodSpace have no app link."},
+    {"title":"Decide where team calendar data lives","detail":"It will hold kids' and parents' info, so not the public repo."}
+  ]
+}
