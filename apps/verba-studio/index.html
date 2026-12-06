@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verba Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm editor's desk; plain, direct, no hype.
+   IDEA: a copy editor's proof sheet, marked up in non-photo blue pencil.
+   PICTURE: the two sheets themselves, your draft and the clean version, with blue marks on flagged sentences.
+   COLOUR and TYPE: paper white, ink black, editor blue #1f4fd1, one warm flag colour; Newsreader for the writing, Plex Sans for controls.
+   LAYOUT: mode tabs, then draft and result side by side; stacks under 860px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f2ef,#121314);--paper:light-dark(#fff,#1b1c1f);--ink:light-dark(#16171a,#ecebe7);--soft:light-dark(#5c5f66,#a2a5ab);
+--line:light-dark(#d9d7d1,#33353a);--blue:light-dark(#1f4fd1,#7d9dff);--blueBg:light-dark(#e8eeff,#1f2846);
+--flag:light-dark(#b4441c,#ff9a6e);--flagBg:light-dark(#fdeee6,#3a2219);--ok:light-dark(#1f7a4d,#6fd3a2);--chip:light-dark(#eeede9,#26282c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 60px}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h1{font:700 clamp(32px,4.6vw,46px)/1.05 Newsreader,Georgia,serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--blue)}
+.sub{color:var(--soft);margin:4px 0 0;font-size:15px}
+.tabs{display:flex;gap:4px;background:var(--chip);padding:4px;border-radius:12px}
+.tabs button{border:0;background:none;font:600 15px "IBM Plex Sans";color:var(--soft);min-height:44px;padding:0 16px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+button,select,textarea{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.controls[hidden]{display:none}
+.lbl{font-size:13px;color:var(--soft);font-weight:600;margin-right:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--paper);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:0 12px;font-size:16px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(0,0,0,.05);display:flex;flex-direction:column;min-height:440px}
+.sheet h2{font:600 13px "IBM Plex Sans";color:var(--soft);margin:0;padding:12px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sheet h2 b{color:var(--ink);font-size:15px}
+textarea{flex:1;border:0;resize:vertical;min-height:360px;padding:18px;background:transparent;font:18px/1.65 Newsreader,Georgia,serif}
+textarea::placeholder{color:var(--soft)}
+.out{flex:1;padding:18px;font:18px/1.65 Newsreader,Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;min-height:360px}
+.out.empty{color:var(--soft);font:15px/1.6 "IBM Plex Sans"}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.bar .meta{margin-left:auto;font-size:13px;color:var(--soft);white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600;font-size:15px}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.5;cursor:default}
+/* scan report */
+.report{margin-top:22px;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px}
+.report[hidden]{display:none}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 10px;font:600 16px "IBM Plex Sans"}
+.score{display:flex;align-items:baseline;gap:8px}
+.score b{font:700 clamp(48px,7vw,64px)/1 Newsreader,serif}
+.score span{color:var(--soft)}
+.meter{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--ok),#d9b23a,var(--flag));position:relative;margin:12px 0 6px}
+.meter i{position:absolute;top:-5px;width:4px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+.sig{display:grid;grid-template-columns:minmax(0,1fr) 90px 40px;gap:4px 10px;align-items:center;font-size:14px;padding:5px 0;border-top:1px solid var(--line)}
+.sig:first-of-type{border-top:0}
+.sig .track{height:7px;background:var(--chip);border-radius:4px;overflow:hidden}
+.sig .track i{display:block;height:100%;background:var(--blue)}
+.sig .pts{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.sig small{grid-column:1/-1;color:var(--soft);font-size:12.5px}
+.fixes{margin:0;padding-left:18px;font-size:14.5px}
+.fixes li{margin:4px 0}
+.marked{font:17px/1.75 Newsreader,Georgia,serif}
+.marked mark{background:none;color:inherit;border-bottom:2px solid var(--blue);cursor:help;padding:0 1px}
+.marked mark.hi{background:var(--flagBg);border-bottom-color:var(--flag)}
+.marked mark.mid{background:var(--blueBg)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-bottom:8px}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:-1px;border-bottom:2px solid var(--blue)}
+.legend .h::before{background:var(--flagBg);border-color:var(--flag)}.legend .m::before{background:var(--blueBg)}
+#why{font-size:14px;color:var(--soft);min-height:1.5em;margin-top:8px}
+.status{font-size:14px;color:var(--soft);min-height:1.4em;margin:10px 2px 0}
+.status.err{color:var(--flag)}
+.compare{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.pill{border-radius:999px;padding:2px 10px;background:var(--chip);font-weight:600;white-space:nowrap}
+footer{margin-top:28px;font-size:13.5px;color:var(--soft);max-width:80ch}
+@media(max-width:860px){.desk,.report{grid-template-columns:minmax(0,1fr)}.sheet{min-height:0}textarea,.out{min-height:220px}}
+@media(prefers-reduced-motion:no-preference){.out.fresh{animation:fade .4s ease}@keyframes fade{from{opacity:.3}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Verba <span>Studio</span></h1><p class="sub">Rewrite in a real human voice, check how machine-like it reads, or translate it.</p></div>
+  <div class="tabs" role="tablist" aria-label="Mode">
+    <button role="tab" id="t-restyle" aria-selected="true" data-mode="restyle">Restyle</button>
+    <button role="tab" id="t-scan" aria-selected="false" data-mode="scan">Scan</button>
+    <button role="tab" id="t-translate" aria-selected="false" data-mode="translate">Translate</button>
+  </div>
+</header>
+
+<div class="controls" id="c-restyle">
+  <span class="lbl">Voice</span><div class="chips" id="styles" role="group" aria-label="Voice"></div>
+  <span class="lbl">Change</span><div class="chips" id="depth" role="group" aria-label="How much to change">
+    <button type="button" data-d="light" aria-pressed="false">Light touch</button>
+    <button type="button" data-d="full" aria-pressed="true">Full rewrite</button>
+  </div>
+</div>
+<div class="controls" id="c-translate" hidden>
+  <label class="lbl" for="lang">Into</label>
+  <select id="lang"></select>
+  <span class="lbl">Voice</span><div class="chips" id="tstyles" role="group" aria-label="Voice for translation"></div>
+</div>
+<div class="controls" id="c-scan" hidden>
+  <span class="lbl">Runs on this device with fixed rules from Verba Real Scanner v4. Nothing is sent anywhere.</span>
+</div>
+
+<div class="desk">
+  <section class="sheet" aria-labelledby="in-h">
+    <h2 id="in-h"><b>Your draft</b><span id="wc">0 words</span></h2>
+    <textarea id="src" placeholder="Paste or type your draft here." aria-label="Your draft"></textarea>
+    <div class="bar">
+      <button class="btn pri" id="go" type="button">Restyle</button>
+      <button class="btn" id="scanIn" type="button">Scan draft</button>
+      <button class="btn" id="clear" type="button">Clear</button>
+    </div>
+  </section>
+  <section class="sheet" aria-labelledby="out-h">
+    <h2 id="out-h"><b id="outTitle">Clean version</b><span class="compare" id="cmp"></span></h2>
+    <div class="out empty" id="out" aria-live="polite">Your rewritten text shows up here.</div>
+    <div class="bar">
+      <button class="btn" id="copy" type="button" disabled>Copy</button>
+      <button class="btn" id="use" type="button" disabled>Use as draft</button>
+      <button class="btn" id="scanOut" type="button" disabled>Scan this</button>
+      <button class="btn" id="stop" type="button" hidden>Stop</button>
+      <span class="meta" id="outMeta"></span>
+    </div>
+  </section>
+</div>
+<p class="status" id="status" role="status"></p>
+
+<section class="report" id="report" hidden aria-labelledby="rep-h">
+  <div>
+    <div class="card">
+      <h3 id="rep-h">Machine-like score</h3>
+      <div class="score"><b id="ai">0</b><span>/ 100 <span id="which"></span></span></div>
+      <div class="meter" aria-hidden="true"><i id="needle"></i></div>
+      <div class="scale"><span>Reads human</span><span>Mixed</span><span>Reads machine</span></div>
+      <p class="note" id="rel"></p>
+      <p class="note">A pattern guess from surface features, not proof of who wrote it. Scores are capped at 5 and 95 for that reason.</p>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Quick fixes</h3><ul class="fixes" id="fixes"></ul></div>
+  </div>
+  <div>
+    <div class="card"><h3>Marked sentences</h3>
+      <div class="legend"><span class="h">Strong pattern</span><span class="m">Some pattern</span><span>Light</span></div>
+      <div class="marked" id="marked"></div><p id="why">Tap a marked sentence to see why.</p></div>
+    <div class="card" style="margin-top:14px"><h3>Signals</h3><div id="sigs"></div></div>
+  </div>
+</section>
+
+<footer>Restyle and Translate ask Claude using your own Claude account. Scan runs on this device and needs nothing. Built from Verba Omni v3 and Verba Real Scanner v4. Use it to make your own writing sound like you; for school work, follow your class's rules on AI help.</footer>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ---------- Scanner (port of verba_real_scanner_v4.py core) ---------- */
+const FORMULAIC_VOCAB=["utilize","delve","tapestry","testament","landscape","realm","arena","myriad","plethora","embark","foster","seamless","robust","dynamic","holistic","synergy","paradigm","leverage","unlock","unleash","elevate","revolutionize","underscore","underscores","showcase","showcasing","bolster","harness","multifaceted","nuanced","intricate","comprehensive","cutting-edge","state-of-the-art","unprecedented","game-changer"];
+const FORMAL_TRANSITIONS=["moreover","furthermore","additionally","subsequently","consequently","nonetheless","notwithstanding","henceforth","thus","hence","whilst","in conclusion","to summarize","it is important to note","it should be noted","in today's world","navigate the complexities"];
+const HEDGING=["might","perhaps","could potentially","arguably","it could be argued","seems to","appears to","possibly","somewhat","to some extent","may or may not","it is possible that"];
+const CONCLUSION_CUES=["in summary","overall, this","this demonstrates that","this shows that","this highlights","ultimately, this","this illustrates","to conclude","in essence","at its core","the key takeaway"];
+const ENUMERATION=["first,","second,","third,","firstly","secondly","thirdly","there are three","three main","three key"];
+const BALANCED=["not only","but also","both","whether","on the one hand","on the other hand"];
+const META=["this section will","let's examine","in this response","this post will","i will discuss","we will explore","this will cover","this response will","this discussion will","let us examine","this answer will"];
+const STOP=new Set("a an and are as at be because been but by can could did do does for from had has have he her hers him his i if in into is it its may me might more most my no not of on or our ours she should so than that the their theirs them then there these they this those to too us was we were what when where which who why will with would you your yours".split(" "));
+const ALWAYS_ABBR=new Set(["dr.","mr.","mrs.","ms.","prof.","sr.","jr.","st.","vs.","e.g.","i.e.","p.","pp."]);
+const CTX_ABBR=new Set(["u.s.","u.k.","etc.","inc.","ltd.","corp.","co.","et al."]);
+const PARTS=["paid","written","given","made","done","said","seen","known","taken","held","told","found","left","brought","bought","thought","kept","sent","spent","built","sold","understood","chosen","shown","drawn","begun","broken","driven","grown","spoken","stolen","worn","gone"];
+const PASSIVE=new RegExp("\\b(?:is|are|was|were|be|been|being)\\s+(?:\\w+ly\\s+){0,2}(?:\\w+ed|"+PARTS.join("|")+")\\b","gi");
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const isAlnum=c=>/[\p{L}\p{N}_]/u.test(c||"");
+const norm=t=>t.replace(/\r\n?/g,"\n").trim();
+const wcount=t=>(t.match(/[\p{L}\p{N}_]+/gu)||[]).length;
+const toks=t=>(t.match(/[\p{L}\p{N}_'’.-]+/gu)||[]).map(w=>w.toLowerCase().replace(/’/g,"'").replace(/^[.'-]+|[.'-]+$/g,"")).filter(Boolean);
+function prevTok(t,i){let s=i;while(s>0&&!/\s/.test(t[s-1]))s--;return t.slice(s,i+1).replace(/^["“”'‘’(\[{]+/,"")}
+function nextWord(t,i){const m=t.slice(i).match(/[A-Za-z0-9]+/);return m?m[0]:""}
+function splitSentences(text){
+  text=norm(text);if(!text)return[];const out=[];let start=0,i=0;
+  while(i<text.length){const ch=text[i];if(!".!?".includes(ch)){i++;continue}
+    let end=i+1;while(end<text.length&&".!?\"'”’)]}".includes(text[end]))end++;
+    let b="!?".includes(ch);
+    if(ch==="."){
+      if(i>0&&/\d/.test(text[i-1])&&/\d/.test(text[i+1]||""))b=false;
+      else{let tok=prevTok(text,i),tl=tok.toLowerCase();
+        if(/\bet\s+al\.$/i.test(text.slice(Math.max(0,i-12),i+1)))tl="et al.";
+        let ni=end;while(ni<text.length&&/\s/.test(text[ni]))ni++;const nc=text[ni]||"",nw=nextWord(text,end);
+        if(ALWAYS_ABBR.has(tl))b=false;
+        else if(CTX_ABBR.has(tl))b=!((nw&&nw[0]===nw[0].toLowerCase()&&/[a-z]/.test(nw[0]))||/^\d+$/.test(nw));
+        else if(/^[A-Za-z]\.$/.test(tok))b=!(nw&&/[A-Z]/.test(nw[0])&&nw.length>1);
+        else if(/^(?:[A-Za-z]\.){2,}$/.test(tok))b=!(nw&&/[a-z]/.test(nw[0]));
+        else b=true;
+        if(ni===end&&nc&&isAlnum(nc))b=false}}
+    if(b){const c=text.slice(start,end).trim();if(c)out.push(c);start=end;while(start<text.length&&/\s/.test(text[start]))start++;i=start}else i=end}
+  const tail=text.slice(start).trim();if(tail)out.push(tail);return out}
+const splitParas=t=>norm(t)?norm(t).split(/\n\s*\n+/).map(p=>p.trim()).filter(Boolean):[];
+function phraseRe(p){return new RegExp((isAlnum(p[0])?"(?<![\\p{L}\\p{N}_])":"")+reEsc(p.toLowerCase())+(isAlnum(p[p.length-1])?"(?![\\p{L}\\p{N}_])":""),"giu")}
+function findPhrases(sents,list){const found={};for(const p of list){const re=phraseRe(p);let count=0,nums=[];sents.forEach((s,k)=>{const h=s.match(re);if(h){count+=h.length;for(const _ of h)nums.push(k+1)}});if(count)found[p]={count,nums}}return found}
+const total=m=>Object.values(m).reduce((a,x)=>a+x.count,0);
+const locs=m=>[...new Set(Object.values(m).flatMap(x=>x.nums))].sort((a,b)=>a-b);
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function cv(v){if(v.length<2)return null;const m=mean(v);if(!m)return null;const sd=Math.sqrt(v.reduce((a,x)=>a+(x-m)**2,0)/(v.length-1));return sd/m}
+const clamp=(v,l=0,h=1)=>Math.max(l,Math.min(h,v));
+const cwords=t=>new Set(toks(t).filter(w=>w.length>2&&!STOP.has(w)&&!/^\d+$/.test(w)));
+function jac(a,b){const u=new Set([...a,...b]);if(!u.size)return 0;let n=0;for(const x of a)if(b.has(x))n++;return n/u.size}
+function redundancy(sents){const sets=sents.map(cwords),r=[];for(let i=0;i<sets.length-1;i++){if(sets[i].size<5||sets[i+1].size<5)continue;const s=jac(sets[i],sets[i+1]);if(s>=.45)r.push([i+1,i+2,s])}return r}
+function openings(sents){const o={};sents.forEach((s,k)=>{const w=toks(s);if(w.length>=3){const key=w.slice(0,3).join(" ");(o[key]=o[key]||[]).push(k+1)}});for(const k in o)if(o[k].length<2)delete o[k];return o}
+function runs(L,tol=2){const r=[];let cur=[];L.forEach((len,i)=>{if(!cur.length){cur=[i];return}const ref=mean(cur.map(j=>L[j]));if(Math.abs(len-ref)<=tol)cur.push(i);else{if(cur.length>=4)r.push(cur.map(j=>j+1));cur=[i]}});if(cur.length>=4)r.push(cur.map(j=>j+1));return r}
+const sdens=(c,w,t)=>w<=0?0:clamp((c/w)*1000/t);
+
+function scan(text){
+  text=norm(text);const sents=splitSentences(text),paras=splitParas(text);
+  const L=sents.map(wcount),PL=paras.map(wcount),W=wcount(text);
+  const G={formulaic_vocab:findPhrases(sents,FORMULAIC_VOCAB),transitions:findPhrases(sents,FORMAL_TRANSITIONS),hedging:findPhrases(sents,HEDGING),conclusions:findPhrases(sents,CONCLUSION_CUES),enumeration:findPhrases(sents,ENUMERATION),balanced:findPhrases(sents,BALANCED),meta:findPhrases(sents,META)};
+  const ro=openings(sents),rd=redundancy(sents),ur=runs(L),sig=[];
+  const scv=cv(L);sig.push({label:"Sentence-length sameness",max:14,pts:14*(scv!=null&&L.length>=8?clamp((.6-scv)/.35):0),why:scv!=null?`Length variation ${scv.toFixed(2)} across ${L.length} sentences (low = samey).`:"Not enough sentences."});
+  const pcv=cv(PL);sig.push({label:"Paragraph-length sameness",max:10,pts:10*(pcv!=null&&PL.length>=3?clamp((.45-pcv)/.3):0),why:pcv!=null?`Variation ${pcv.toFixed(2)} across ${PL.length} paragraphs.`:"Not enough paragraphs."});
+  const rsc=Object.values(ro).reduce((a,n)=>a+n.length,0);
+  sig.push({label:"Repeated sentence openings",max:12,pts:12*clamp(rsc/Math.max(4,sents.length*.5)),why:`${Object.keys(ro).length} repeated three-word opening(s).`,locs:[...new Set(Object.values(ro).flat())]});
+  for(const[k,label,w,t]of[["transitions","Stiff transitions",10,8],["meta","Talking about the writing",9,4],["conclusions","Wrap-up and restating cues",9,5],["formulaic_vocab","AI-favourite words",8,7],["enumeration","First/second/third lists",6,5],["balanced","Balanced constructions",4,6]]){
+    const c=total(G[k]);let s=sdens(c,W,t);if(k==="enumeration"&&c<2)s=0;
+    sig.push({label,max:w,pts:w*s,why:`${c} found${c?": "+Object.keys(G[k]).slice(0,6).map(x=>"“"+x+"”").join(", "):""}.`,locs:locs(G[k])})}
+  sig.push({label:"Back-to-back sentences saying the same thing",max:12,pts:12*clamp(rd.reduce((a,x)=>a+x[2],0)/Math.max(1,sents.length*.2)),why:`${rd.length} near-duplicate neighbour pair(s).`,locs:[...new Set(rd.flatMap(x=>[x[0],x[1]]))]});
+  const rc=ur.reduce((a,r)=>a+r.length,0);
+  sig.push({label:"Runs of same-size sentences",max:6,pts:6*clamp(rc/Math.max(4,sents.length*.5)),why:`${ur.length} run(s) of 4+ similar-length sentences.`,locs:[...new Set(ur.flat())]});
+  const rel=.5*clamp(W/600)+.35*clamp(sents.length/15)+.15*(paras.length?clamp(paras.length/5):.25);
+  const tmax=sig.reduce((a,s)=>a+s.max,0),raw=100*sig.reduce((a,s)=>a+s.pts,0)/tmax;
+  const mapped=5+90/(1+Math.exp(-(raw-35)/12)),adj=50+(mapped-50)*(.45+.55*rel),ai=Math.round(clamp(adj,5,95));
+  // sentence assessments
+  const R={};const add=(n,r,p)=>(R[n]=R[n]||[]).push([r,p]);
+  for(const[g,[r,p]]of Object.entries({transitions:["stiff transition",18],meta:["talks about the writing",22],conclusions:["wrap-up cue",18],formulaic_vocab:["AI-favourite word",12],enumeration:["enumeration cue",10],balanced:["balanced construction",7]}))for(const m of Object.values(G[g]))for(const n of m.nums)add(n,r,p);
+  for(const[o,ns]of Object.entries(ro))for(const n of ns)add(n,`repeated opening “${o}”`,18);
+  for(const[a,b,s]of rd){const p=Math.round(12+18*clamp((s-.45)/.4));add(a,`very similar to sentence ${b}`,p);add(b,`very similar to sentence ${a}`,p)}
+  for(const r of ur)for(const n of r)add(n,"part of a run of same-size sentences",10);
+  const ml=L.length?mean(L):0;
+  const sa=sents.map((s,k)=>{const n=k+1;let rs=[...(R[n]||[])],sc=18;for(const[,p]of rs)sc+=p;
+    if(L.length>=8&&ml&&Math.abs(L[k]-ml)<=1){sc+=5;rs.push(["length right at the average",5])}
+    if(/[?!]$/.test(s)){sc-=6;rs.push(["question or exclamation",-6])}
+    if(L[k]<=4){sc-=5;rs.push(["very short sentence",-5])}
+    if(/\b(?:I|my|me|we|our)\b/.test(s)){sc-=3;rs.push(["first-person voice",-3])}
+    return{text:s,ai:Math.round(clamp(sc,5,95)),reasons:[...new Set(rs.filter(r=>r[1]>0).map(r=>r[0]))]}});
+  // writing observations for quick fixes
+  const lower=text.toLowerCase().replace(/’/g,"'");
+  const emd=(text.match(/—|–|(?<!-)--(?!-)/g)||[]).length;
+  const passive=(text.match(PASSIVE)||[]).length;
+  const commaHeavy=sents.filter(s=>(s.match(/,/g)||[]).length>=3).length;
+  const contractions=(lower.match(/\b\w+'(?:t|re|ve|ll|d|m|s)\b/g)||[]).length;
+  return{ai,raw,rel,W,sents:sa,signals:sig,G,emd,passive,commaHeavy,contractions,hedges:total(G.hedging)}}
+
+/* ---------- UI ---------- */
+const STYLES=[
+ ["plain","Plain","Plain, clear English. Short words, short-to-medium sentences, no jargon."],
+ ["highschool","High school","Sounds like a capable high school student: clear, a little casual, real examples, not polished to a shine."],
+ ["college","College","Thoughtful college student: organized, some specific detail and opinion, natural transitions, not stiff."],
+ ["technical","Technical","Technical writer: precise, concrete, active voice, defines terms, steps where they help, no fluff."],
+ ["email","Professional email","Professional but warm email: greeting, the point in the first two lines, the ask, a short sign-off."],
+ ["casual","Casual text","A text to a friend: short, relaxed, contractions, lowercase is fine, no emoji unless the draft has them."],
+ ["warm","Warm","Kind and personal: speaks to the reader directly, encouraging, still specific."],
+ ["persuasive","Persuasive","Makes a case: clear claim up front, concrete reasons, a direct close. No hype words."]];
+const LANGS=["Spanish","English","French","Portuguese","German","Italian","Chinese (Simplified)","Japanese","Korean","Vietnamese","Tagalog","Arabic","Hindi","Russian","Ukrainian","Haitian Creole"];
+const RULES=`House rules (Verba Omni v3), follow all of them:
+- Never use em dashes or en dashes ("—", "–", "--"). Use commas, periods or parentheses.
+- Vary sentence length on purpose: mix short punchy sentences with longer ones. Paragraphs should not all be the same size.
+- Use contractions where a person would. Use natural connectives ("The thing is", "Honestly", "But still") sparingly, not in every paragraph.
+- Never use these words: utilize, delve, tapestry, testament, landscape, realm, myriad, plethora, embark, foster, seamless, robust, holistic, synergy, paradigm, leverage, unlock, unleash, elevate, revolutionize, underscore, showcase, bolster, harness, multifaceted, nuanced, intricate, comprehensive, cutting-edge, game-changer.
+- Never use these transitions: moreover, furthermore, additionally, consequently, thus, hence, in conclusion, to summarize, it is important to note.
+- No meta-commentary ("this post will", "let's examine"). No wrap-up sentence that restates what was just said.
+- Avoid hedging clusters (might, perhaps, could potentially). Prefer active voice.
+- Keep every fact, name, number and claim from the original. Do not add new facts, quotes, sources or personal stories that are not in the draft.
+- Keep the author's meaning and point of view.`;
+let mode="restyle",style="plain",tstyle="plain",depth="full",ctl=null,lastOut="",lastScanned="";
+let sample=null;
+(async()=>{try{sample=window.claude&&claude.use?await claude.use("sample"):null}catch(e){}
+  if(!sample){status("Restyle and Translate need Claude, which isn't available in this view. Scan still works.",true)}})();
+
+function chips(el,cur,cb){el.innerHTML=STYLES.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===cur}">${n}</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;cb(b.dataset.s);for(const x of el.children)x.setAttribute("aria-pressed",x===b)}}
+chips($("#styles"),style,v=>style=v);chips($("#tstyles"),tstyle,v=>tstyle=v);
+$("#lang").innerHTML=LANGS.map(l=>`<option>${l}</option>`).join("");
+$("#depth").onclick=e=>{const b=e.target.closest("button");if(!b)return;depth=b.dataset.d;for(const x of $("#depth").children)x.setAttribute("aria-pressed",x===b)};
+try{const s=JSON.parse(localStorage.getItem("verba-prefs")||"{}");if(s.lang)$("#lang").value=s.lang;const d=localStorage.getItem("verba-draft");if(d)$("#src").value=d}catch(e){}
+
+function setMode(m){mode=m;for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.mode===m);
+  $("#c-restyle").hidden=m!=="restyle";$("#c-translate").hidden=m!=="translate";$("#c-scan").hidden=m!=="scan";
+  $("#go").textContent=m==="restyle"?"Restyle":m==="translate"?"Translate":"Scan";$("#scanIn").hidden=m==="scan";
+  $("#outTitle").textContent=m==="translate"?"Translation":"Clean version"}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.mode)};
+document.querySelector(".tabs").onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const t=[...document.querySelectorAll(".tabs button")];let i=t.findIndex(b=>b.dataset.mode===mode);i=(i+(e.key==="ArrowRight"?1:t.length-1))%t.length;setMode(t[i].dataset.mode);t[i].focus()};
+
+function status(msg,err){$("#status").textContent=msg||"";$("#status").classList.toggle("err",!!err)}
+const updWc=()=>{$("#wc").textContent=wcount($("#src").value)+" words";try{localStorage.setItem("verba-draft",$("#src").value.slice(0,20000))}catch(e){}};
+$("#src").addEventListener("input",updWc);updWc();
+
+function promptFor(text){
+  if(mode==="translate"){const lang=$("#lang").value,st=STYLES.find(s=>s[0]===tstyle);
+    return `Translate the text below into ${lang}. Write it the way a fluent native speaker would actually say it in this voice: ${st[2]} Do not translate word for word. Keep names, numbers and meaning exactly.\n${RULES}\nReturn only the translation, no notes, no quotes around it.\n\nTEXT:\n"""\n${text}\n"""`}
+  const st=STYLES.find(s=>s[0]===style);
+  const how=depth==="light"?"Make the smallest edits that fix stiff or machine-sounding spots. Keep the author's wording wherever it already sounds human.":"Rewrite it fully in the target voice while keeping the meaning.";
+  return `You are an editor. Rewrite the draft below in this voice: ${st[2]}\n${how}\n${RULES}\nReturn only the rewritten text, no title, no notes, no quotes around it.\n\nDRAFT:\n"""\n${text}\n"""`}
+
+const ERR={not_granted:"Claude wasn't allowed for this page. Scan still works.",sampling_disabled:"Claude isn't available on this account. Scan still works.",rate_limited:"Too many requests or usage limit reached. Try again in a bit.",refused:"Claude declined this text. Try changing it.",session_expired:"Sign in to Claude again, then retry.",prompt_too_large:"That's too long. Try a shorter piece.",empty_completion:"Nothing came back. Try again."};
+async function run(){
+  const text=$("#src").value.trim();if(!text){status("Paste a draft first.",true);$("#src").focus();return}
+  if(mode==="scan"){showReport(text,"draft");return}
+  if(!sample){status("Claude isn't available in this view, so only Scan works here.",true);return}
+  ctl=new AbortController();$("#go").disabled=true;$("#stop").hidden=false;status("");
+  const out=$("#out");out.classList.remove("empty");out.textContent="Thinking…";$("#cmp").textContent="";$("#outMeta").textContent="";
+  try{const{text:res,truncated}=await sample(promptFor(text),{signal:ctl.signal,cache:false,onText:({text})=>{out.textContent=text}});
+    lastOut=res.replace(/\s*[—–]\s*/g,", ").trim();out.textContent=lastOut;out.classList.add("fresh");setTimeout(()=>out.classList.remove("fresh"),500);
+    if(truncated)status("Cut short. Try a shorter piece.",true);
+    ["#copy","#use","#scanOut"].forEach(s=>$(s).disabled=false);
+    $("#outMeta").textContent=wcount(lastOut)+" words";
+    if(mode==="restyle"){const a=scan(text).ai,b=scan(lastOut).ai;$("#cmp").innerHTML=`<span class="pill">Before ${a}</span><span class="pill">After ${b}</span>`}
+    try{localStorage.setItem("verba-prefs",JSON.stringify({lang:$("#lang").value}))}catch(e){}
+  }catch(e){if(e&&e.code==="cancelled"){out.textContent=e.text||"";status("Stopped.")}else{out.textContent=(e&&e.text)||"";status(ERR[e&&e.code]||"Something went wrong. Try again.",true)}
+    if(!out.textContent){out.classList.add("empty");out.textContent="Your rewritten text shows up here."}}
+  finally{$("#go").disabled=false;$("#stop").hidden=true}}
+$("#go").onclick=run;$("#stop").onclick=()=>ctl&&ctl.abort();
+$("#scanIn").onclick=()=>{const t=$("#src").value.trim();if(t)showReport(t,"draft");else status("Paste a draft first.",true)};
+$("#scanOut").onclick=()=>lastOut&&showReport(lastOut,"clean version");
+$("#clear").onclick=()=>{$("#src").value="";updWc();$("#src").focus()};
+$("#use").onclick=()=>{$("#src").value=lastOut;updWc();status("Moved into your draft.")};
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(lastOut);status("Copied.")}catch(e){const r=document.createRange();r.selectNodeContents($("#out"));const s=getSelection();s.removeAllRanges();s.addRange(r);status("Selected. Press Ctrl+C or Cmd+C to copy.")}};
+
+function showReport(text,which){
+  const r=scan(text);$("#report").hidden=false;
+  $("#ai").textContent=r.ai;$("#which").textContent="· "+which;$("#needle").style.left=r.ai+"%";
+  $("#rel").textContent=`${r.W} words, ${r.sents.length} sentences. Confidence in this read: ${r.rel>=.75?"good":r.rel>=.4?"fair":"low (short text)"}.`;
+  const sg=$("#sigs");sg.textContent="";
+  for(const s of r.signals.slice().sort((a,b)=>b.pts/b.max-a.pts/a.max)){const d=document.createElement("div");d.className="sig";
+    const l=document.createElement("span");l.textContent=s.label;const t=document.createElement("span");t.className="track";const i=document.createElement("i");i.style.width=Math.round(100*s.pts/s.max)+"%";t.append(i);
+    const p=document.createElement("span");p.className="pts";p.textContent=s.pts.toFixed(1);const w=document.createElement("small");w.textContent=s.why;d.append(l,t,p,w);sg.append(d)}
+  const mk=$("#marked");mk.textContent="";
+  r.sents.forEach((s,k)=>{const m=document.createElement(s.reasons.length?"mark":"span");m.textContent=s.text;
+    if(s.reasons.length){m.className=s.ai>=65?"hi":s.ai>=40?"mid":"";m.tabIndex=0;m.title=s.reasons.join("; ");
+      const say=()=>{$("#why").textContent=`Sentence ${k+1} (${s.ai}): ${s.reasons.join("; ")}.`};m.onclick=say;m.onfocus=say}
+    mk.append(m,document.createTextNode(" "))});
+  const F=[];
+  if(r.emd)F.push(`Remove ${r.emd} em or en dash${r.emd>1?"es":""}. Use a comma or a period.`);
+  const vocab=Object.keys(r.G.formulaic_vocab);if(vocab.length)F.push(`Swap out ${vocab.slice(0,5).map(v=>"“"+v+"”").join(", ")} for everyday words.`);
+  const tr=Object.keys(r.G.transitions);if(tr.length)F.push(`Cut stiff transitions: ${tr.slice(0,4).map(v=>"“"+v+"”").join(", ")}.`);
+  if(Object.keys(r.G.meta).length)F.push("Delete lines that talk about the writing itself.");
+  if(Object.keys(r.G.conclusions).length)F.push("Drop the wrap-up sentence that restates your point.");
+  if(r.hedges>=3)F.push(`Trim hedging (${r.hedges} hedges like “might”, “perhaps”). Say it plainly.`);
+  if(r.passive>=3)F.push(`${r.passive} passive phrases. Say who did what.`);
+  if(r.commaHeavy)F.push(`${r.commaHeavy} sentence${r.commaHeavy>1?"s have":" has"} 3+ commas. Split ${r.commaHeavy>1?"them":"it"}.`);
+  if(r.W>80&&!r.contractions)F.push("No contractions at all. Use don't, it's, I'm where you'd say them.");
+  const sig=r.signals[0];if(sig.pts>7)F.push("Sentences are all about the same length. Mix in a short one.");
+  const fx=$("#fixes");fx.textContent="";if(!F.length)F.push("Nothing obvious to fix.");for(const f of F){const li=document.createElement("li");li.textContent=f;fx.append(li)}
+  $("#why").textContent="Tap a marked sentence to see why.";
+  $("#report").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
+}
+</script>
+</body>
+</html>
