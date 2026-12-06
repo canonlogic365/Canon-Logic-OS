@@ -5,6 +5,18 @@
  "notes": "Live registry for Canon Logic OS. The home screen reads this file. Claude threads edit it directly; a snapshot is committed to github.com/canonlogic365/Canon-Logic-OS (registry/apps.json) with each release. Fields marked guess:true were inferred by Claude and need Jonathon to confirm.",
  "apps": [
   {
+   "id": "verba-studio",
+   "name": "Verba Studio",
+   "group": "Tools",
+   "purpose": "Rewrite in 8 human voices, scan how machine-like text reads, or translate into 16 languages.",
+   "status": "active",
+   "link": "https://claude.ai/artifact/5mpt6upKrJgtPbuydEoi82",
+   "data": "Draft kept in this browser only; nothing stored elsewhere",
+   "repo": "canonlogic365/Canon-Logic-OS",
+   "platform": "claude",
+   "guess": false
+  },
+  {
    "id": "team-calendar",
    "name": "Team Calendar",
    "group": "Football",
@@ -191,8 +203,8 @@
  ],
  "running": [
   {
-   "title": "Build Canon Logic OS home screen",
-   "detail": "Registry, home screen and dev docs, v0.1",
+   "title": "Build Mail app",
+   "detail": "Inbox and Verba-voiced drafts via your Gmail",
    "since": "2026-12-06"
   }
  ],

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3 (2026-12-06)
+
+- New app: Verba Studio (`apps/verba-studio/`). Restyle into 8 voices, translate into 16 languages (Claude in the page, Verba Omni v3 rules), and a scanner ported line-for-line from `verba_real_scanner_v4.py` (same score on a test text: 78/100, all 11 signals match).
+- Registry: all apps verified against repos and artifacts; GitHub Pages links added.
+
 ## v0.2 (2026-12-06)
 
 - Home screen replaced with the "Command Deck" design (Gemini option B, chosen by Jonathon), wired to the live registry by Claude. Previous Claude design kept at `home/claude-v0.1.1.template.html`.
