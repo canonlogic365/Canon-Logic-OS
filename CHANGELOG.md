@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2 (2026-12-06)
+
+- Home screen replaced with the "Command Deck" design (Gemini option B, chosen by Jonathon), wired to the live registry by Claude. Previous Claude design kept at `home/claude-v0.1.1.template.html`.
+- Claude edits to the Gemini build: live registry read, "Live" label on Running changed to "Logged", unknown platform badges hidden, keyboard-accessible photo upload, brighter muted text.
+- Known regression: wallpaper now saves per browser only (v0.1.1 saved across devices).
+
 ## v0.1.1 (2026-12-06)
 
 - Home screen wallpaper: 6 built-in backgrounds (Field, Game night, Dusk, Blueprint, Pinboard, Slate), your own photo, and a dim slider. Saved into the page so it sticks across devices; falls back to this browser only if saving to the page fails.

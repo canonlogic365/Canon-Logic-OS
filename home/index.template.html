@@ -1,300 +1,1549 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Canon Logic OS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
-<style>
-/* VOICE: a calm, working home screen; plain words, no hype.
-   IDEA: a planning-office pinboard: a ruled "needs you" sheet on top, app cards pinned below by group.
-   PICTURE: the launcher grid itself, with the needs-you sheet as the first thing seen.
-   COLOUR and TYPE: stone ground, black ink, brick accent for what needs him, white panels; Schibsted Grotesk.
-   LAYOUT: top bar, needs-you + running side by side, then grouped tile grid; stacks under 600px. */
-:root{color-scheme:light dark;
---bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--soft:light-dark(#5d5852,#a39d95);
---panel:light-dark(#fff,#211e1b);--line:light-dark(#cfcac2,#38332e);--brick:light-dark(#c8371e,#e8563b);
---chip:light-dark(#f1efeb,#2b2724)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
-header.band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-bottom:0}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
-.meta{color:var(--soft);font-size:14px;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--soft);display:inline-block;margin-right:6px}
-.dot.live{background:#2f8f4e}
-button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
-.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
-.sheet{background:var(--panel);border-top:4px solid var(--ink);padding:18px 20px 8px}
-.sheet h2{font-size:20px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.sheet h2 span{font-size:14px;color:var(--soft);font-weight:400}
-.sheet ol{list-style:none;margin:0;padding:0}
-.sheet li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px}
-.sheet li b{display:block}
-.sheet li p{margin:0;color:var(--soft);font-size:15px}
-.n{font-weight:800;font-size:20px;line-height:1.2;color:var(--brick)}
-.run .n{color:var(--soft)}
-.sheet a{color:var(--brick)}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);flex:1 1 220px}
-.filters{display:flex;gap:6px;flex-wrap:wrap}
-.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-h3{font-size:20px;margin:28px 0 12px;display:flex;gap:10px;align-items:baseline}
-h3 small{font-size:14px;color:var(--soft);font-weight:400}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;color:inherit;text-decoration:none;position:relative;transition:transform .15s,box-shadow .15s}
-a.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
-.tile.planned{border-style:dashed;background:transparent}
-.mono{grid-row:span 3;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff}
-.tile b{font-size:17px;line-height:1.25}
-.tile p{margin:0;font-size:14px;color:var(--soft)}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.tag{font-size:13px;background:var(--chip);border-radius:20px;padding:1px 9px;white-space:nowrap}
-.tag.active{background:#2f8f4e22;color:light-dark(#1e6a37,#7fd39b)}
-.tag.planned{background:var(--brick);color:#fff}
-.tag.guess{border:1px dashed var(--soft);background:transparent;color:var(--soft)}
-.empty{color:var(--soft);padding:20px 0}
-footer.band{color:var(--soft);font-size:14px;border-top:1px solid var(--line);margin-top:24px}
-footer code{font-size:13px}
-/* wallpaper */
-#wall{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center}
-#scrim{position:fixed;inset:0;z-index:-1;background:var(--bg);opacity:0;pointer-events:none}
-body{position:relative;z-index:0;background:transparent}
-html{background:var(--bg)}
-body.walled header.band>div,body.walled h3,body.walled footer.band{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:10px}
-body.walled header.band>div{padding:10px 14px}
-body.walled h3{display:inline-flex;padding:4px 12px}
-body.walled footer.band{border-top:0}
-.hbtns{display:flex;gap:8px;flex-wrap:wrap}
-dialog{border:0;border-radius:14px;padding:0;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 24px));box-shadow:0 20px 60px rgba(0,0,0,.35)}
-dialog::backdrop{background:rgba(0,0,0,.35)}
-.dlg{padding:20px}
-.dlg h2{margin:0 0 4px;font-size:20px}
-.dlg p{margin:0 0 14px;color:var(--soft);font-size:14px}
-.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
-.sw button{height:72px;padding:0;border-radius:10px;border:2px solid var(--line);background-size:cover;background-position:center;position:relative;overflow:hidden}
-.sw button span{position:absolute;left:0;right:0;bottom:0;font-size:13px;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;text-align:left}
-.sw button[aria-pressed=true]{border-color:var(--brick);box-shadow:0 0 0 2px var(--brick)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
-.row label{font-size:14px}
-input[type=range]{flex:1 1 160px;accent-color:var(--brick);min-height:44px}
-.up{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px dashed var(--soft);border-radius:8px;cursor:pointer;font-size:15px}
-.up input{position:absolute;opacity:0;width:1px;height:1px}
-.up:focus-within{outline:3px solid var(--brick);outline-offset:2px}
-.acts{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
-.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#wmsg{font-size:14px;color:var(--soft);min-height:1.5em;margin-top:8px}
-@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.tile{transition:none}a.tile:hover{transform:none}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canon Logic OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #070B14;
+      --surface: rgba(13, 19, 33, 0.80);
+      --surface-hover: rgba(20, 29, 48, 0.90);
+      --surface-solid: #0D1321;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #8291A7;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --secondary: #F59E0B;
+      --secondary-soft: rgba(245, 158, 11, 0.16);
+      --live: #22C55E;
+      --danger: #F43F5E;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --scrim-opacity: 0.45;
+      --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      --font-body: "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Wallpaper & Scrim Layers */
+    .wallpaper-layer,
+    .scrim-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wallpaper-layer {
+      background-color: var(--bg-base);
+      background-size: cover;
+      background-position: center;
+      transition: opacity 0.35s ease;
+    }
+
+    .scrim-layer {
+      background: rgba(5, 8, 16, var(--scrim-opacity));
+      transition: background 0.15s ease;
+    }
+
+    /* Built-in Futuristic Wallpapers */
+    .wp-nebula-grid {
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(245, 158, 11, 0.14), transparent 48%),
+        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      animation: ambientShift 24s ease-in-out infinite alternate;
+    }
+
+    .wp-orbital-rings {
+      background-image:
+        radial-gradient(circle at 75% 20%, rgba(56, 189, 248, 0.18), transparent 42%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cg fill='none' stroke='%2338BDF8' stroke-opacity='0.11'%3E%3Ccircle cx='900' cy='220' r='180' stroke-width='1.5'/%3E%3Ccircle cx='900' cy='220' r='310' stroke-width='1' stroke-dasharray='8 10'/%3E%3Ccircle cx='900' cy='220' r='460' stroke-width='1'/%3E%3Ccircle cx='900' cy='220' r='640' stroke-width='1' stroke-dasharray='3 12'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover, cover;
+    }
+
+    .wp-aurora-deck {
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(34, 197, 94, 0.20), transparent 55%),
+        radial-gradient(ellipse at 80% 15%, rgba(56, 189, 248, 0.24), transparent 52%),
+        radial-gradient(ellipse at 50% 100%, rgba(99, 102, 241, 0.18), transparent 55%);
+      animation: ambientShift 20s ease-in-out infinite alternate;
+    }
+
+    .wp-tactical-hex {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16), transparent 55%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 98' fill='none' stroke='%2394A3B8' stroke-opacity='0.09' stroke-width='1'/%3E%3C/svg%3E");
+      background-size: cover, 56px 98px;
+    }
+
+    .wp-solar-horizon {
+      background-image:
+        radial-gradient(ellipse at 50% 105%, rgba(245, 158, 11, 0.28), transparent 55%),
+        radial-gradient(ellipse at 50% 95%, rgba(244, 63, 94, 0.14), transparent 45%),
+        linear-gradient(180deg, #050814 0%, #0B1224 65%, #161426 100%);
+    }
+
+    .wp-obsidian-matte {
+      background-image: radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.08), transparent 60%);
+    }
+
+    @keyframes ambientShift {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(12deg); }
+    }
+
+    @keyframes bootFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    /* Main Shell */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 16px 56px;
+      animation: bootFade 0.55s ease-out both;
+    }
+
+    @media (min-width: 768px) {
+      .shell { padding: 24px 28px 64px; }
+    }
+
+    /* Focus Accessibility */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(56, 189, 248, 0.05));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .topbar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .meta-pill span.label {
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    /* Priority Command Grid: Needs You + Running */
+    .command-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 960px) {
+      .command-grid {
+        grid-template-columns: 1.65fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .panel-needs {
+      border-color: rgba(245, 158, 11, 0.52);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.14), 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-needs .panel-title {
+      color: #FCD34D;
+    }
+
+    .count-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--secondary-soft);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .panel-running .count-badge {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86EFAC;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    /* Needs You Cards */
+    .needs-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .need-card {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.30);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .need-card:hover {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .need-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--secondary);
+      color: #090D16;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .need-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .need-title {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .need-detail {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #CBD5E1;
+    }
+
+    .need-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #FDE68A;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .need-link:hover {
+      background: rgba(245, 158, 11, 0.28);
+    }
+
+    /* Running Panel */
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #86EFAC;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--live);
+      box-shadow: 0 0 8px var(--live);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    .running-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .running-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid var(--border);
+    }
+
+    .running-title {
+      margin: 0 0 4px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .running-detail {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .running-since {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      margin: 0;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    /* Controls: Search & Status Chips */
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 18px;
+      margin-bottom: 24px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    @media (min-width: 820px) {
+      .controls-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px 10px 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.75);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #E0F2FE;
+    }
+
+    .chip-count {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-primary);
+    }
+
+    /* App Launcher Groups */
+    .groups-container {
+      display: grid;
+      gap: 28px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px;
+    }
+
+    .group-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .group-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .group-count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1024px) {
+      .app-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    /* App Tiles */
+    .app-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      min-height: 148px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    a.app-tile:hover {
+      transform: translateY(-2px);
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 18px rgba(56, 189, 248, 0.12);
+    }
+
+    /* Planned Slot Style */
+    .app-tile.is-planned {
+      background: rgba(13, 19, 33, 0.52);
+      border: 1.5px dashed rgba(56, 189, 248, 0.42);
+    }
+
+    /* Dimmed No-Link Style (non-planned) */
+    .app-tile.is-unlinked:not(.is-planned) {
+      opacity: 0.72;
+      background: rgba(13, 19, 33, 0.62);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .monogram {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .is-planned .monogram {
+      background: transparent !important;
+      border-style: dashed;
+    }
+
+    .tile-headings {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tile-name {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow-wrap: break-word;
+    }
+
+    .tile-purpose {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tile-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-active {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86EFAC;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .status-planned {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7DD3FC;
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+
+    .status-paused {
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .status-retired {
+      background: rgba(148, 163, 184, 0.14);
+      color: #CBD5E1;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .status-unknown {
+      background: rgba(148, 163, 184, 0.12);
+      color: #94A3B8;
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .badge-platform {
+      background: rgba(15, 23, 42, 0.75);
+      color: #CBD5E1;
+      border-color: var(--border);
+    }
+
+    .badge-guess {
+      background: rgba(245, 158, 11, 0.10);
+      color: #FDE68A;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .link-hint {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    a.app-tile .link-hint {
+      color: var(--accent);
+    }
+
+    /* Wallpaper Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(3, 6, 14, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .wp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 480px) {
+      .wp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .wp-option {
+      min-height: 68px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .wp-option[aria-pressed="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .dim-slider {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
 <body>
-<div id="wall" aria-hidden="true"></div><div id="scrim" aria-hidden="true"></div>
-<header class="band">
-  <div>
-    <h1>Canon Logic OS</h1>
-    <div class="meta"><span id="src"><span class="dot"></span>Loading registry…</span><span id="upd"></span></div>
-  </div>
-  <div class="hbtns"><button id="wbtn" type="button">Wallpaper</button><button id="reload" type="button">Refresh from registry</button></div>
-</header>
+  <div id="wallpaperLayer" class="wallpaper-layer wp-nebula-grid" aria-hidden="true"></div>
+  <div id="scrimLayer" class="scrim-layer" aria-hidden="true"></div>
 
-<dialog id="wdlg" aria-labelledby="wh">
-  <div class="dlg">
-    <h2 id="wh">Wallpaper</h2>
-    <p>Pick one, or use your own photo. Tiles stay on solid cards so they're readable either way.</p>
-    <div class="sw" id="sw" role="group" aria-label="Wallpapers"></div>
-    <div class="row">
-      <label class="up">Use my own photo<input type="file" id="wfile" accept="image/*"></label>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <h1 class="brand-title">Canon Logic OS</h1>
+      </div>
+
+      <div class="topbar-meta">
+        <div class="meta-pill" id="localClock" aria-live="off"></div>
+        <div class="meta-pill">
+          <span class="label" id="registrySource">Snapshot</span>
+          <span id="registryUpdated">—</span>
+        </div>
+        <button type="button" class="btn-ghost" id="openWallpaperBtn" aria-haspopup="dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          Wallpaper
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="command-grid" aria-label="Command status">
+        <section class="panel panel-needs" aria-labelledby="needsHeading">
+          <div class="panel-header">
+            <h2 class="panel-title" id="needsHeading">Needs You</h2>
+            <span class="count-badge" id="needsCount">0</span>
+          </div>
+          <div class="needs-list" id="needsList"></div>
+        </section>
+
+        <section class="panel panel-running" aria-labelledby="runningHeading">
+          <div class="panel-header">
+            <h2 class="panel-title" id="runningHeading">Running</h2>
+            <span class="live-indicator">
+              <span class="live-dot" aria-hidden="true"></span>
+              Logged
+              <span class="count-badge" id="runningCount">0</span>
+            </span>
+          </div>
+          <div class="running-list" id="runningList"></div>
+        </section>
+      </section>
+
+      <section class="controls-bar" aria-label="Filter apps">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="Search apps by name, purpose, or group…" aria-label="Search apps" />
+        </div>
+        <div class="chip-row" id="statusChips" role="group" aria-label="Filter by status"></div>
+      </section>
+
+      <section class="groups-container" id="appGroups" aria-label="App launcher"></section>
+    </main>
+  </div>
+
+  <!-- Wallpaper Picker Modal -->
+  <div class="modal-backdrop" id="wallpaperModal" role="dialog" aria-modal="true" aria-labelledby="wpModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="wpModalTitle">Deck Wallpaper</h2>
+        <button type="button" class="btn-ghost" id="closeWallpaperBtn">Close</button>
+      </div>
+
+      <div class="wp-grid" id="wpPresetGrid"></div>
+
+      <div class="control-group">
+        <label class="control-label" for="dimSlider">
+          <span>Background Dimmer</span>
+          <span id="dimValue">45%</span>
+        </label>
+        <input type="range" id="dimSlider" class="dim-slider" min="15" max="90" value="45" />
+      </div>
+
+      <div class="control-group">
+        <div class="upload-row">
+          <button type="button" class="btn-ghost" id="uploadBtn">Upload my own photo</button>
+          <input type="file" id="photoUpload" class="file-input-hidden" accept="image/*" tabindex="-1" aria-hidden="true" />
+          <button type="button" class="btn-ghost" id="clearCustomBtn" hidden>Remove custom photo</button>
+        </div>
+      </div>
     </div>
-    <div class="row"><label for="dim">Dim</label><input type="range" id="dim" min="0" max="85" step="5"><span id="dimv"></span></div>
-    <div id="wmsg" role="status"></div>
-    <div class="acts"><button type="button" id="wcancel">Cancel</button><button type="button" id="wsave" class="pri">Save wallpaper</button></div>
   </div>
-</dialog>
 
-<section class="band top">
-  <div class="sheet" aria-labelledby="ny"><h2 id="ny">Needs you <span id="nyc"></span></h2><ol id="needs"></ol></div>
-  <div class="sheet run" aria-labelledby="rn"><h2 id="rn">Running <span id="rnc"></span></h2><ol id="running"></ol></div>
-</section>
+  <!-- Embedded Registry Snapshot -->
+  <script type="application/json" id="snapshot">__SNAPSHOT__</script>
 
-<main class="band" style="padding-top:0">
-  <div class="tools">
-    <input type="search" id="q" placeholder="Find an app" aria-label="Find an app">
-    <div class="filters" id="filters" role="group" aria-label="Filter by status"></div>
-  </div>
-  <div id="apps"></div>
-</main>
+  <script>
+    (function () {
+      "use strict";
 
-<footer class="band">
-  Apps open in a new tab. Tiles marked <span class="tag guess">guess</span> have details Claude inferred that still need checking.
-  The live list is <code>canon-os/registry.json</code> in this project's files; a versioned copy lives in the Canon-Logic-OS repo.
-</footer>
+      const GROUP_ORDER = ["Football", "Health", "Learning", "Home", "Games"];
+      const GROUP_COLORS = {
+        Football: "#22C55E",
+        Health: "#F43F5E",
+        Learning: "#38BDF8",
+        Home: "#A78BFA",
+        Games: "#F97316"
+      };
+      const STATUS_ORDER = ["all", "active", "planned", "unknown", "paused", "retired"];
+      const STORAGE_KEY = "canon_logic_os_wallpaper_v1";
 
-<script type="application/json" id="snapshot">__SNAPSHOT__</script>
-<script type="application/json" id="settings">{"wallpaper":"none","dim":35}</script>
-<script>
-{
-const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:null;
-const groupColor={Football:'#c8371e',Health:'#2f7d6d',Learning:'#3a5bb8',Home:'#9a6b1f',Games:'#3b3632'};
-const order=['Football','Health','Learning','Home','Games'];
-let reg=null,filter='all',query='';
-try{filter=localStorage.getItem('cos-filter')||'all'}catch(e){}
+      const WALLPAPERS = [
+        { id: "wp-nebula-grid", label: "Nebula Grid" },
+        { id: "wp-orbital-rings", label: "Orbital Rings" },
+        { id: "wp-aurora-deck", label: "Aurora Deck" },
+        { id: "wp-tactical-hex", label: "Tactical Hex" },
+        { id: "wp-solar-horizon", label: "Solar Horizon" },
+        { id: "wp-obsidian-matte", label: "Obsidian Matte" }
+      ];
 
-function setSource(live,text){$('#src').innerHTML='<span class="dot'+(live?' live':'')+'"></span>'+esc(text)}
+      let activeStatus = "all";
+      let searchQuery = "";
+      let registry = { apps: [], running: [], needs_you: [], updated: "—" };
 
-function renderSide(){
-  const ny=reg.needs_you||[],rn=reg.running||[];
-  $('#nyc').textContent=ny.length?ny.length+' open':'';
-  $('#rnc').textContent=rn.length?rn.length+' active':'';
-  $('#needs').innerHTML=ny.length?ny.map((x,i)=>{const u=safeUrl(x.link);
-    return '<li><span class="n">'+(i+1)+'</span><div><b>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a>':esc(x.title))+'</b><p>'+esc(x.detail)+'</p></div></li>'}).join('')
-    :'<li><span></span><p>Nothing waiting on you.</p></li>';
-  $('#running').innerHTML=rn.length?rn.map(x=>'<li><span class="n">›</span><div><b>'+esc(x.title)+'</b><p>'+esc(x.detail)+(x.since?' · since '+esc(x.since):'')+'</p></div></li>').join('')
-    :'<li><span></span><p>Nothing running.</p></li>';
-  $('#upd').textContent=reg.updated?'Updated '+reg.updated:'';
-}
+      function isSafeHttps(url) {
+        return typeof url === "string" && url.trim().startsWith("https://");
+      }
 
-function renderFilters(){
-  const apps=reg.apps||[];
-  const counts={all:apps.length};apps.forEach(a=>counts[a.status]=(counts[a.status]||0)+1);
-  const keys=['all','active','planned','unknown'].filter(k=>counts[k]);
-  if(!keys.includes(filter))filter='all';
-  $('#filters').innerHTML=keys.map(k=>'<button type="button" data-f="'+k+'" aria-pressed="'+(k===filter)+'">'+(k==='all'?'All':k[0].toUpperCase()+k.slice(1))+' '+counts[k]+'</button>').join('');
-}
+      function getGroupColor(group) {
+        if (GROUP_COLORS[group]) return GROUP_COLORS[group];
+        let hash = 0;
+        const str = String(group || "Other");
+        for (let i = 0; i < str.length; i++) {
+          hash = str.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const hue = Math.abs(hash) % 360;
+        return "hsl(" + hue + ", 72%, 58%)";
+      }
 
-function tile(a){
-  const u=safeUrl(a.link),c=groupColor[a.group]||'#5d5852';
-  const initials=String(a.name||'?').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-  const tags='<span class="tag '+esc(a.status)+'">'+esc(a.status)+'</span>'+(a.platform&&a.platform!=='unknown'?'<span class="tag">'+esc(a.platform==='gpt'?'GPT build':'Claude')+'</span>':'')+(a.guess?'<span class="tag guess">guess</span>':'');
-  const inner='<span class="mono" style="background:'+c+'" aria-hidden="true">'+esc(initials)+'</span><b>'+esc(a.name)+'</b><p>'+esc(a.purpose)+'</p><div class="tags">'+tags+'</div>';
-  const cls='tile'+(a.status==='planned'?' planned':'');
-  return u?'<a class="'+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+inner+'</a>':'<div class="'+cls+'" title="No link yet">'+inner+'</div>';
-}
+      function getMonogram(name) {
+        const words = String(name || "?").trim().split(/\s+/).filter(Boolean);
+        if (words.length === 0) return "?";
+        if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+        return (words[0][0] + words[1][0]).toUpperCase();
+      }
 
-function renderApps(){
-  const q=query.trim().toLowerCase();
-  const apps=(reg.apps||[]).filter(a=>(filter==='all'||a.status===filter)&&(!q||(a.name+' '+a.purpose+' '+a.group).toLowerCase().includes(q)));
-  const groups=[...new Set([...order,...apps.map(a=>a.group)])].filter(g=>apps.some(a=>a.group===g));
-  $('#apps').innerHTML=groups.length?groups.map(g=>{const list=apps.filter(a=>a.group===g);
-    return '<h3>'+esc(g)+' <small>'+list.length+'</small></h3><div class="grid">'+list.map(tile).join('')+'</div>'}).join('')
-    :'<p class="empty">No apps match that.</p>';
-}
+      function formatPlatform(platform) {
+        if (platform === "claude") return "Claude";
+        if (platform === "gpt") return "GPT build";
+        return "Unknown";
+      }
 
-function renderAll(){renderSide();renderFilters();renderApps()}
+      function setRegistry(parsed) {
+          registry = {
+            updated: typeof parsed.updated === "string" && parsed.updated ? parsed.updated : "—",
+            apps: Array.isArray(parsed.apps) ? parsed.apps : [],
+            running: Array.isArray(parsed.running) ? parsed.running : [],
+            needs_you: Array.isArray(parsed.needs_you) ? parsed.needs_you : []
+          };
+      }
 
-$('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;try{localStorage.setItem('cos-filter',filter)}catch(x){}renderFilters();renderApps()});
-$('#q').addEventListener('input',e=>{query=e.target.value;renderApps()});
+      function renderAll() {
+        document.getElementById("registryUpdated").textContent = registry.updated;
+        renderNeedsYou();
+        renderRunning();
+        renderStatusChips();
+        renderApps();
+      }
 
-try{reg=JSON.parse($('#snapshot').textContent)}catch(e){reg={apps:[],needs_you:[],running:[]}}
-setSource(false,'Showing built-in snapshot');renderAll();
+      /* Live registry: Claude project files (canon-os/registry.json), snapshot as fallback */
+      async function loadLiveRegistry() {
+        const src = document.getElementById("registrySource");
+        let files = null;
+        try { files = window.claude && claude.use ? await claude.use("files") : null; } catch (e) {}
+        if (!files) { src.textContent = "Snapshot"; return; }
+        src.textContent = "Syncing";
+        for (const p of ["canon-os/registry.json", "/canon-os/registry.json"]) {
+          try {
+            const r = await files.read(p);
+            const data = JSON.parse(new TextDecoder().decode(r.bytes));
+            if (data && Array.isArray(data.apps)) { setRegistry(data); renderAll(); src.textContent = "Live"; return; }
+          } catch (e) {
+            if (e && e.code === "not_granted") break;
+          }
+        }
+        src.textContent = "Snapshot";
+      }
 
-const PATHS=['canon-os/registry.json','/canon-os/registry.json'];
-async function loadLive(){
-  setSource(false,'Checking live registry…');
-  let files=null;
-  try{files=await claude.use('files')}catch(e){}
-  if(!files){setSource(false,'Live registry unavailable here, showing built-in snapshot');return}
-  for(const p of PATHS){
-    try{const r=await files.read(p);const data=JSON.parse(new TextDecoder().decode(r.bytes));
-      if(data&&Array.isArray(data.apps)){reg=data;renderAll();setSource(true,'Live registry');return}}
-    catch(e){if(e&&e.code==='not_granted'){setSource(false,'File access not allowed, showing built-in snapshot');return}}
-  }
-  setSource(false,'Could not read live registry, showing built-in snapshot');
-}
-$('#reload').addEventListener('click',loadLive);
+      function loadRegistry() {
+        const el = document.getElementById("snapshot");
+        if (!el) return;
+        try {
+          const parsed = JSON.parse(el.textContent || "{}");
+          registry = {
+            updated: typeof parsed.updated === "string" && parsed.updated ? parsed.updated : "—",
+            apps: Array.isArray(parsed.apps) ? parsed.apps : [],
+            running: Array.isArray(parsed.running) ? parsed.running : [],
+            needs_you: Array.isArray(parsed.needs_you) ? parsed.needs_you : []
+          };
+        } catch (err) {
+          registry = { apps: [], running: [], needs_you: [], updated: "Invalid JSON" };
+        }
+      }
 
-/* ---------- wallpaper ---------- */
-const svgUrl=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
-const field=svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="#2f6b3a"/><rect width="120" height="240" fill="#2a6234"/><rect x="0" width="3" height="240" fill="#e9efe6" opacity=".75"/><g fill="#e9efe6" opacity=".55"><rect x="58" y="20" width="2" height="12"/><rect x="58" y="110" width="2" height="12"/><rect x="58" y="200" width="2" height="12"/><rect x="178" y="20" width="2" height="12"/><rect x="178" y="110" width="2" height="12"/><rect x="178" y="200" width="2" height="12"/></g></svg>');
-const grid=svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="#1d3f73"/><path d="M48 0H0V48" fill="none" stroke="#5f86c4" stroke-opacity=".45"/><path d="M24 0V48M0 24H48" stroke="#5f86c4" stroke-opacity=".18"/></svg>');
-const dots=svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"><rect width="22" height="22" fill="#d9d4cc"/><circle cx="11" cy="11" r="1.6" fill="#8d857a"/></svg>');
-const PRESETS=[
- {id:'none',name:'None',css:'none'},
- {id:'field',name:'Field',css:field+' center/auto'},
- {id:'raiders',name:'Game night',css:'radial-gradient(120% 80% at 20% 0%,#c8371e 0%,#5a1a10 45%,#120c0a 100%)'},
- {id:'dusk',name:'Dusk',css:'linear-gradient(160deg,#f3b562 0%,#d9643a 38%,#5b2a4e 72%,#1c1530 100%)'},
- {id:'blueprint',name:'Blueprint',css:grid+' center/auto'},
- {id:'paper',name:'Pinboard',css:dots+' center/auto'},
- {id:'slate',name:'Slate',css:'linear-gradient(180deg,#3a4048 0%,#1b1e22 100%)'}
-];
-const LKEY='cos-wallpaper';
-const idOk=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(s);
-let saved={wallpaper:'none',dim:35};
-try{Object.assign(saved,JSON.parse($('#settings').textContent))}catch(e){}
-try{const l=JSON.parse(localStorage.getItem(LKEY)||'null');if(l&&l.wallpaper)saved=l}catch(e){}
-let draft={...saved},pendingBlob=null;
+      function updateClock() {
+        const clockEl = document.getElementById("localClock");
+        if (!clockEl) return;
+        const now = new Date();
+        const datePart = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+        const timePart = now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        clockEl.textContent = datePart + " · " + timePart;
+      }
 
-function wallCss(w){
-  if(!w||w==='none')return 'none';
-  const p=PRESETS.find(x=>x.id===w);if(p)return p.css;
-  if(w.startsWith('asset:')&&idOk(w.slice(6)))return 'url("/_blob/'+w.slice(6)+'") center/cover';
-  if(w.startsWith('data:image/'))return 'url("'+w.replace(/"/g,'%22')+'") center/cover';
-  return 'none';
-}
-function applyWall(s){
-  const css=wallCss(s.wallpaper);
-  $('#wall').style.background=css==='none'?'':css;
-  if(css!=='none'&&!/center\/auto/.test(css))$('#wall').style.backgroundSize='cover';
-  $('#scrim').style.opacity=css==='none'?0:(Number(s.dim)||0)/100;
-  document.body.classList.toggle('walled',css!=='none');
-}
-function renderSw(){
-  const custom=draft.wallpaper&&!PRESETS.some(p=>p.id===draft.wallpaper);
-  $('#sw').innerHTML=PRESETS.map(p=>'<button type="button" data-w="'+p.id+'" aria-pressed="'+(draft.wallpaper===p.id)+'" style="background:'+(p.css==='none'?'var(--bg)':esc(p.css))+'"><span>'+esc(p.name)+'</span></button>').join('')
-   +(custom?'<button type="button" data-w="__custom" aria-pressed="true" id="cust"><span>My photo</span></button>':'');
-  const c=$('#cust');if(c){const css=wallCss(draft.wallpaper);c.style.background=css;}
-  $('#dim').value=draft.dim;$('#dimv').textContent=draft.dim+'%';
-}
-const wdlg=$('#wdlg');
-$('#wbtn').addEventListener('click',()=>{draft={...saved};pendingBlob=null;$('#wmsg').textContent='';renderSw();
-  if(wdlg.showModal)wdlg.showModal();else wdlg.setAttribute('open','')});
-function closeDlg(){if(wdlg.close)wdlg.close();else wdlg.removeAttribute('open')}
-$('#wcancel').addEventListener('click',()=>{applyWall(saved);closeDlg()});
-wdlg.addEventListener('cancel',()=>applyWall(saved));
-$('#sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.w==='__custom')return;draft.wallpaper=b.dataset.w;pendingBlob=null;renderSw();applyWall(draft)});
-$('#dim').addEventListener('input',e=>{draft.dim=Number(e.target.value);$('#dimv').textContent=draft.dim+'%';applyWall(draft)});
+      function renderNeedsYou() {
+        const list = document.getElementById("needsList");
+        const count = document.getElementById("needsCount");
+        list.textContent = "";
+        const items = registry.needs_you;
+        count.textContent = String(items.length);
 
-function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
-  img.onload=()=>{const k=Math.min(1,2400/Math.max(img.width,img.height));const c=document.createElement('canvas');
-    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',.85)};
-  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('read'))};img.src=u})}
-$('#wfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  if(!f.type.startsWith('image/')){$('#wmsg').textContent='That file is not an image.';return}
-  $('#wmsg').textContent='Preparing photo…';
-  try{pendingBlob=await shrink(f);const r=new FileReader();r.onload=()=>{draft.wallpaper=r.result;renderSw();applyWall(draft);$('#wmsg').textContent='Preview ready. Save to keep it.'};r.readAsDataURL(pendingBlob)}
-  catch(x){$('#wmsg').textContent='Could not open that image. Try a JPEG or PNG.'}});
+        if (items.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "All clear. Nothing waiting on you.";
+          list.appendChild(empty);
+          return;
+        }
 
-async function publishSettings(s){
-  const art=await claude.use('artifact').catch(()=>null);if(!art)return false;
-  let src=null;
-  for(const p of ['index.html',location.pathname]){try{const r=await fetch(p,{cache:'no-store'});if(r.ok){const t=await r.text();if(/^<!DOCTYPE html>/i.test(t)&&t.includes('id="settings"')){src=t;break}}}catch(e){}}
-  if(!src)return false;
-  const json=JSON.stringify({wallpaper:s.wallpaper,dim:s.dim}).replace(/</g,'\\u003c');
-  const html=src.replace(/(<script type="application\/json" id="settings">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
-  try{await art.publish(html);return true}catch(e){return false}
-}
-$('#wsave').addEventListener('click',async()=>{
-  const btn=$('#wsave');btn.disabled=true;$('#wmsg').textContent='Saving…';
-  const s={...draft};
-  if(pendingBlob){
-    const assets=await claude.use('assets').catch(()=>null);
-    if(assets){try{const up=await assets.upload(pendingBlob);if(idOk(up.id))s.wallpaper='asset:'+up.id}catch(e){}}
-  }
-  let where='this browser only';
-  if(!s.wallpaper.startsWith('data:')&&await publishSettings(s)){where='everywhere you open it';try{localStorage.removeItem(LKEY)}catch(e){}}
-  else{try{localStorage.setItem(LKEY,JSON.stringify(s))}catch(e){where='this visit only (storage blocked)'}}
-  saved=s;applyWall(saved);btn.disabled=false;$('#wmsg').textContent='Saved for '+where+'.';
-  setTimeout(closeDlg,900);
-});
-applyWall(saved);
-if(window.claude&&claude.use)window.addEventListener('load',()=>setTimeout(loadLive,300));
-}
-</script>
+        items.forEach(function (item, idx) {
+          const card = document.createElement("article");
+          card.className = "need-card";
+
+          const num = document.createElement("div");
+          num.className = "need-num";
+          num.textContent = String(idx + 1);
+
+          const body = document.createElement("div");
+          body.className = "need-body";
+
+          const title = document.createElement("h3");
+          title.className = "need-title";
+          title.textContent = item && item.title ? String(item.title) : "Untitled item";
+
+          const detail = document.createElement("p");
+          detail.className = "need-detail";
+          detail.textContent = item && item.detail ? String(item.detail) : "";
+
+          body.appendChild(title);
+          if (detail.textContent) body.appendChild(detail);
+
+          if (item && isSafeHttps(item.link)) {
+            const link = document.createElement("a");
+            link.className = "need-link";
+            link.href = item.link.trim();
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open link ↗";
+            body.appendChild(link);
+          }
+
+          card.appendChild(num);
+          card.appendChild(body);
+          list.appendChild(card);
+        });
+      }
+
+      function renderRunning() {
+        const list = document.getElementById("runningList");
+        const count = document.getElementById("runningCount");
+        list.textContent = "";
+        const items = registry.running;
+        count.textContent = String(items.length);
+
+        if (items.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "No active threads listed.";
+          list.appendChild(empty);
+          return;
+        }
+
+        items.forEach(function (item) {
+          const card = document.createElement("article");
+          card.className = "running-card";
+
+          const title = document.createElement("h3");
+          title.className = "running-title";
+          title.textContent = item && item.title ? String(item.title) : "Untitled task";
+          card.appendChild(title);
+
+          if (item && item.detail) {
+            const detail = document.createElement("p");
+            detail.className = "running-detail";
+            detail.textContent = String(item.detail);
+            card.appendChild(detail);
+          }
+
+          if (item && item.since) {
+            const since = document.createElement("div");
+            since.className = "running-since";
+            since.textContent = "Since " + String(item.since);
+            card.appendChild(since);
+          }
+
+          list.appendChild(card);
+        });
+      }
+
+      function renderStatusChips() {
+        const container = document.getElementById("statusChips");
+        container.textContent = "";
+
+        const counts = { all: registry.apps.length };
+        registry.apps.forEach(function (app) {
+          const st = (app && typeof app.status === "string" ? app.status.toLowerCase() : "unknown");
+          counts[st] = (counts[st] || 0) + 1;
+        });
+
+        STATUS_ORDER.forEach(function (st) {
+          const c = counts[st] || 0;
+          if (st !== "all" && c === 0 && st !== "active" && st !== "planned") return;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.setAttribute("aria-pressed", activeStatus === st ? "true" : "false");
+
+          const label = document.createElement("span");
+          label.textContent = st.charAt(0).toUpperCase() + st.slice(1);
+
+          const countEl = document.createElement("span");
+          countEl.className = "chip-count";
+          countEl.textContent = String(c);
+
+          btn.appendChild(label);
+          btn.appendChild(countEl);
+          btn.addEventListener("click", function () {
+            activeStatus = st;
+            renderStatusChips();
+            renderApps();
+          });
+
+          container.appendChild(btn);
+        });
+      }
+
+      function renderApps() {
+        const container = document.getElementById("appGroups");
+        container.textContent = "";
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = registry.apps.filter(function (app) {
+          if (!app) return false;
+          const st = (typeof app.status === "string" ? app.status.toLowerCase() : "unknown");
+          if (activeStatus !== "all" && st !== activeStatus) return false;
+          if (!q) return true;
+          const hay = [app.name, app.purpose, app.group].map(function (v) { return String(v || "").toLowerCase(); }).join(" ");
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = registry.apps.length === 0 ? "No apps in registry yet." : "No apps match your current filter.";
+          container.appendChild(empty);
+          return;
+        }
+
+        const grouped = new Map();
+        filtered.forEach(function (app) {
+          const g = app.group && String(app.group).trim() ? String(app.group).trim() : "Other";
+          if (!grouped.has(g)) grouped.set(g, []);
+          grouped.get(g).push(app);
+        });
+
+        const sortedGroups = Array.from(grouped.keys()).sort(function (a, b) {
+          const ia = GROUP_ORDER.indexOf(a);
+          const ib = GROUP_ORDER.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.localeCompare(b);
+        });
+
+        sortedGroups.forEach(function (groupName) {
+          const apps = grouped.get(groupName);
+          const color = getGroupColor(groupName);
+
+          const section = document.createElement("section");
+
+          const header = document.createElement("div");
+          header.className = "group-header";
+
+          const dot = document.createElement("span");
+          dot.className = "group-dot";
+          dot.style.backgroundColor = color;
+
+          const h2 = document.createElement("h2");
+          h2.className = "group-title";
+          h2.textContent = groupName;
+
+          const cnt = document.createElement("span");
+          cnt.className = "group-count";
+          cnt.textContent = "(" + apps.length + ")";
+
+          header.appendChild(dot);
+          header.appendChild(h2);
+          header.appendChild(cnt);
+          section.appendChild(header);
+
+          const grid = document.createElement("div");
+          grid.className = "app-grid";
+
+          apps.forEach(function (app) {
+            const hasLink = isSafeHttps(app.link);
+            const status = (typeof app.status === "string" ? app.status.toLowerCase() : "unknown");
+            const isPlanned = status === "planned";
+
+            const tile = document.createElement(hasLink ? "a" : "div");
+            tile.className = "app-tile" + (isPlanned ? " is-planned" : "") + (!hasLink ? " is-unlinked" : "");
+            if (hasLink) {
+              tile.href = app.link.trim();
+              tile.target = "_blank";
+              tile.rel = "noopener noreferrer";
+            }
+
+            const top = document.createElement("div");
+            top.className = "tile-top";
+
+            const mono = document.createElement("div");
+            mono.className = "monogram";
+            mono.textContent = isPlanned ? "+" : getMonogram(app.name);
+            mono.style.backgroundColor = color + "26";
+            mono.style.borderColor = color;
+            mono.style.color = color;
+
+            const headings = document.createElement("div");
+            headings.className = "tile-headings";
+
+            const name = document.createElement("h3");
+            name.className = "tile-name";
+            name.textContent = app.name ? String(app.name) : "Untitled App";
+
+            const purpose = document.createElement("p");
+            purpose.className = "tile-purpose";
+            purpose.textContent = app.purpose ? String(app.purpose) : "No description yet.";
+
+            headings.appendChild(name);
+            headings.appendChild(purpose);
+            top.appendChild(mono);
+            top.appendChild(headings);
+
+            const footer = document.createElement("div");
+            footer.className = "tile-footer";
+
+            const badges = document.createElement("div");
+            badges.className = "badge-row";
+
+            const stBadge = document.createElement("span");
+            stBadge.className = "badge status-" + (["active", "planned", "paused", "retired", "unknown"].includes(status) ? status : "unknown");
+            stBadge.textContent = status;
+            badges.appendChild(stBadge);
+
+            if (app.platform === "claude" || app.platform === "gpt") {
+              const platBadge = document.createElement("span");
+              platBadge.className = "badge badge-platform";
+              platBadge.textContent = formatPlatform(app.platform);
+              badges.appendChild(platBadge);
+            }
+
+            if (app.guess === true) {
+              const guessBadge = document.createElement("span");
+              guessBadge.className = "badge badge-guess";
+              guessBadge.textContent = "unconfirmed";
+              badges.appendChild(guessBadge);
+            }
+
+            const hint = document.createElement("span");
+            hint.className = "link-hint";
+            hint.textContent = hasLink ? "Launch ↗" : (isPlanned ? "Open slot" : "No link yet");
+
+            footer.appendChild(badges);
+            footer.appendChild(hint);
+
+            tile.appendChild(top);
+            tile.appendChild(footer);
+            grid.appendChild(tile);
+          });
+
+          section.appendChild(grid);
+          container.appendChild(section);
+        });
+      }
+
+      /* Wallpaper & LocalStorage */
+      let wpState = { preset: "wp-nebula-grid", customDataUrl: null, dim: 45 };
+
+      function saveWpState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(wpState));
+        } catch (e) {
+          /* Storage blocked or quota exceeded; fail silently */
+        }
+      }
+
+      function loadWpState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (typeof parsed.preset === "string") wpState.preset = parsed.preset;
+            if (typeof parsed.customDataUrl === "string" || parsed.customDataUrl === null) {
+              wpState.customDataUrl = parsed.customDataUrl;
+            }
+            if (typeof parsed.dim === "number" && parsed.dim >= 15 && parsed.dim <= 90) {
+              wpState.dim = parsed.dim;
+            }
+          }
+        } catch (e) {
+          /* Ignore blocked storage */
+        }
+      }
+
+      function applyWallpaper() {
+        const layer = document.getElementById("wallpaperLayer");
+        const slider = document.getElementById("dimSlider");
+        const dimVal = document.getElementById("dimValue");
+        const clearBtn = document.getElementById("clearCustomBtn");
+
+        document.documentElement.style.setProperty("--scrim-opacity", String(wpState.dim / 100));
+        slider.value = String(wpState.dim);
+        dimVal.textContent = wpState.dim + "%";
+
+        if (wpState.customDataUrl) {
+          layer.className = "wallpaper-layer";
+          layer.style.backgroundImage = 'url("' + String(wpState.customDataUrl).replace(/"/g, "%22") + '")';
+          clearBtn.hidden = false;
+        } else {
+          layer.style.backgroundImage = "";
+          layer.className = "wallpaper-layer " + wpState.preset;
+          clearBtn.hidden = true;
+        }
+
+        renderWpPresets();
+      }
+
+      function renderWpPresets() {
+        const grid = document.getElementById("wpPresetGrid");
+        grid.textContent = "";
+        WALLPAPERS.forEach(function (wp) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "wp-option " + wp.id;
+          btn.setAttribute("aria-pressed", !wpState.customDataUrl && wpState.preset === wp.id ? "true" : "false");
+          btn.textContent = wp.label;
+          btn.addEventListener("click", function () {
+            wpState.preset = wp.id;
+            wpState.customDataUrl = null;
+            saveWpState();
+            applyWallpaper();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function handlePhotoUpload(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const maxW = 1400;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            wpState.customDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            saveWpState();
+            applyWallpaper();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* Init */
+      loadRegistry();
+      document.getElementById("registryUpdated").textContent = registry.updated;
+      updateClock();
+      setInterval(updateClock, 30000);
+
+      renderNeedsYou();
+      renderRunning();
+      renderStatusChips();
+      renderApps();
+
+      loadWpState();
+      applyWallpaper();
+
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        searchQuery = e.target.value || "";
+        renderApps();
+      });
+
+      const modal = document.getElementById("wallpaperModal");
+      const openBtn = document.getElementById("openWallpaperBtn");
+      const closeBtn = document.getElementById("closeWallpaperBtn");
+
+      function closeModal() {
+        modal.classList.remove("is-open");
+        openBtn.focus();
+      }
+
+      openBtn.addEventListener("click", function () {
+        modal.classList.add("is-open");
+        closeBtn.focus();
+      });
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal();
+      });
+
+      document.getElementById("dimSlider").addEventListener("input", function (e) {
+        wpState.dim = Number(e.target.value);
+        saveWpState();
+        applyWallpaper();
+      });
+
+      document.getElementById("uploadBtn").addEventListener("click", function () {
+        document.getElementById("photoUpload").click();
+      });
+
+      if (window.claude && claude.use) {
+        window.addEventListener("load", function () { setTimeout(loadLiveRegistry, 300); });
+      }
+
+      document.getElementById("photoUpload").addEventListener("change", function (e) {
+        if (e.target.files && e.target.files[0]) {
+          handlePhotoUpload(e.target.files[0]);
+          e.target.value = "";
+        }
+      });
+
+      document.getElementById("clearCustomBtn").addEventListener("click", function () {
+        wpState.customDataUrl = null;
+        saveWpState();
+        applyWallpaper();
+      });
+    })();
+  </script>
 </body>
 </html>
