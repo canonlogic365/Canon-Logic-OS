@@ -23,7 +23,7 @@
     {"title":"Build Canon Logic OS home screen","detail":"Registry, home screen and dev docs, v0.1","since":"2026-12-06"}
   ],
   "needs_you": [
-    {"title":"Review the dev docs PR","detail":"README, architecture, decisions and registry schema in the Canon-Logic-OS repo.","link":"https://github.com/canonlogic365/Canon-Logic-OS/pulls"},
+    {"title":"Review the dev docs PR","detail":"README, architecture, decisions and registry schema in the Canon-Logic-OS repo.","link":"https://github.com/canonlogic365/Canon-Logic-OS/pull/1"},
     {"title":"Confirm the guessed app details","detail":"Most purposes, statuses and repo links were inferred by Claude. Brain Gym and FoodSpace have no app link."},
     {"title":"Decide where team calendar data lives","detail":"It will hold kids' and parents' info, so not the public repo."}
   ]
