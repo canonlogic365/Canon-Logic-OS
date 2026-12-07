@@ -882,6 +882,135 @@
       pointer-events: none;
     }
 
+    /* Canon Pill + Quick Menu */
+    .topbar { position: relative; z-index: 20; }
+    .canon-pill {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      font: 600 0.82rem var(--font-mono);
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .canon-pill:hover, .canon-pill[aria-expanded="true"] {
+      background: rgba(56, 189, 248, 0.26);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+    .canon-pill .pill-key { color: var(--accent); }
+    .brand { position: relative; }
+    .canon-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      width: min(380px, calc(100vw - 32px));
+      max-height: min(70vh, 560px);
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      padding: 12px;
+      display: none;
+      animation: bootFade 0.16s ease-out both;
+    }
+    .canon-menu.is-open { display: block; }
+    .menu-search {
+      width: 100%;
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-primary);
+      font: 0.9rem var(--font-body);
+    }
+    .menu-search:focus { outline: none; border-color: var(--accent); }
+    .menu-label {
+      margin: 14px 4px 6px;
+      font: 600 0.7rem var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+    .menu-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .menu-item .mi-tail { flex-shrink: 0; }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 8px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-primary);
+      font: 0.88rem var(--font-body);
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .menu-item:hover, .menu-item.is-active { background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.3); }
+    .menu-item .mi-mono {
+      width: 26px; height: 26px; flex-shrink: 0;
+      display: grid; place-items: center;
+      border-radius: 7px; border: 1px solid;
+      font: 700 0.66rem var(--font-display);
+    }
+    .menu-item .mi-text { min-width: 0; flex: 1; }
+    .menu-item .mi-sub { display: block; font-size: 0.74rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .menu-item .mi-tail { font: 0.72rem var(--font-mono); color: var(--text-muted); }
+    .menu-empty { margin: 4px 8px; font-size: 0.82rem; color: var(--text-muted); }
+    .menu-foot { margin: 12px 4px 0; font: 0.7rem var(--font-mono); color: var(--text-muted); }
+
+    /* Quick Capture */
+    .side-stack { display: grid; gap: 16px; align-content: start; }
+    .panel-capture { border-color: rgba(56, 189, 248, 0.34); }
+    .panel-capture .panel-title { color: #7DD3FC; }
+    .panel-capture .count-badge { background: var(--accent-soft); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.35); }
+    .capture-input {
+      width: 100%;
+      min-height: 74px;
+      resize: vertical;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text-primary);
+      font: 0.9rem/1.45 var(--font-body);
+    }
+    .capture-input:focus { outline: none; border-color: var(--accent); }
+    .capture-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+    .capture-status { font: 0.72rem var(--font-mono); color: var(--text-muted); }
+    .capture-status.is-synced { color: #86EFAC; }
+    .capture-status.is-error { color: #FDA4AF; }
+    .btn-capture { min-height: 38px; border-color: var(--border-strong); }
+    .capture-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+    .capture-item {
+      display: flex; gap: 8px; align-items: flex-start;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+    }
+    .capture-text { flex: 1; min-width: 0; margin: 0; font-size: 0.86rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .capture-when { display: block; margin-top: 2px; font: 0.68rem var(--font-mono); color: var(--text-muted); }
+    .capture-del {
+      flex-shrink: 0; width: 28px; height: 28px;
+      border: 1px solid transparent; border-radius: 6px;
+      background: transparent; color: var(--text-muted);
+      cursor: pointer; font-size: 1rem; line-height: 1;
+    }
+    .capture-del:hover { color: var(--danger); border-color: rgba(244, 63, 94, 0.4); }
+    .capture-more { margin-top: 8px; background: none; border: none; color: var(--accent); font: 0.76rem var(--font-mono); cursor: pointer; padding: 4px 0; }
+
     /* Reduced Motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -906,6 +1035,16 @@
           </svg>
         </div>
         <h1 class="brand-title">Canon Logic OS</h1>
+        <button type="button" class="canon-pill" id="canonPill" aria-haspopup="true" aria-expanded="false" aria-controls="canonMenu" title="Quick menu (Ctrl+K)">
+          <span class="pill-key" aria-hidden="true">⌘</span> Canon
+        </button>
+        <div class="canon-menu" id="canonMenu" role="dialog" aria-label="Canon quick menu">
+          <input type="search" class="menu-search" id="menuSearch" placeholder="Jump to an app…" aria-label="Search apps" autocomplete="off" />
+          <div id="menuResults"></div>
+          <p class="menu-label">Settings</p>
+          <div class="menu-list" id="menuSettings"></div>
+          <p class="menu-foot">Ctrl+K opens · Enter launches · Esc closes</p>
+        </div>
       </div>
 
       <div class="topbar-meta">
@@ -936,6 +1075,7 @@
           <div class="needs-list" id="needsList"></div>
         </section>
 
+        <div class="side-stack">
         <section class="panel panel-running" aria-labelledby="runningHeading">
           <div class="panel-header">
             <h2 class="panel-title" id="runningHeading">Running</h2>
@@ -947,6 +1087,21 @@
           </div>
           <div class="running-list" id="runningList"></div>
         </section>
+
+        <section class="panel panel-capture" aria-labelledby="captureHeading">
+          <div class="panel-header">
+            <h2 class="panel-title" id="captureHeading">Quick Capture</h2>
+            <span class="count-badge" id="captureCount">0</span>
+          </div>
+          <textarea id="captureInput" class="capture-input" placeholder="Idea, to-do, note… (Ctrl+Enter saves)" aria-label="Quick capture note" maxlength="4000"></textarea>
+          <div class="capture-row">
+            <span class="capture-status" id="captureStatus">This browser only</span>
+            <button type="button" class="btn-ghost btn-capture" id="captureSave">Save</button>
+          </div>
+          <ul class="capture-list" id="captureList"></ul>
+          <button type="button" class="capture-more" id="captureMore" hidden></button>
+        </section>
+        </div>
       </section>
 
       <section class="controls-bar" aria-label="Filter apps">
@@ -1324,6 +1479,7 @@
               tile.href = app.link.trim();
               tile.target = "_blank";
               tile.rel = "noopener noreferrer";
+              tile.addEventListener("click", function () { recordRecent(app); });
             }
 
             const top = document.createElement("div");
@@ -1620,6 +1776,318 @@
         saveWpState();
         applyWallpaper();
       });
+
+      /* ===== Recent launches (this browser) ===== */
+      const RECENT_KEY = "canon_os_recent_v1";
+      function loadRecent() {
+        try { const r = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(r) ? r.filter(function (x) { return typeof x === "string"; }) : []; } catch (e) { return []; }
+      }
+      function recordRecent(app) {
+        if (!app) return;
+        const key = String(app.id || app.name || "");
+        if (!key) return;
+        const list = loadRecent().filter(function (k) { return k !== key; });
+        list.unshift(key);
+        try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 8))); } catch (e) {}
+      }
+      function findApp(key) {
+        return registry.apps.find(function (a) { return a && (String(a.id || "") === key || String(a.name || "") === key); }) || null;
+      }
+
+      /* ===== Canon pill quick menu ===== */
+      const pill = document.getElementById("canonPill");
+      const menu = document.getElementById("canonMenu");
+      const menuSearch = document.getElementById("menuSearch");
+      const menuResults = document.getElementById("menuResults");
+      let menuItems = [];
+      let menuActive = 0;
+
+      function menuAppItem(app, tail) {
+        const color = getGroupColor(app.group);
+        const hasLink = isSafeHttps(app.link);
+        const el = document.createElement(hasLink ? "a" : "div");
+        el.className = "menu-item";
+        if (hasLink) {
+          el.href = app.link.trim();
+          el.target = "_blank";
+          el.rel = "noopener noreferrer";
+          el.addEventListener("click", function () { recordRecent(app); closeMenu(false); });
+        }
+        const mono = document.createElement("span");
+        mono.className = "mi-mono";
+        mono.textContent = getMonogram(app.name);
+        mono.style.color = color;
+        mono.style.borderColor = color;
+        mono.style.backgroundColor = color + "22";
+        const text = document.createElement("span");
+        text.className = "mi-text";
+        text.textContent = app.name ? String(app.name) : "Untitled App";
+        const sub = document.createElement("span");
+        sub.className = "mi-sub";
+        sub.textContent = app.purpose ? String(app.purpose) : "";
+        text.appendChild(sub);
+        const t = document.createElement("span");
+        t.className = "mi-tail";
+        t.textContent = hasLink ? (tail || "↗") : "no link";
+        el.appendChild(mono); el.appendChild(text); el.appendChild(t);
+        return el;
+      }
+
+      function renderMenu() {
+        menuResults.textContent = "";
+        const q = menuSearch.value.trim().toLowerCase();
+        let apps, label;
+        if (q) {
+          label = "Apps";
+          apps = registry.apps.filter(function (a) {
+            if (!a) return false;
+            return [a.name, a.purpose, a.group, a.folder].map(function (v) { return String(v || "").toLowerCase(); }).join(" ").indexOf(q) !== -1;
+          }).sort(function (a, b) {
+            const an = String(a.name || "").toLowerCase().startsWith(q) ? 0 : 1;
+            const bn = String(b.name || "").toLowerCase().startsWith(q) ? 0 : 1;
+            return an - bn;
+          }).slice(0, 7);
+        } else {
+          apps = loadRecent().map(findApp).filter(Boolean).slice(0, 5);
+          label = "Recent";
+          if (apps.length === 0) {
+            label = "Start here";
+            apps = registry.apps.filter(function (a) { return a && String(a.status || "").toLowerCase() === "active" && isSafeHttps(a.link); }).slice(0, 5);
+          }
+        }
+        const h = document.createElement("p");
+        h.className = "menu-label";
+        h.textContent = label;
+        menuResults.appendChild(h);
+        const list = document.createElement("div");
+        list.className = "menu-list";
+        if (apps.length === 0) {
+          const e = document.createElement("p");
+          e.className = "menu-empty";
+          e.textContent = q ? "No app matches “" + menuSearch.value.trim() + "”." : "Nothing launched yet.";
+          list.appendChild(e);
+        }
+        apps.forEach(function (a) { list.appendChild(menuAppItem(a)); });
+        menuResults.appendChild(list);
+        menuItems = Array.from(menu.querySelectorAll(".menu-item"));
+        menuActive = 0;
+        paintActive();
+      }
+
+      function paintActive() {
+        menuItems.forEach(function (el, i) { el.classList.toggle("is-active", i === menuActive && !!menuSearch.value.trim()); });
+      }
+
+      function renderMenuSettings() {
+        const box = document.getElementById("menuSettings");
+        box.textContent = "";
+        const actions = [
+          { label: "Quick capture", sub: "Jump to the note box", run: function () { closeMenu(false); const i = document.getElementById("captureInput"); i.scrollIntoView({ block: "center", behavior: "smooth" }); i.focus(); } },
+          { label: "Wallpaper", sub: "Background and dimmer", run: function () { closeMenu(false); document.getElementById("openWallpaperBtn").click(); } },
+          { label: "Show all apps", sub: "Clear search and filters", run: function () { closeMenu(false); searchQuery = ""; activeStatus = "all"; document.getElementById("searchInput").value = ""; renderStatusChips(); renderApps(); } },
+          { label: "Close all folders", sub: "Collapse Arcade, Kids' learning…", run: function () { closeMenu(false); openFolders.clear(); saveFolders(); renderApps(); } },
+          { label: "Clear recent", sub: "Forget launch history in this browser", run: function () { try { localStorage.removeItem(RECENT_KEY); } catch (e) {} renderMenu(); } }
+        ];
+        actions.forEach(function (a) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "menu-item";
+          const t = document.createElement("span");
+          t.className = "mi-text";
+          t.textContent = a.label;
+          const s = document.createElement("span");
+          s.className = "mi-sub";
+          s.textContent = a.sub;
+          t.appendChild(s);
+          b.appendChild(t);
+          b.addEventListener("click", a.run);
+          box.appendChild(b);
+        });
+      }
+
+      function openMenu() {
+        menu.classList.add("is-open");
+        pill.setAttribute("aria-expanded", "true");
+        menuSearch.value = "";
+        renderMenu();
+        menuSearch.focus();
+      }
+      function closeMenu(refocus) {
+        if (!menu.classList.contains("is-open")) return;
+        menu.classList.remove("is-open");
+        pill.setAttribute("aria-expanded", "false");
+        if (refocus !== false) pill.focus();
+      }
+
+      pill.addEventListener("click", function () {
+        if (menu.classList.contains("is-open")) closeMenu(); else openMenu();
+      });
+      menuSearch.addEventListener("input", renderMenu);
+      menuSearch.addEventListener("keydown", function (e) {
+        const appItems = menuResults.querySelectorAll(".menu-item");
+        if (e.key === "ArrowDown") { e.preventDefault(); menuActive = Math.min(menuActive + 1, Math.max(appItems.length - 1, 0)); paintActive(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); menuActive = Math.max(menuActive - 1, 0); paintActive(); }
+        else if (e.key === "Enter") {
+          const target = appItems[menuActive] || appItems[0];
+          if (target && target.tagName === "A") { e.preventDefault(); target.click(); }
+        }
+      });
+      document.addEventListener("click", function (e) {
+        if (menu.classList.contains("is-open") && !menu.contains(e.target) && !pill.contains(e.target)) closeMenu(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
+          e.preventDefault();
+          if (menu.classList.contains("is-open")) closeMenu(); else openMenu();
+        } else if (e.key === "Escape" && menu.classList.contains("is-open")) {
+          closeMenu();
+        }
+      });
+      renderMenuSettings();
+
+      /* ===== Quick capture: Canon db when available, this browser always ===== */
+      const CAP_KEY = "canon_os_captures_v1";
+      const CAP_SHOW = 5;
+      let captures = [];
+      let capDb = null;
+      let capExpanded = false;
+      const capInput = document.getElementById("captureInput");
+      const capStatus = document.getElementById("captureStatus");
+
+      function capLoadLocal() {
+        try {
+          const r = JSON.parse(localStorage.getItem(CAP_KEY) || "[]");
+          captures = Array.isArray(r) ? r.filter(function (c) { return c && typeof c.id === "string" && typeof c.text === "string"; }) : [];
+        } catch (e) { captures = []; }
+      }
+      function capSaveLocal() {
+        try { localStorage.setItem(CAP_KEY, JSON.stringify(captures.slice(0, 200))); } catch (e) {}
+      }
+      function capSetStatus(text, cls) {
+        capStatus.textContent = text;
+        capStatus.className = "capture-status" + (cls ? " " + cls : "");
+      }
+      function fmtWhen(ms) {
+        const d = new Date(ms);
+        if (isNaN(d.getTime())) return "";
+        const sameDay = d.toDateString() === new Date().toDateString();
+        return sameDay ? "Today " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+          : d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " · " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      }
+      function renderCaptures() {
+        captures.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+        document.getElementById("captureCount").textContent = String(captures.length);
+        const list = document.getElementById("captureList");
+        list.textContent = "";
+        const shown = capExpanded ? captures : captures.slice(0, CAP_SHOW);
+        shown.forEach(function (c) {
+          const li = document.createElement("li");
+          li.className = "capture-item";
+          const p = document.createElement("p");
+          p.className = "capture-text";
+          p.textContent = c.text;
+          const w = document.createElement("span");
+          w.className = "capture-when";
+          w.textContent = fmtWhen(c.at) + (c.synced === false && capDb ? " · not synced" : "");
+          p.appendChild(w);
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "capture-del";
+          del.setAttribute("aria-label", "Delete note");
+          del.textContent = "×";
+          del.addEventListener("click", function () { capDelete(c.id); });
+          li.appendChild(p);
+          li.appendChild(del);
+          list.appendChild(li);
+        });
+        const more = document.getElementById("captureMore");
+        if (captures.length > CAP_SHOW) {
+          more.hidden = false;
+          more.textContent = capExpanded ? "Show fewer" : "Show all " + captures.length;
+        } else {
+          more.hidden = true;
+        }
+      }
+      async function capPush(c) {
+        if (!capDb) return false;
+        try {
+          await capDb.collection("captures").doc(c.id).set({ text: c.text, at: c.at, source: "home" });
+          c.synced = true;
+          return true;
+        } catch (e) {
+          c.synced = false;
+          return false;
+        }
+      }
+      async function capSave() {
+        const text = capInput.value.trim();
+        if (!text) { capInput.focus(); return; }
+        const c = { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), text: text.slice(0, 4000), at: Date.now(), synced: false };
+        captures.unshift(c);
+        capInput.value = "";
+        capSaveLocal();
+        renderCaptures();
+        if (capDb) {
+          capSetStatus("Saving…");
+          const ok = await capPush(c);
+          capSaveLocal();
+          renderCaptures();
+          capSetStatus(ok ? "Saved to Canon db" : "Saved here; sync failed", ok ? "is-synced" : "is-error");
+        } else {
+          capSetStatus("Saved in this browser");
+        }
+      }
+      async function capDelete(id) {
+        captures = captures.filter(function (c) { return c.id !== id; });
+        capSaveLocal();
+        renderCaptures();
+        if (capDb) {
+          try { await capDb.collection("captures").doc(id).delete(); } catch (e) { capSetStatus("Delete didn't sync", "is-error"); }
+        }
+      }
+      async function capConnect() {
+        let db = null;
+        try { db = window.claude && claude.use ? await claude.use("db") : null; } catch (e) { db = null; }
+        if (!db) { capSetStatus("This browser only"); return; }
+        capDb = db;
+        capSetStatus("Syncing…");
+        const timer = setTimeout(function () { capSetStatus("Canon db not reachable yet", "is-error"); }, 10000);
+        let first = true;
+        db.collection("captures").orderBy("at", "desc").limit(200).onSnapshot(async function (snap) {
+          clearTimeout(timer);
+          const remote = new Map();
+          snap.docs.forEach(function (d) {
+            const v = d.data() || {};
+            if (typeof v.text === "string") remote.set(d.id, { id: d.id, text: v.text, at: typeof v.at === "number" ? v.at : 0, synced: true });
+          });
+          if (first) {
+            first = false;
+            /* Push notes written before the db existed or while offline */
+            const pending = captures.filter(function (c) { return !remote.has(c.id) && c.synced !== true; });
+            for (const c of pending) { if (await capPush(c)) remote.set(c.id, c); }
+          }
+          const unsynced = captures.filter(function (c) { return !remote.has(c.id) && c.synced === false; });
+          captures = Array.from(remote.values()).concat(unsynced);
+          capSaveLocal();
+          renderCaptures();
+          if (!snap.metadata.fromCache) capSetStatus("Synced to Canon db", "is-synced");
+        }, function () {
+          clearTimeout(timer);
+          capSetStatus("Sync stopped; saving in this browser", "is-error");
+          capDb = null;
+        });
+      }
+
+      capLoadLocal();
+      renderCaptures();
+      document.getElementById("captureSave").addEventListener("click", capSave);
+      document.getElementById("captureMore").addEventListener("click", function () { capExpanded = !capExpanded; renderCaptures(); });
+      capInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); capSave(); }
+      });
+      if (window.claude && claude.use) {
+        window.addEventListener("load", function () { setTimeout(capConnect, 400); });
+      }
     })();
   </script>
 </body>
