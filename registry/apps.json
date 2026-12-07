@@ -1,7 +1,7 @@
 {
   "schema": "canon-os.registry/0.2",
-  "updated": "2026-12-06",
-  "updated_by": "Claude (checked each repo and artifact)",
+  "updated": "2026-12-07",
+  "updated_by": "Track bills and savings reminders thread",
   "notes": "Live registry for Canon Logic OS. The home screen reads this file. Claude threads edit it directly; a snapshot is committed to github.com/canonlogic365/Canon-Logic-OS (registry/apps.json) with each release. Fields marked guess:true were inferred by Claude and need Jonathon to confirm.",
   "apps": [
     {
@@ -24,6 +24,18 @@
       "status": "active",
       "link": "https://claude.ai/artifact/YWPGuv638uv5V3yK567guT",
       "data": "Gmail (your connector); nothing stored in the page",
+      "repo": "canonlogic365/Canon-Logic-OS",
+      "platform": "claude",
+      "guess": false
+    },
+    {
+      "id": "money",
+      "name": "Canon Money",
+      "group": "Life",
+      "purpose": "Bills due dial, mark-paid with undo, savings goals with rings, and Gmail reminders for bills due soon.",
+      "status": "active",
+      "link": "https://claude.ai/artifact/LbtPKLB9dZ2ariPGax8D8D",
+      "data": "Private artifact db (owner-only). Bill list read from Gmail statements; no bank connection",
       "repo": "canonlogic365/Canon-Logic-OS",
       "platform": "claude",
       "guess": false
@@ -257,6 +269,41 @@
       "title": "Move your Food Space recipes over",
       "detail": "Old phone app: Settings, Export backup. New Food Space: Settings, Import a backup. Photos come too.",
       "link": "https://claude.ai/artifact/TfPmbfMppKXRpzPwxgeRBd"
+    }
+  ],
+  "routine": [
+    {
+      "slot": "school",
+      "label": "School",
+      "verb": "Do today's Masterclass set",
+      "app": "classroom"
+    },
+    {
+      "slot": "fitness",
+      "label": "Fitness",
+      "verb": "Train and log it",
+      "app": "canon-fitness"
+    },
+    {
+      "slot": "calendar",
+      "label": "Calendar",
+      "verb": "Check what's on today",
+      "app": null,
+      "soon": "Calendar app is being built"
+    },
+    {
+      "slot": "bills",
+      "label": "Bills",
+      "verb": "See what's due this week",
+      "app": "money",
+      "soon": "Bills tracker is being built"
+    },
+    {
+      "slot": "savings",
+      "label": "Savings",
+      "verb": "Move something to savings",
+      "app": "money",
+      "soon": "Savings reminder is being built"
     }
   ]
 }

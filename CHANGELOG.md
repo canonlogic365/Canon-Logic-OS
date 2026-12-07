@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8 (2026-12-07)
+- Home screen: **My Day** at the top, built around the daily routine: School (Masterclass Classroom), Fitness (Canon Fitness Pro), Calendar, Bills, Savings. An SVG route diagram shows the steps; tap a step to mark it done. Each step has a card with a line-diagram glyph, an Open button, a 7-day strip and a streak. Done state is kept per day in this browser.
+- Routine comes from a new top-level `routine` array in the registry (slot, label, verb, app id). Steps whose app isn't active yet show "Coming soon".
+- New colour system: three themes (Graphite default, Blueprint, Paper light), picked under **Look**. Every colour is now a theme variable. The glowing, hue-shifting wallpapers are replaced with flat diagram-paper backgrounds (Graph paper, Dot grid, Blueprint, Contour, Plain).
+- Needs You / Running / Quick Capture move under an **Inbox** heading below My Day.
+
 ## v0.7 (2026-12-07)
 - Home screen: **⌘ Canon pill** next to the title opens a quick menu (Ctrl+K). Search jumps to any app (Enter launches, arrows move), Recent shows the last apps launched from this browser, Settings has Quick capture, Wallpaper, Show all apps, Close all folders, Clear recent.
 - Home screen: **Quick Capture** panel under Running. Notes save to the artifact's db (`captures/<id>`, owner-only read and write) so Claude threads can read them, with a copy in this browser. Notes written offline or outside Claude sync on the next visit. Ctrl+Enter saves.
