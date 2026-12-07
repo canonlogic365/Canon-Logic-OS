@@ -10,6 +10,7 @@ Top level
 | `apps` | App[] | Every app |
 | `running` | Item[] | Work in progress right now |
 | `needs_you` | Item[] | Things waiting on Jonathon |
+| `routine` | Step[] | Optional. My Day steps in order: `slot` (school, fitness, calendar, bills, savings or other), `label`, `verb`, `app` (app id or null), `soon` (text shown until the app is active) |
 
 App
 
