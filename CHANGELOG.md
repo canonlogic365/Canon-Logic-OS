@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7 (2026-12-07)
+- Home screen: **⌘ Canon pill** next to the title opens a quick menu (Ctrl+K). Search jumps to any app (Enter launches, arrows move), Recent shows the last apps launched from this browser, Settings has Quick capture, Wallpaper, Show all apps, Close all folders, Clear recent.
+- Home screen: **Quick Capture** panel under Running. Notes save to the artifact's db (`captures/<id>`, owner-only read and write) so Claude threads can read them, with a copy in this browser. Notes written offline or outside Claude sync on the next visit. Ctrl+Enter saves.
+- Artifact now declares `db` alongside `files`.
+
 ## v0.6 (2026-12-06)
 - Masterclass Classroom (`apps/classroom/`): runs Canon Masterclass Protocol v1.2.1 as an app. Source brief and topic spine from real sources (Google Drive, PC via Desktop Commander, upload, paste); one section at a time; controlled rep with announced 10-point rubric or 5-question mini test; hidden key; grading with confirmed error vs untested skill; Clean Notes; Context Guard HUD; checkpoint, continue, skip logging, explain again, DA on, CI-Lock capstone.
 - Diagrams are drawn by the app from a JSON spec in the protocol's colour code (coral rule, purple framework, teal result, amber excluded), not raw model SVG. Bridge charts check that their steps sum to the stated end.
