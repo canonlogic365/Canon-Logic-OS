@@ -1,0 +1,1 @@
+Version 4.2 fixes the crash when importing CSV files larger than 2 GB and adds a comprehensive set of keyboard shortcuts for the table view. Sorting is now about 3x faster on large sheets. We removed the legacy XML exporter; if you still need it, version 4.1 remains available on the downloads page. Known issue: dark mode doesn't apply to the print preview yet.
