@@ -157,20 +157,27 @@ footer{margin-top:28px;font-size:13.5px;color:var(--soft);max-width:80ch}
   </div>
 </section>
 
-<footer>Restyle and Translate ask Claude using your own Claude account. Scan runs on this device and needs nothing. Built from Verba Omni v3 and Verba Real Scanner v4. Use it to make your own writing sound like you; for school work, follow your class's rules on AI help.</footer>
+<footer>Restyle and Translate ask Claude using your own Claude account. Scan runs on this device and needs nothing. Built from Verba Omni v3 and Verba Real Scanner v4 (scan recalibrated Dec 2026). Use it to make your own writing sound like you; for school work, follow your class's rules on AI help.</footer>
 </div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
-/* ---------- Scanner (port of verba_real_scanner_v4.py core) ---------- */
-const FORMULAIC_VOCAB=["utilize","delve","tapestry","testament","landscape","realm","arena","myriad","plethora","embark","foster","seamless","robust","dynamic","holistic","synergy","paradigm","leverage","unlock","unleash","elevate","revolutionize","underscore","underscores","showcase","showcasing","bolster","harness","multifaceted","nuanced","intricate","comprehensive","cutting-edge","state-of-the-art","unprecedented","game-changer"];
-const FORMAL_TRANSITIONS=["moreover","furthermore","additionally","subsequently","consequently","nonetheless","notwithstanding","henceforth","thus","hence","whilst","in conclusion","to summarize","it is important to note","it should be noted","in today's world","navigate the complexities"];
-const HEDGING=["might","perhaps","could potentially","arguably","it could be argued","seems to","appears to","possibly","somewhat","to some extent","may or may not","it is possible that"];
-const CONCLUSION_CUES=["in summary","overall, this","this demonstrates that","this shows that","this highlights","ultimately, this","this illustrates","to conclude","in essence","at its core","the key takeaway"];
-const ENUMERATION=["first,","second,","third,","firstly","secondly","thirdly","there are three","three main","three key"];
-const BALANCED=["not only","but also","both","whether","on the one hand","on the other hand"];
-const META=["this section will","let's examine","in this response","this post will","i will discuss","we will explore","this will cover","this response will","this discussion will","let us examine","this answer will"];
+/* ---------- Scanner (verba_real_scanner_v4.py core, recalibrated v5: AI-isms, dashes, rule of three, staged lines) ---------- */
+const FORMULAIC_VOCAB=["utilize","utilizing","delve","delves","delving","tapestry","testament","landscape","realm","myriad","plethora","embark","foster","fosters","fostering","seamless","seamlessly","robust","holistic","synergy","paradigm","leverage","leveraging","unlock","unlocks","unlocking","unleash","elevate","elevates","elevating","revolutionize","underscore","underscores","underscoring","showcase","showcases","showcasing","bolster","harness","harnessing","multifaceted","nuanced","intricate","intricacies","comprehensive","cutting-edge","state-of-the-art","unprecedented","game-changer","game-changing","crucial","pivotal","vital","paramount","ever-evolving","ever-changing","navigate","navigating","navigates","empower","empowers","empowered","empowering","empowerment","transformative","invaluable","meticulous","meticulously","vibrant","bustling","resonate","resonates","profound","profoundly","enhance","enhances","enhancing","streamline","streamlined","noteworthy","commendable","endeavor","endeavors","beacon","interplay","journey","resilience","resilient","thrive","thriving","insightful","compelling","meaningful","fundamentally","inherently","dynamic","innovative","align","aligns","aligning","cultivate","cultivating","nurture","nurturing","encompass","encompasses","facilitate","facilitates","optimize","pivot","catalyst","cornerstone","hallmark","bespoke","adept","sentinel","notably","significantly","masterfully","masterful","weaves","strikingly","relentless","intentional","unwavering","effortlessly","captivating","poignant","illuminate","illuminates","elucidate","juxtaposition"];
+const FORMAL_TRANSITIONS=["moreover","furthermore","additionally","subsequently","consequently","nonetheless","notwithstanding","henceforth","hence","whilst","in addition,","on the other hand","that being said","with that said","in other words","as such,","by doing so","in doing so"];
+const STOCK_PHRASES=["plays a crucial role","play a crucial role","plays a vital role","play a vital role","plays a key role","plays a pivotal role","a crucial role","a vital role","in today's","fast-paced","rapidly evolving","digital age","digital landscape","it is important to note","it's important to note","it is worth noting","it's worth noting","it should be noted","important to remember","navigate the complexities","stands out as","stand out as","serves as a","serve as a","a testament to","a sense of","sense of belonging","in the face of","full potential","reach their full potential","the key lies","the key is","key aspect","key takeaway","striking a balance","strike a balance","a deeper understanding","deeper understanding","moving forward","going forward","drive meaningful","meaningful change","lasting change","lasting impact","make a difference","valuable insights","valuable framework","a powerful tool","a powerful approach","when it comes to","in the world of","the power of","at the end of the day","think of it this way","here's the thing","here's why","here's how","here's what","the truth is","the reality is","the bottom line","let's dive","dive into","dive deeper","deep dive","let's explore","let's break it down","let's take a look","whether you're","whether it's","more than just","it's no secret","rest assured","in a world where","the world of","embark on","pave the way","paving the way","shed light","sheds light","a wide range of","a variety of","a myriad of","plethora of","an array of","in the realm of","with clarity","with purpose","foster a culture","culture of","truly means","what it truly","an essential","is essential","are essential","it is essential","it's essential","ever-evolving","the importance of","gave me a deeper","resonated with me","stood out to me","i found it interesting","overall, this","overall, the","along the way","couldn't help but","a reminder that","serves as a reminder","hope this email finds you","hope this message finds you","don't hesitate to reach out","do not hesitate to","reach out if you have","i look forward to","exciting initiative","build on that momentum","what struck me most","what stood out to me","in many ways","cautionary tale","a powerful metaphor","remains relevant","strikingly relevant","lies beneath","biggest takeaway","something to think about","food for thought","be more intentional","only then can","addressing this issue","requires collaboration","equal opportunity to","the digital divide","plays an important role","an important role","it is crucial","it's crucial","a crucial","a key role","a double-edged sword","double-edged sword","the bigger picture","delicate balance","rich tapestry","nuanced understanding","speaks volumes","a stark reminder","stark contrast","at the heart of","the fabric of","navigate the","navigating the","unwavering","tireless","indelible","enduring legacy","left an indelible","most importantly,","the right mindset","opportunity for growth","room for growth","every step forward","a natural part of","be patient with yourself","i am excited to","i'm excited to","i am passionate about","passionate about","thank you for your time and consideration","i would welcome the opportunity","welcome the opportunity","at their best","at your best","continues to shape","continue to shape","marked the end of","its legacy","legacy continues","key events included","played a significant role","a significant role","shaped the course","in the grand scheme","it's a trade-off","the key has been","the key is to","the secret is","game changer","a game changer","incredible opportunity"];
+const CHATBOT=["great question","good question","i hope this helps","hope this helps","let me know if","feel free to","happy to help","i'd be happy","i'd be glad","certainly!","absolutely!","of course!","sure!","as an ai","i cannot","let me know in the comments","drop a comment","what's one thing","what do you think?","thoughts?","your future self","here's my challenge","my challenge to you","agree?","follow for more","in this article","in this post","in this guide","whether you're a","the result?","the truth?","the answer?","the best part?","the catch?","the kicker?","the lesson?","the takeaway?"];
+const HEDGING=["might","perhaps","could potentially","arguably","it could be argued","seems to","appears to","possibly","somewhat","to some extent","may or may not","it is possible that","can be seen as","tends to"];
+const CONCLUSION_CUES=["in conclusion","in summary","to summarize","to sum up","overall,","ultimately,","ultimately","this demonstrates that","this shows that","this highlights","this underscores","ultimately, this","this illustrates","to conclude","in essence","at its core","the key takeaway","all in all","in the end,"];
+const ENUMERATION=["first,","second,","third,","firstly","secondly","thirdly","finally,","lastly,","there are three","three main","three key","several key","a few key"];
+const META=["this section will","let's examine","in this response","this post will","i will discuss","we will explore","this will cover","this response will","this discussion will","let us examine","this answer will","this essay will","this paper will","in this essay","in this paper"];
+/* constructions an LLM leans on: contrast framing ("not just X, it's Y"), staged reveals ("The truth? ...") */
+const CONTRAST_RE=[/\b(?:is|are|was|isn't|aren't|wasn't|it's|they're|that's)\s+not\s+(?:just|only|simply|merely)\b/gi,/\bnot\s+(?:just|only|simply|merely)\s+(?:about|a|an|the)\b[^.!?]{0,80}?[,;:—–-]\s*(?:it's|it is|they're|they are|but|it's about|rather)\b/gi,/\b(?:isn't|aren't|wasn't|is not|are not)\s+(?:just\s+|only\s+|simply\s+)?about\b[^.!?]{0,80}[.;,—–]\s*(?:it's|it is|they're|they are)\s+about\b/gi,/\bnot\s+only\b[^.!?]{0,80}\bbut\s+also\b/gi,/\bnot\s+because\b[^.!?]{0,60}\bbut\s+because\b/gi,/\bisn't\s+(?:a|an|the)\s+\w+\.\s+(?:it's|it is)\b/gi,/\b(?:isn't|aren't)\s+(?:a\s+)?\w+(?:\s+\w+)?\.\s+(?:it's|they're)\s+(?:a\s+)?\w+/gi,/\bless\s+about\b[^.!?]{0,60}\bmore\s+about\b/gi];
+const STAGED_RE=[/(?:^|[.!?]\s+)(?:the|my|your|our|and the|but the)\s+\w+(?:\s+\w+)?\?\s+[A-Z]/g,/(?:^|[.!?]\s+)No\s+\w+\.\s+No\s+\w+\.(?:\s+No\s+\w+\.)?/g,/(?:^|[.!?]\s+)(?:A|One)\s+[\w-]+(?:\s+\w+){0,3}\s+here\.\s+(?:A|One|Another)\s+[\w-]+(?:\s+\w+){0,3}\s+there\./gi,/(?:^|[.!?]\s+)And\s+(?:that's|that is)\s+(?:okay|ok|fine|the point|everything|the secret)\b/gi];
+const TRIAD_RE=/\b[\w'’-]+(?:\s+[\w'’-]+){0,4},\s+(?!(?:i|he|she|we|they|it|you)\b)[\w'’-]+(?:\s+[\w'’-]+){0,4},\s+(?:and|or)\s+[\w'’-]+/gi;
+const TRIAD2_RE=/\b[\w'’-]+,\s+(?!(?:i|he|she|we|they|it|you)\b)[\w'’-]+\s+(?:and|or)\s+[\w'’-]+/gi;
+const EMOJI_RE=/\p{Extended_Pictographic}/gu;
 const STOP=new Set("a an and are as at be because been but by can could did do does for from had has have he her hers him his i if in into is it its may me might more most my no not of on or our ours she should so than that the their theirs them then there these they this those to too us was we were what when where which who why will with would you your yours".split(" "));
 const ALWAYS_ABBR=new Set(["dr.","mr.","mrs.","ms.","prof.","sr.","jr.","st.","vs.","e.g.","i.e.","p.","pp."]);
 const CTX_ABBR=new Set(["u.s.","u.k.","etc.","inc.","ltd.","corp.","co.","et al."]);
@@ -216,44 +223,85 @@ function openings(sents){const o={};sents.forEach((s,k)=>{const w=toks(s);if(w.l
 function runs(L,tol=2){const r=[];let cur=[];L.forEach((len,i)=>{if(!cur.length){cur=[i];return}const ref=mean(cur.map(j=>L[j]));if(Math.abs(len-ref)<=tol)cur.push(i);else{if(cur.length>=4)r.push(cur.map(j=>j+1));cur=[i]}});if(cur.length>=4)r.push(cur.map(j=>j+1));return r}
 const sdens=(c,w,t)=>w<=0?0:clamp((c/w)*1000/t);
 
+
+// phrase finder that counts overlapping hits once ("a deeper understanding" is one hit, not two)
+function findX(sents,list,res=[]){const pats=list.map(p=>[p,phraseRe(p)]).concat(res.map(r=>[null,r]));const found={};
+  sents.forEach((s,k)=>{const hits=[];for(const[p,re]of pats){re.lastIndex=0;for(const m of s.matchAll(re)){let st=m.index,tx=m[0];const lead=tx.match(/^[.!?\s]+/);if(lead){st+=lead[0].length;tx=tx.slice(lead[0].length)}hits.push([st,st+tx.length,p||tx.slice(0,40).toLowerCase()])}}
+    hits.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));const taken=[];
+    for(const h of hits){if(taken.some(t=>h[0]<t[1]&&t[0]<h[1]))continue;taken.push(h);(found[h[2]]=found[h[2]]||{count:0,nums:[]});found[h[2]].count++;found[h[2]].nums.push(k+1)}});
+  return found}
+function findRe(sents,res){const found={};sents.forEach((s,k)=>{for(const re of res){re.lastIndex=0;const h=s.match(re);if(h)for(const m of h){const key=m.replace(/^[.!?\s]+/,"").slice(0,40).toLowerCase();(found[key]=found[key]||{count:0,nums:[]});found[key].count++;found[key].nums.push(k+1)}}});return found}
+// saturating score: about 63% of the max at `per` hits per 100 words (never fewer than `floor` hits)
+const sat=(c,W,per,floor=1)=>c<=0?0:1-Math.exp(-c/Math.max(floor,per*W/100));
+
 function scan(text){
-  text=norm(text);const sents=splitSentences(text),paras=splitParas(text);
-  const L=sents.map(wcount),PL=paras.map(wcount),W=wcount(text);
-  const G={formulaic_vocab:findPhrases(sents,FORMULAIC_VOCAB),transitions:findPhrases(sents,FORMAL_TRANSITIONS),hedging:findPhrases(sents,HEDGING),conclusions:findPhrases(sents,CONCLUSION_CUES),enumeration:findPhrases(sents,ENUMERATION),balanced:findPhrases(sents,BALANCED),meta:findPhrases(sents,META)};
+  text=norm(text);
+  const md=(text.match(/^\s{0,3}#{1,6}\s+\S|^\s*[-*•]\s+\*\*[^*]+\*\*|^\s*\*\*[^*\n]{2,60}:?\*\*:?\s*$|^\s*\d+\.\s+\*\*/gm)||[]).length;
+  const bullets=(text.match(/^\s*(?:[-*•]|\d+[.)])\s+\S/gm)||[]).length;
+  const plain=text.replace(/^(\s*(?:#{1,6}\s|[-*•]\s|\d+[.)]\s|\*\*).*?[^.!?:\s])[ \t]*$/gm,"$1.").replace(/\*\*|__|^#{1,6}\s+/gm,"").replace(/^\s*[-*•]\s+/gm,"");
+  const sents=splitSentences(plain),paras=splitParas(text);
+  const L=sents.map(wcount),PL=paras.map(wcount),W=wcount(plain);
+  const G={formulaic_vocab:findPhrases(sents,FORMULAIC_VOCAB),stock:findX(sents,STOCK_PHRASES),chatbot:findX(sents,CHATBOT),transitions:findPhrases(sents,FORMAL_TRANSITIONS),hedging:findPhrases(sents,HEDGING),conclusions:findX(sents,CONCLUSION_CUES),enumeration:findPhrases(sents,ENUMERATION),meta:findPhrases(sents,META),contrast:findX(sents,[],CONTRAST_RE),staged:findX(sents,[],STAGED_RE),triads:findX(sents,[],[TRIAD_RE]),triads2:findX(sents,[],[TRIAD2_RE])};
   const ro=openings(sents),rd=redundancy(sents),ur=runs(L),sig=[];
-  const scv=cv(L);sig.push({label:"Sentence-length sameness",max:14,pts:14*(scv!=null&&L.length>=8?clamp((.6-scv)/.35):0),why:scv!=null?`Length variation ${scv.toFixed(2)} across ${L.length} sentences (low = samey).`:"Not enough sentences."});
-  const pcv=cv(PL);sig.push({label:"Paragraph-length sameness",max:10,pts:10*(pcv!=null&&PL.length>=3?clamp((.45-pcv)/.3):0),why:pcv!=null?`Variation ${pcv.toFixed(2)} across ${PL.length} paragraphs.`:"Not enough paragraphs."});
+  const fmt=(m)=>Object.keys(m).slice(0,6).map(x=>"“"+x+"”").join(", ");
+  const phr=(key,label,max,per,floor=1,minC=1)=>{const c=total(G[key]);const s=c>=minC?sat(c,W,per,floor):0;sig.push({key,label,max,pts:max*s,why:`${c} found${c?": "+fmt(G[key]):""}.`,locs:locs(G[key])})};
+  // 1. word and phrase evidence (the strongest tells)
+  phr("stock","Stock AI phrases",20,.9,1.2);
+  phr("formulaic_vocab","AI-favourite words",16,1.4,1.5);
+  phr("contrast","“Not just X, it's Y” framing",12,.35,1);
+  phr("chatbot","Chatbot and social-post tics",12,.5,1);
+  phr("conclusions","Wrap-up and restating cues",10,.4,1);
+  phr("transitions","Stiff transitions",8,.6,1.2);
+  phr("staged","Staged reveals (“The truth? …”)",8,.3,1);
+  phr("meta","Talking about the writing",8,.3,1);
+  phr("enumeration","First/second/third lists",4,.5,1,2);
+  phr("hedging","Hedging",4,1,2);
+  // 2. punctuation and layout
+  const emTight=(text.match(/[\p{L}\p{N}][—–][\p{L}\p{N}]/gu)||[]).length,emUni=(text.match(/[—–]/g)||[]).length,emAll=emUni+(text.match(/(?<!-)--(?!-)/g)||[]).length;
+  const emW=emTight+.35*(emUni-emTight)+.05*(emAll-emUni);
+  sig.push({key:"dashes",label:"Em dashes",max:12,pts:12*sat(emW,W,.45,1),why:`${emAll} dash${emAll===1?"":"es"}${emTight?` (${emTight} tight “word—word”, the AI habit)`:""}.`});
+  const tri=total(G.triads)+.5*total(G.triads2);
+  sig.push({key:"triads",label:"Rule of three (“X, Y, and Z”)",max:10,pts:10*sat(tri,W,.55,1),why:`${tri} three-item list${tri===1?"":"s"}${tri?": "+fmt(G.triads):""}.`,locs:locs(G.triads)});
+  const emo=(text.match(EMOJI_RE)||[]).length;
+  sig.push({key:"format",label:"Markdown headings, bold bullets, emoji",max:8,pts:8*clamp(md/3+emo/3+(bullets>=3?.25:0)),why:`${md} heading/bold-label line${md===1?"":"s"}, ${bullets} bullet${bullets===1?"":"s"}, ${emo} emoji.`});
+  // 3. rhythm and structure (need enough text to mean anything)
+  const scv=cv(L);sig.push({key:"sentlen",label:"Sentence-length sameness",max:8,pts:8*(scv!=null&&L.length>=8?clamp((.6-scv)/.35):0),why:scv!=null?`Length variation ${scv.toFixed(2)} across ${L.length} sentences (low = samey).`:"Not enough sentences."});
+  const pcv=cv(PL);sig.push({key:"paralen",label:"Paragraph-length sameness",max:5,pts:5*(pcv!=null&&PL.length>=3?clamp((.45-pcv)/.3):0),why:pcv!=null?`Variation ${pcv.toFixed(2)} across ${PL.length} paragraphs.`:"Not enough paragraphs."});
   const rsc=Object.values(ro).reduce((a,n)=>a+n.length,0);
-  sig.push({label:"Repeated sentence openings",max:12,pts:12*clamp(rsc/Math.max(4,sents.length*.5)),why:`${Object.keys(ro).length} repeated three-word opening(s).`,locs:[...new Set(Object.values(ro).flat())]});
-  for(const[k,label,w,t]of[["transitions","Stiff transitions",10,8],["meta","Talking about the writing",9,4],["conclusions","Wrap-up and restating cues",9,5],["formulaic_vocab","AI-favourite words",8,7],["enumeration","First/second/third lists",6,5],["balanced","Balanced constructions",4,6]]){
-    const c=total(G[k]);let s=sdens(c,W,t);if(k==="enumeration"&&c<2)s=0;
-    sig.push({label,max:w,pts:w*s,why:`${c} found${c?": "+Object.keys(G[k]).slice(0,6).map(x=>"“"+x+"”").join(", "):""}.`,locs:locs(G[k])})}
-  sig.push({label:"Back-to-back sentences saying the same thing",max:12,pts:12*clamp(rd.reduce((a,x)=>a+x[2],0)/Math.max(1,sents.length*.2)),why:`${rd.length} near-duplicate neighbour pair(s).`,locs:[...new Set(rd.flatMap(x=>[x[0],x[1]]))]});
+  sig.push({key:"openings",label:"Repeated sentence openings",max:6,pts:6*clamp(rsc/Math.max(4,sents.length*.5)),why:`${Object.keys(ro).length} repeated three-word opening(s).`,locs:[...new Set(Object.values(ro).flat())]});
+  sig.push({key:"redundant",label:"Back-to-back sentences saying the same thing",max:6,pts:6*clamp(rd.reduce((a,x)=>a+x[2],0)/Math.max(1,sents.length*.2)),why:`${rd.length} near-duplicate neighbour pair(s).`,locs:[...new Set(rd.flatMap(x=>[x[0],x[1]]))]});
   const rc=ur.reduce((a,r)=>a+r.length,0);
-  sig.push({label:"Runs of same-size sentences",max:6,pts:6*clamp(rc/Math.max(4,sents.length*.5)),why:`${ur.length} run(s) of 4+ similar-length sentences.`,locs:[...new Set(ur.flat())]});
-  const rel=.5*clamp(W/600)+.35*clamp(sents.length/15)+.15*(paras.length?clamp(paras.length/5):.25);
-  const tmax=sig.reduce((a,s)=>a+s.max,0),raw=100*sig.reduce((a,s)=>a+s.pts,0)/tmax;
-  const mapped=5+90/(1+Math.exp(-(raw-35)/12)),adj=50+(mapped-50)*(.45+.55*rel),ai=Math.round(clamp(adj,5,95));
+  sig.push({key:"runs",label:"Runs of same-size sentences",max:4,pts:4*clamp(rc/Math.max(4,sents.length*.5)),why:`${ur.length} run(s) of 4+ similar-length sentences.`,locs:[...new Set(ur.flat())]});
+  // 4. human texture pulls the score down: hard specifics, slang, plain talk
+  const lower=plain.toLowerCase().replace(/’/g,"'");
+  const specifics=(plain.match(/\$\d|\b\d{1,4}(?:[.,]\d+)?\s*(?:%|percent|am|pm|mph|miles?|pounds?|lbs?|years?|weeks?|days?|hours?|minutes?|bucks)\b|\b(?:19|20)\d{2}\b|\b\d+-\d+\b|\b(?:jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\.?\s+\d/gi)||[]).length;
+  const slang=(lower.match(/\b(?:lol|lmao|tbh|idk|imo|kinda|sorta|gonna|wanna|gotta|yeah|nah|dude|ugh|meh|ok so|anyway|stuff|crap|dumb|stupid|wild|weird|honestly no|like,)\b/g)||[]).length;
+  const quotes=(plain.match(/["“][^"”]{3,}["”]\s*,?\s*(?:she|he|they|i)?\s*(?:said|says|asked|told)/gi)||[]).length;
+  const tex=clamp(sat(specifics,W,.8,1)*.6+sat(slang,W,.4,1)*.5+clamp(quotes/2)*.3);
+  sig.push({key:"texture",label:"Human texture (specifics, slang, quotes)",max:-14,pts:-14*tex,why:`${specifics} hard specific${specifics===1?"":"s"} (numbers, dates, money), ${slang} casual word${slang===1?"":"s"}, ${quotes} quoted speaker${quotes===1?"":"s"}. Lowers the score.`});
+  // score: sum of points through a curve; short texts are pulled toward the middle a little
+  const raw=sig.reduce((a,s)=>a+s.pts,0);
+  const rel=.5*clamp(W/300)+.35*clamp(sents.length/10)+.15*(paras.length?clamp(paras.length/4):.25);
+  const mapped=5+90/(1+Math.exp(-(raw-17)/6.5)),adj=50+(mapped-50)*(.7+.3*rel),ai=Math.round(clamp(adj,5,95));
   // sentence assessments
   const R={};const add=(n,r,p)=>(R[n]=R[n]||[]).push([r,p]);
-  for(const[g,[r,p]]of Object.entries({transitions:["stiff transition",18],meta:["talks about the writing",22],conclusions:["wrap-up cue",18],formulaic_vocab:["AI-favourite word",12],enumeration:["enumeration cue",10],balanced:["balanced construction",7]}))for(const m of Object.values(G[g]))for(const n of m.nums)add(n,r,p);
-  for(const[o,ns]of Object.entries(ro))for(const n of ns)add(n,`repeated opening “${o}”`,18);
-  for(const[a,b,s]of rd){const p=Math.round(12+18*clamp((s-.45)/.4));add(a,`very similar to sentence ${b}`,p);add(b,`very similar to sentence ${a}`,p)}
-  for(const r of ur)for(const n of r)add(n,"part of a run of same-size sentences",10);
+  for(const[g,[r,p]]of Object.entries({stock:["stock AI phrase",16],chatbot:["chatbot tic",18],contrast:["“not just X, it's Y” framing",18],staged:["staged reveal",16],transitions:["stiff transition",14],meta:["talks about the writing",20],conclusions:["wrap-up cue",16],formulaic_vocab:["AI-favourite word",10],enumeration:["enumeration cue",8],triads:["rule-of-three list",9]}))for(const m of Object.values(G[g]))for(const n of m.nums)add(n,r,p);
+  sents.forEach((s,k)=>{if(/[\p{L}\p{N}][—–][\p{L}\p{N}]/u.test(s))add(k+1,"tight em dash",12)});
+  for(const[o,ns]of Object.entries(ro))for(const n of ns)add(n,`repeated opening “${o}”`,14);
+  for(const[a,b,s]of rd){const p=Math.round(10+14*clamp((s-.45)/.4));add(a,`very similar to sentence ${b}`,p);add(b,`very similar to sentence ${a}`,p)}
+  for(const r of ur)for(const n of r)add(n,"part of a run of same-size sentences",8);
   const ml=L.length?mean(L):0;
-  const sa=sents.map((s,k)=>{const n=k+1;let rs=[...(R[n]||[])],sc=18;for(const[,p]of rs)sc+=p;
-    if(L.length>=8&&ml&&Math.abs(L[k]-ml)<=1){sc+=5;rs.push(["length right at the average",5])}
-    if(/[?!]$/.test(s)){sc-=6;rs.push(["question or exclamation",-6])}
-    if(L[k]<=4){sc-=5;rs.push(["very short sentence",-5])}
-    if(/\b(?:I|my|me|we|our)\b/.test(s)){sc-=3;rs.push(["first-person voice",-3])}
+  const sa=sents.map((s,k)=>{const n=k+1;let rs=[...(R[n]||[])],sc=15;for(const[,p]of rs)sc+=p;
+    if(L.length>=8&&ml&&Math.abs(L[k]-ml)<=1){sc+=4;rs.push(["length right at the average",4])}
+    if(/\?$/.test(s)&&!rs.length){sc-=6;rs.push(["question",-6])}
+    if(L[k]<=4&&!rs.length){sc-=5;rs.push(["very short sentence",-5])}
+    if(/\b(?:I|my|me)\b/.test(s)&&!rs.length){sc-=3;rs.push(["first-person voice",-3])}
     return{text:s,ai:Math.round(clamp(sc,5,95)),reasons:[...new Set(rs.filter(r=>r[1]>0).map(r=>r[0]))]}});
   // writing observations for quick fixes
-  const lower=text.toLowerCase().replace(/’/g,"'");
-  const emd=(text.match(/—|–|(?<!-)--(?!-)/g)||[]).length;
-  const passive=(text.match(PASSIVE)||[]).length;
+  const passive=(plain.match(PASSIVE)||[]).length;
   const commaHeavy=sents.filter(s=>(s.match(/,/g)||[]).length>=3).length;
   const contractions=(lower.match(/\b\w+'(?:t|re|ve|ll|d|m|s)\b/g)||[]).length;
-  return{ai,raw,rel,W,sents:sa,signals:sig,G,emd,passive,commaHeavy,contractions,hedges:total(G.hedging)}}
+  return{ai,raw,rel,W,sents:sa,signals:sig,G,emd:emAll,emTight,passive,commaHeavy,contractions,hedges:total(G.hedging),md,emo}}
 
 /* ---------- UI ---------- */
 const STYLES=[
@@ -274,6 +322,7 @@ const RULES=`House rules (Verba Omni v3), follow all of them:
 - Never use these transitions: moreover, furthermore, additionally, consequently, thus, hence, in conclusion, to summarize, it is important to note.
 - No meta-commentary ("this post will", "let's examine"). No wrap-up sentence that restates what was just said.
 - Avoid hedging clusters (might, perhaps, could potentially). Prefer active voice.
+- Avoid other AI tells: no "it's not just X, it's Y" framing, no three-item lists stacked in sentence after sentence, no staged reveals ("The truth?", "The result?"), no stock phrases ("plays a crucial role", "in today's fast-paced world", "a testament to", "navigate", "a deeper understanding", "moving forward"), no chatbot lines ("Great question", "I hope this helps").
 - Keep every fact, name, number and claim from the original. Do not add new facts, quotes, sources or personal stories that are not in the draft.
 - Keep the author's meaning and point of view.`;
 let mode="restyle",style="plain",tstyle="plain",depth="full",ctl=null,lastOut="",lastScanned="";
@@ -353,7 +402,13 @@ function showReport(text,which){
   if(r.passive>=3)F.push(`${r.passive} passive phrases. Say who did what.`);
   if(r.commaHeavy)F.push(`${r.commaHeavy} sentence${r.commaHeavy>1?"s have":" has"} 3+ commas. Split ${r.commaHeavy>1?"them":"it"}.`);
   if(r.W>80&&!r.contractions)F.push("No contractions at all. Use don't, it's, I'm where you'd say them.");
-  const sig=r.signals[0];if(sig.pts>7)F.push("Sentences are all about the same length. Mix in a short one.");
+  const stock=Object.keys(r.G.stock);if(stock.length)F.push(`Rewrite stock phrases in your own words: ${stock.slice(0,4).map(v=>"“"+v+"”").join(", ")}.`);
+  if(Object.keys(r.G.chatbot).length)F.push(`Cut chatbot or social-post lines: ${Object.keys(r.G.chatbot).slice(0,3).map(v=>"“"+v+"”").join(", ")}.`);
+  if(Object.keys(r.G.contrast).length)F.push("Drop the “it's not just X, it's Y” setup. Just say Y.");
+  if(Object.keys(r.G.staged).length)F.push("Cut staged reveals like “The truth?”. State the point.");
+  const tri=r.signals.find(s=>s.key==="triads");if(tri&&tri.pts>5)F.push("Too many three-item lists. Keep the one that matters, or use two.");
+  if(r.md||r.emo)F.push("Remove markdown headings, bold labels and emoji if this is meant to read as normal writing.");
+  const sl=r.signals.find(s=>s.key==="sentlen");if(sl&&sl.pts>4)F.push("Sentences are all about the same length. Mix in a short one.");
   const fx=$("#fixes");fx.textContent="";if(!F.length)F.push("Nothing obvious to fix.");for(const f of F){const li=document.createElement("li");li.textContent=f;fx.append(li)}
   $("#why").textContent="Tap a marked sentence to see why.";
   $("#report").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
