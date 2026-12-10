@@ -1,0 +1,11 @@
+{"schema":"canon-sessions/1","generated":"2026-12-10T04:00:00Z","last_scan":"2026-12-10T04:00:00Z",
+ "method":{"gap_minutes":30,"pad_minutes":3,"note":"Sample data. The live file is canon-os/sessions.json in project files."},
+ "threads":[
+  {"id":"chat","title":"Project chat (coordinator)","state":"chat","link":"https://claude.ai/","review":null},
+  {"id":"t1","title":"Sample: build an app","state":"blocked","link":"https://claude.ai/","review":{"score":7,"done":["Built v1"],"started":["Real-user test"],"likely":["Core works"],"unlikely":["Waiting on you"],"next":"Try it once."}}
+ ],
+ "blocks":[
+  {"t":"chat","s":1796630400,"e":1796634000,"in":6,"dup":0,"out":9},
+  {"t":"t1","s":1796632200,"e":1796637600,"in":5,"dup":1,"out":8},
+  {"t":"t1","s":1796720000,"e":1796721000,"in":0,"dup":0,"out":1}
+ ]}
