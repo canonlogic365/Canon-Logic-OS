@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9 (2026-12-10)
+- Home screen: **This week in Claude** panel under My Day. Your estimated hours this week, sittings, messages from you vs replies from Claude, a Mon-Sun bar strip and the top 6 threads (state dot, hours bar, link to the thread). **Deep review** opens the new Canon Sessions app.
+- Home screen: **ESPN-style ticker** fixed along the bottom: week totals, reply ratio, top threads, threads waiting on you, at-risk items from the deep reviews, Claude solo time, and the daily brief's AI tools picks (`canon-os/ai-watch.json`). Pauses on hover; static under reduced motion.
+- Home screen: **desktop mode**. Declares `desktop` (manifest permissions `shortcuts`, `menu-bar`). In a browser it offers "Install as desktop app". In the installed app: own icon, tray icon, global hotkey **Alt+Shift+C** to show/hide, and a **Back to desktop** button that hides the window. No auto-start.
+- New app **Canon Sessions** (`apps/canon-sessions/`): this week / last week / all time, KPIs, hours per day, every thread with an expandable deep review (done, started, likely to pan out, at risk, next step, momentum score).
+- Data: `canon-os/sessions.json` in project files, built by `tools/sessions/build_sessions.py` from `sessions-data/{events,reviews,states}.json`. Time is estimated from message timestamps: under 30 min apart = one sitting, +3 min per sitting; sittings with no message from you count as Claude solo time. A scheduled Claude task refreshes it at 5:52 AM and 5:52 PM Central. The repo only holds a synthetic sample (`registry/sessions.sample.json`).
+
 ## v0.8 (2026-12-07)
 - Home screen: **My Day** at the top, built around the daily routine: School (Masterclass Classroom), Fitness (Canon Fitness Pro), Calendar, Bills, Savings. An SVG route diagram shows the steps; tap a step to mark it done. Each step has a card with a line-diagram glyph, an Open button, a 7-day strip and a streak. Done state is kept per day in this browser.
 - Routine comes from a new top-level `routine` array in the registry (slot, label, verb, app id). Steps whose app isn't active yet show "Coming soon".

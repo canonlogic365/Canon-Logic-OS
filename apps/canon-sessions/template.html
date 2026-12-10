@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Canon Sessions</title>
+<meta name="claude:search" content="A personal time tracker for Claude project threads. Shows hours per week and per day, messages in and out, and a deep review of each thread: what got done, what started, and what looks likely or unlikely to pan out. Dark dashboard with bar charts and expandable rows." />
+<style>
+  :root {
+    --bg: #131517; --panel: #1B1E21; --panel2: #22262A; --line: rgba(236,234,228,0.12);
+    --text: #ECEAE4; --text2: #A9ABA7; --muted: #8F928E;
+    --accent: #6FC2A8; --accent-soft: rgba(111,194,168,0.14); --warm: #D9A066; --warm-soft: rgba(217,160,102,0.14);
+    --bad: #E07A6B; --radius: 14px;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 var(--font); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 18px 60px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 18px; }
+  h1 { font-size: 1.35rem; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+  .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+  .tabs button { border: 0; background: transparent; color: var(--text2); font: 600 0.82rem var(--font); padding: 7px 13px; border-radius: 999px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+  .home { color: var(--text2); font-size: 0.85rem; text-decoration: none; border: 1px solid var(--line); padding: 7px 12px; border-radius: 999px; }
+  .home:hover { color: var(--text); border-color: var(--accent); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .kpi b { display: block; font: 700 1.55rem var(--font); letter-spacing: -0.02em; }
+  .kpi span { color: var(--muted); font-size: 0.78rem; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .panel h2 { font-size: 0.95rem; margin: 0 0 12px; }
+  .days { width: 100%; height: 150px; display: block; }
+  .days text { fill: var(--muted); font: 11px var(--font); }
+  .days .v { fill: var(--text2); font-weight: 600; }
+  .row { border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .row-head { display: grid; grid-template-columns: minmax(0, 1fr) 170px 92px 26px; align-items: center; gap: 12px; padding: 11px 2px; cursor: pointer; background: none; border: 0; color: inherit; width: 100%; text-align: left; font: inherit; }
+  .row-head:hover .t-title { color: var(--accent); }
+  .t-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .t-meta { color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+  .pill { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-right: 6px; border: 1px solid var(--line); color: var(--text2); }
+  .pill.blocked, .pill.review_ready { color: var(--warm); border-color: var(--warm); background: var(--warm-soft); }
+  .pill.working { color: var(--accent); border-color: var(--accent); }
+  .bar { height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+  .hrs { font: 600 0.88rem var(--mono); text-align: right; }
+  .chev { color: var(--muted); transition: transform .15s; }
+  .row.open .chev { transform: rotate(90deg); }
+  .review { display: none; padding: 4px 2px 16px; }
+  .row.open .review { display: block; }
+  .rv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .rv { background: var(--panel2); border-radius: 10px; padding: 10px 12px; }
+  .rv h3 { margin: 0 0 6px; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .rv ul { margin: 0; padding-left: 18px; }
+  .rv li { margin: 3px 0; font-size: 0.86rem; }
+  .rv.good h3 { color: var(--accent); }
+  .rv.bad h3 { color: var(--warm); }
+  .rv-foot { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 10px; font-size: 0.86rem; }
+  .score { font: 700 0.95rem var(--mono); color: var(--accent); }
+  .open-link { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .open-link:hover { text-decoration: underline; }
+  .note { color: var(--muted); font-size: 0.78rem; }
+  .empty { color: var(--muted); padding: 10px 2px; }
+  @media (max-width: 640px) {
+    .row-head { grid-template-columns: minmax(0, 1fr) 70px 22px; }
+    .row-head .bar { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Canon Sessions</h1>
+      <div class="sub" id="updated">Loading…</div>
+    </div>
+    <div class="tabs" role="group" aria-label="Range">
+      <button type="button" data-range="week" aria-pressed="true">This week</button>
+      <button type="button" data-range="last">Last week</button>
+      <button type="button" data-range="all">All time</button>
+    </div>
+    <a class="home" href="https://claude.ai/artifact/24TnZR31CuKjUxiqqrdwni">← Command Deck</a>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Totals"></section>
+
+  <section class="panel" aria-labelledby="daysH">
+    <h2 id="daysH">Your time per day</h2>
+    <svg class="days" id="days" role="img" aria-label="Hours per day"></svg>
+  </section>
+
+  <section class="panel" aria-labelledby="thH">
+    <h2 id="thH">Threads · tap one for its deep review</h2>
+    <div id="threads"></div>
+  </section>
+
+  <p class="note" id="method"></p>
+</div>
+
+<script type="application/json" id="snapshot">__SESSIONS__</script>
+<script>
+__LIB__
+</script>
+<script>
+(function () {
+  "use strict";
+  var data = null, range = "week", openIds = {};
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function safeLink(u) { return typeof u === "string" && u.indexOf("https://") === 0 ? u : null; }
+
+  function bounds() {
+    var now = Date.now(), ws = CanonSessions.weekStart(now);
+    if (range === "week") return [ws, ws + 7 * 86400];
+    if (range === "last") return [CanonSessions.weekStart((ws - 3 * 86400) * 1000), ws];
+    var first = data.blocks.length ? CanonSessions.dayStart(data.blocks[0].s) : ws;
+    return [first, Math.floor(now / 1000) + 60];
+  }
+
+  function render() {
+    if (!data) return;
+    var b = bounds(), s = CanonSessions.stats(data, b[0], b[1]), F = CanonSessions.fmtHours;
+    var gen = data.generated ? new Date(data.generated) : null;
+    document.getElementById("updated").textContent = gen ? "Data from " + gen.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) + " · refreshed nightly" : "";
+    var k = document.getElementById("kpis"); k.textContent = "";
+    [[F(s.hours), "your time in Claude"], [String(s.sittings), "sittings"], [String(s.threads.length), "threads touched"],
+     [String(s.inputs), "messages from you"], [String(s.outputs), "replies from Claude"],
+     [s.inputs ? (s.outputs / s.inputs).toFixed(1) : "—", "replies per message"], [F(s.solo), "Claude solo runs"]]
+      .forEach(function (x) { var d = el("div", "kpi"); d.appendChild(el("b", null, x[0])); d.appendChild(el("span", null, x[1])); k.appendChild(d); });
+    drawDays(s);
+    var box = document.getElementById("threads"); box.textContent = "";
+    var rows = s.threads.concat(s.soloThreads);
+    if (!rows.length) { box.appendChild(el("p", "empty", "No activity in this range yet.")); }
+    var max = rows.reduce(function (a, r) { return Math.max(a, r.hours); }, 0.01);
+    rows.forEach(function (r) { box.appendChild(row(r, max)); });
+    document.getElementById("method").textContent = "How time is counted: " + ((data.method && data.method.note) || "") +
+      " Hours per thread can add up to more than your total because you often had the chat and a thread open at once.";
+  }
+
+  function drawDays(s) {
+    var svg = document.getElementById("days"), NS = "http://www.w3.org/2000/svg";
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var days = s.days.length > 31 ? s.days.slice(-31) : s.days;
+    var W = svg.clientWidth || 800, H = 150, pad = 22, n = days.length || 1, bw = Math.min(56, (W - 10) / n - 8);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var max = days.reduce(function (a, d) { return Math.max(a, d.hours); }, 0.5);
+    days.forEach(function (d, i) {
+      var x = 5 + i * ((W - 10) / n) + ((W - 10) / n - bw) / 2;
+      var h = (H - pad * 2) * (d.hours / max);
+      var r = document.createElementNS(NS, "rect");
+      r.setAttribute("x", x); r.setAttribute("y", H - pad - h); r.setAttribute("width", bw); r.setAttribute("height", Math.max(h, d.hours ? 2 : 1));
+      r.setAttribute("rx", 4); r.setAttribute("fill", d.hours ? "var(--accent)" : "var(--panel2)");
+      svg.appendChild(r);
+      var dt = new Date(d.day * 1000);
+      var t = document.createElementNS(NS, "text"); t.setAttribute("x", x + bw / 2); t.setAttribute("y", H - 6); t.setAttribute("text-anchor", "middle");
+      t.textContent = n > 10 ? (dt.getMonth() + 1) + "/" + dt.getDate() : dt.toLocaleDateString([], { weekday: "short" });
+      svg.appendChild(t);
+      if (d.hours) { var v = document.createElementNS(NS, "text"); v.setAttribute("class", "v"); v.setAttribute("x", x + bw / 2); v.setAttribute("y", H - pad - h - 5); v.setAttribute("text-anchor", "middle"); v.textContent = CanonSessions.fmtHours(d.hours); svg.appendChild(v); }
+    });
+  }
+
+  function row(r, max) {
+    var wrap = el("div", "row" + (openIds[r.id] ? " open" : ""));
+    var head = el("button", "row-head"); head.type = "button"; head.setAttribute("aria-expanded", openIds[r.id] ? "true" : "false");
+    var left = el("div"); left.appendChild(el("div", "t-title", r.title));
+    var meta = el("div", "t-meta");
+    meta.appendChild(el("span", "pill " + (r.state || ""), CanonSessions.STATE_LABEL[r.state] || r.state || "—"));
+    meta.appendChild(document.createTextNode(r.inputs + " in · " + r.outputs + " out · " + r.sittings + (r.sittings === 1 ? " sitting" : " sittings") + (r.solo ? " · Claude solo " + CanonSessions.fmtHours(r.solo) : "")));
+    left.appendChild(meta);
+    var bar = el("div", "bar"); var fill = el("i"); fill.style.width = Math.round(100 * r.hours / max) + "%"; bar.appendChild(fill);
+    head.appendChild(left); head.appendChild(bar); head.appendChild(el("div", "hrs", r.hours ? CanonSessions.fmtHours(r.hours) : "—")); head.appendChild(el("div", "chev", "›"));
+    head.addEventListener("click", function () { openIds[r.id] = !openIds[r.id]; wrap.classList.toggle("open"); head.setAttribute("aria-expanded", openIds[r.id] ? "true" : "false"); });
+    wrap.appendChild(head);
+    var rv = r.review, body = el("div", "review");
+    if (rv) {
+      var g = el("div", "rv-grid");
+      [["Got done", rv.done, ""], ["Started", rv.started, ""], ["Likely to pan out", rv.likely, "good"], ["At risk / might not", rv.unlikely, "bad"]].forEach(function (x) {
+        if (!x[1] || !x[1].length) return;
+        var c = el("div", "rv " + x[2]); c.appendChild(el("h3", null, x[0])); var ul = el("ul");
+        x[1].forEach(function (s) { ul.appendChild(el("li", null, s)); }); c.appendChild(ul); g.appendChild(c);
+      });
+      body.appendChild(g);
+      var f = el("div", "rv-foot");
+      if (rv.score != null) { var sc = el("span"); sc.appendChild(el("span", "score", rv.score + "/10")); sc.appendChild(document.createTextNode(" momentum")); f.appendChild(sc); }
+      if (rv.next) f.appendChild(el("span", null, "Next: " + rv.next));
+      var u = safeLink(r.link); if (u) { var a = el("a", "open-link", "Open thread ↗"); a.href = u; a.target = "_blank"; a.rel = "noopener"; f.appendChild(a); }
+      body.appendChild(f);
+    } else {
+      body.appendChild(el("p", "empty", "No deep review yet. It gets written on the next nightly refresh."));
+    }
+    wrap.appendChild(body);
+    return wrap;
+  }
+
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      range = b.getAttribute("data-range");
+      document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      render();
+    });
+  });
+  window.addEventListener("resize", function () { render(); });
+
+  try { data = JSON.parse(document.getElementById("snapshot").textContent); } catch (e) { data = null; }
+  render();
+
+  (async function () {
+    var files = null;
+    try { files = window.claude && claude.use ? await claude.use("files") : null; } catch (e) {}
+    if (!files) return;
+    for (var p of ["canon-os/sessions.json", "/canon-os/sessions.json"]) {
+      try {
+        var r = await files.read(p);
+        var d = JSON.parse(new TextDecoder().decode(r.bytes));
+        if (d && Array.isArray(d.blocks)) { data = d; render(); return; }
+      } catch (e) { if (e && e.code === "not_granted") return; }
+    }
+  })();
+})();
+</script>
+</body>
+</html>
