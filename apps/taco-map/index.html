@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taco Truck Map</title>
+<meta name="claude:search" content="A personal map of taco trucks, smash burger spots, food trucks and food truck parks. Drop a pin when a truck is parked somewhere tonight, score each spot out of 10 and keep notes like a food log, and sort spots by distance or by your own ranking. Looks like a painted food truck menu board over a street map.">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Work+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a street-food regular's own logbook, warm and quick, no fluff.
+   IDEA: a sign-painted taco truck menu board over a paper street map.
+   PICTURE: the live map of spots, pinned in fiesta colours, fills the screen.
+   COLOUR and TYPE: masa paper + chile ink, fiesta pink (tacos), mustard (smash), teal (trucks), violet (parks); Shrikhand + Work Sans.
+   LAYOUT: board header with layer chips, map left, log panel right; stacks map then panel under 820px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6efe2,#17120e);--paper:light-dark(#fffaf1,#211a14);--ink:light-dark(#2a1710,#f4e9da);--mute:light-dark(#7b6555,#b7a491);
+--line:light-dark(#e6d8c3,#3a2e24);--board:light-dark(#2a1710,#0e0a07);--boardink:#fbe9cf;
+--taco:#e4007c;--smash:#f2b705;--truck:#0e9aa7;--park:#7a4fd0;--shop:#c2185b;--burger:#b98500;--sig:#ff5a1f;
+--road0:light-dark(#e79b4a,#b8692a);--road1:light-dark(#efb878,#8f5a2e);--road2:light-dark(#d9c6a9,#5a4636);--road3:light-dark(#e4d5bd,#43352a);--map:light-dark(#f3ead9,#1c1611)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+header{background:var(--board);color:var(--boardink);padding:12px max(3vw,14px) 10px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+h1{font:400 clamp(26px,4vw,38px)/1.05 Shrikhand,serif;margin:0;letter-spacing:.3px}
+h1 small{display:block;font:500 13px/1.3 "Work Sans",sans-serif;opacity:.75;letter-spacing:0;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 12px;border-radius:999px;border:1.5px solid #fbe9cf55;background:transparent;color:var(--boardink);font-size:14px;font-weight:600}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #0004}
+.chip[aria-pressed=false]{opacity:.5}.chip[aria-pressed=false] i{background:transparent;border:2px solid var(--c)}
+.chip b{font-weight:500;opacity:.7}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;flex:1;min-height:0}
+#map{position:relative;background:var(--map);height:100%}
+.leaflet-container{background:var(--map);font:inherit}
+.leaflet-control-attribution{font-size:11px}
+.fab{position:absolute;z-index:500;display:flex;flex-direction:column;gap:8px;right:12px;bottom:18px}
+.fab button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:14px;border:0;background:var(--paper);color:var(--ink);font-weight:700;box-shadow:0 2px 0 #0002,0 6px 18px #0003}
+.fab button.hot{background:var(--sig);color:#fff}
+.fab svg{width:20px;height:20px}
+.banner{position:absolute;z-index:600;left:12px;right:12px;top:12px;background:var(--paper);border:2px solid var(--sig);border-radius:14px;padding:10px 14px;box-shadow:0 6px 18px #0003;display:none;font-size:15px}
+.banner.on{display:block}.banner .row{margin-top:8px}
+aside{background:var(--paper);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;height:100%;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:48px;border:0;background:none;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--taco)}
+.pane{overflow:auto;flex:1;padding:12px 14px 30px}
+.where{font-size:14px;color:var(--mute);margin:0 0 10px}
+.where b{color:var(--ink)}
+ul.list{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px 6px;border-bottom:1px solid var(--line);border-radius:8px;cursor:pointer}
+.it:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
+.it .dot{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--c)}
+.it .nm{font-weight:600;line-height:1.3}
+.it .sub{grid-column:2;font-size:13px;color:var(--mute)}
+.it .rt{text-align:right;white-space:nowrap;font-size:14px}
+.score{display:inline-block;min-width:38px;text-align:center;font:400 18px/1.3 Shrikhand,serif;color:var(--ink)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink);white-space:nowrap}
+.live{color:var(--sig);font-weight:700}
+.empty{color:var(--mute);padding:18px 4px;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.seg button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:none;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-weight:600}
+.btn.pri{background:var(--taco);border-color:var(--taco);color:#fff}
+.btn.sig{background:var(--sig);border-color:var(--sig);color:#fff}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input[type=text],textarea,select{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)}
+textarea{min-height:76px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--taco);height:32px}
+.detail h2{font:400 clamp(24px,3vw,30px)/1.1 Shrikhand,serif;margin:4px 0 6px}
+.detail .meta{font-size:14px;color:var(--mute);margin:0 0 8px}
+.detail a{color:var(--truck);overflow-wrap:anywhere}
+.big{font:400 44px/1 Shrikhand,serif}
+.log{margin:14px 0 0;padding:0;list-style:none}
+.log li{padding:10px 0;border-top:1px dashed var(--line);font-size:15px}
+.log time{font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--board);color:var(--boardink);padding:10px 16px;border-radius:12px;z-index:900;display:none;max-width:92vw;align-items:center;gap:12px}
+.toast.on{display:flex}.toast button{background:none;border:1px solid #fff6;color:inherit;border-radius:8px;min-height:34px;padding:2px 10px}
+.pin{border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #0006}
+.sigpin{width:22px;height:22px;border-radius:50%;background:var(--sig);border:3px solid #fff;box-shadow:0 0 0 4px #ff5a1f55}
+@media (prefers-reduced-motion:no-preference){.sigpin.fresh{animation:pulse 1.6s infinite}@keyframes pulse{50%{box-shadow:0 0 0 12px #ff5a1f00}}}
+.mepin{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e833}
+@media (max-width:820px){body{display:block;height:auto}main{grid-template-columns:1fr;height:auto}#map{height:58vh;min-height:360px}aside{border:0;border-top:1px solid var(--line);height:auto;min-height:50vh}.pane{overflow:visible}.chips{margin-inline-start:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Taco Truck Map<small id="count">San Antonio · loading spots…</small></h1>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <div id="map">
+    <div class="banner" id="banner" role="status"></div>
+    <div class="fab">
+      <button id="bMe" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Where am I</button>
+      <button id="bSig" class="hot" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Truck here tonight</button>
+    </div>
+  </div>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="near" aria-selected="true">Near me</button>
+      <button role="tab" data-t="rank" aria-selected="false">My rankings</button>
+      <button role="tab" data-t="sig" aria-selected="false">Sightings</button>
+    </div>
+    <div class="pane" id="pane"></div>
+  </aside>
+</main>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo" type="button">Undo</button></div>
+
+<script src="leaflet.js"></script>
+<script>
+{
+const K={taco:{l:"Taco trucks",c:"var(--taco)",h:"#e4007c",on:1},smash:{l:"Smash burgers",c:"var(--smash)",h:"#f2b705",on:1},truck:{l:"Food trucks",c:"var(--truck)",h:"#0e9aa7",on:1},park:{l:"Truck parks",c:"var(--park)",h:"#7a4fd0",on:1},shop:{l:"Taco shops",c:"var(--shop)",h:"#c2185b",on:0},burger:{l:"Other burgers",c:"var(--burger)",h:"#b98500",on:0}};
+const AREAS=[["Downtown",29.4246,-98.4951],["Westside",29.4237,-98.5390],["Southside",29.3510,-98.4940],["Medical Center",29.5080,-98.5740],["Stone Oak",29.6320,-98.4700],["Alamo Ranch",29.4880,-98.7270],["Airport / 281",29.5330,-98.4690],["Eastside",29.4190,-98.4520],["Helotes",29.5780,-98.6890],["Converse / Live Oak",29.5180,-98.3170]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem("tacomap."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("tacomap."+k,JSON.stringify(v))}catch(e){}}};
+let seed=[],docs={},me=LS.get("me",null),tab="near",sel=null,rankK="all",layersOn=LS.get("layers",null)||Object.fromEntries(Object.entries(K).map(([k,v])=>[k,!!v.on])),db=null,mode=null,showOld=false;
+
+// ---------- map ----------
+const map=L.map("map",{zoomControl:false,preferCanvas:true,attributionControl:true}).setView(me?[me.lat,me.lon]:[29.4246,-98.4951],me?14:12);
+map.attributionControl.setPrefix(false).addAttribution("Places &amp; roads: Overture Maps Foundation (ODbL / CDLA)");
+L.control.zoom({position:"bottomleft"}).addTo(map);
+L.DomEvent.disableClickPropagation($("banner"));L.DomEvent.disableScrollPropagation($("banner"));L.DomEvent.disableClickPropagation(document.querySelector(".fab"));
+const rend=L.canvas({padding:.3});
+const roadsMajor=L.layerGroup().addTo(map),roadsMinor=L.layerGroup(),spotLayer=L.layerGroup().addTo(map),sigLayer=L.layerGroup().addTo(map);
+let meMarker=null;
+fetch("roads.json").then(r=>r.json()).then(rows=>{
+  const th=document.documentElement.dataset.theme,dark=th==="dark"||(th!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);
+  const st=dark?[["#b8692a",3.2],["#8f5a2e",2.6],["#5a4636",1.8],["#43352a",1.2],["#3a2e24",.8]]:[["#e79b4a",3.2],["#efb878",2.6],["#d3bf9f",1.8],["#e0d0b6",1.2],["#e6d8c3",.8]];
+  const by=[[],[],[],[],[]];
+  for(const r of rows){const pts=[];for(let i=1;i<r.length;i+=2)pts.push([r[i+1]/1e4,r[i]/1e4]);by[r[0]].push(pts)}
+  by.forEach((ls,c)=>{if(!ls.length)return;const pl=L.polyline(ls,{renderer:rend,color:st[c][0],weight:st[c][1],interactive:false,smoothFactor:1.5});(c>=3?roadsMinor:roadsMajor).addLayer(pl)});
+  const z=()=>{if(map.getZoom()>=13)roadsMinor.addTo(map);else roadsMinor.remove()};map.on("zoomend",z);z();spotLayer.eachLayer(l=>l.bringToFront&&l.bringToFront());
+}).catch(()=>{});
+
+// ---------- data ----------
+const allSpots=()=>{const a=seed.map(s=>({...s,...metaOf(s.id)}));for(const d of Object.values(docs))if(d.t==="spot"&&!d.gone)a.push({id:d.id,n:d.n,k:d.k,lat:d.lat,lon:d.lon,a:d.a||"",mine:1,...metaOf(d.id)});return a.filter(s=>!s.hide)};
+const metaOf=id=>{const m=docs["meta-"+id];const o={};if(m){if(m.smash)o.k="smash";if(m.hide)o.hide=1;if(m.k)o.k=m.k}return o};
+const logsOf=id=>Object.values(docs).filter(d=>d.t==="log"&&d.spot===id).sort((a,b)=>b.at-a.at);
+const sigs=()=>Object.values(docs).filter(d=>d.t==="sig").sort((a,b)=>b.at-a.at);
+const myScore=id=>{const l=logsOf(id).filter(x=>x.score!=null);if(!l.length)return null;return Math.round(l.reduce((s,x)=>s+x.score,0)/l.length*10)/10};
+const lastSig=id=>sigs().find(s=>s.spot===id);
+const dist=(a,b)=>{const R=3958.8,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const ago=t=>{const m=(Date.now()-t)/6e4;if(m<60)return Math.max(1,Math.round(m))+" min ago";const h=m/60;if(h<24)return Math.round(h)+" hr ago";const d=h/24;return d<14?Math.round(d)+" days ago":new Date(t).toLocaleDateString()};
+const fmtMi=m=>m<.1?"here":m<10?m.toFixed(1)+" mi":Math.round(m)+" mi";
+
+async function save(d){docs[d.id]=d;paint();if(db){try{await db.doc("tacos/"+d.id).set(d)}catch(e){toast("Couldn't save to your account. Kept in this browser.")}}else LS.set("docs",docs)}
+async function drop(id){const old=docs[id];delete docs[id];paint();if(db){try{await db.doc("tacos/"+id).delete()}catch(e){}}else LS.set("docs",docs);return old}
+const uid=p=>p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+let undoFn=null,tt=null;
+function toast(msg,undo){$("tmsg").textContent=msg;undoFn=undo||null;$("tundo").style.display=undo?"":"none";$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),6000)}
+$("tundo").onclick=()=>{if(undoFn)undoFn();undoFn=null;$("toast").classList.remove("on")};
+
+// ---------- chips ----------
+function chips(){const all=allSpots();$("chips").innerHTML=Object.entries(K).map(([k,v])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${!!layersOn[k]}" style="--c:${v.c}"><i></i>${v.l} <b>${all.filter(s=>s.k===k).length}</b></button>`).join("")}
+$("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;layersOn[b.dataset.k]=!layersOn[b.dataset.k];LS.set("layers",layersOn);paint()};
+
+// ---------- markers ----------
+function drawSpots(){spotLayer.clearLayers();const sg=sigs();
+  for(const s of allSpots()){if(!layersOn[s.k])continue;const sc=myScore(s.id);const big=s.k==="taco"||s.k==="smash"||s.k==="park";
+    const m=L.circleMarker([s.lat,s.lon],{renderer:rend,radius:(big?7:5.5)+(sc!=null?2:0),color:sc!=null?"#2a1710":"#fff",weight:sc!=null?2.5:1.5,fillColor:K[s.k].h,fillOpacity:s.k==="shop"||s.k==="burger"?.65:.95});
+    m.bindTooltip(esc(s.n)+(sc!=null?" · "+sc+"/10":""),{direction:"top",offset:[0,-6]});m.on("click",()=>openSpot(s.id));spotLayer.addLayer(m)}
+  sigLayer.clearLayers();const now=Date.now();
+  for(const g of sg){const age=(now-g.at)/36e5;if(age>24*7&&!showOld)continue;const op=age<6?1:age<24?.75:.35;
+    const ic=L.divIcon({className:"",html:`<div class="sigpin${age<6?" fresh":""}" style="opacity:${op}"></div>`,iconSize:[22,22],iconAnchor:[11,11]});
+    const mk=L.marker([g.lat,g.lon],{icon:ic,zIndexOffset:900}).bindTooltip(esc(g.name||"Truck sighting")+" · "+ago(g.at));mk.on("click",()=>{tab="sig";paint();});sigLayer.addLayer(mk)}
+}
+function drawMe(){if(meMarker){meMarker.remove();meMarker=null}if(!me)return;meMarker=L.marker([me.lat,me.lon],{icon:L.divIcon({className:"",html:'<div class="mepin"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).bindTooltip("You ("+esc(me.src)+")").addTo(map)}
+
+// ---------- location ----------
+function setMe(lat,lon,src){me={lat,lon,src,at:Date.now()};LS.set("me",me);drawMe();paint()}
+function banner(html){$("banner").innerHTML=html;$("banner").classList.toggle("on",!!html)}
+function locate(){banner("Finding you…");
+  if(!navigator.geolocation){return fallback()}
+  let done=false;const to=setTimeout(()=>{if(!done){done=true;fallback()}},9000);
+  try{navigator.geolocation.getCurrentPosition(p=>{if(done)return;done=true;clearTimeout(to);banner("");setMe(p.coords.latitude,p.coords.longitude,"GPS");map.setView([me.lat,me.lon],14)},()=>{if(done)return;done=true;clearTimeout(to);fallback()},{enableHighAccuracy:true,timeout:8000,maximumAge:120000})}catch(e){done=true;clearTimeout(to);fallback()}}
+function fallback(){mode="me";banner(`<b>This page can't read your phone's GPS</b> (Claude blocks location for pages). <b>Tap the map where you are</b>, pick an area, or paste coordinates from Google Maps.
+<div class="row"><select id="area" aria-label="Pick an area"><option value="">Pick an area…</option>${AREAS.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join("")}</select></div>
+<div class="row"><input type="text" id="paste" placeholder="Paste 29.42, -98.49 or a Maps link" aria-label="Coordinates"><button class="btn sm" id="pgo" type="button">Use</button><button class="btn sm" id="pcx" type="button">Cancel</button></div>`);
+  $("area").onchange=e=>{const a=AREAS[e.target.value];if(!a)return;mode=null;banner("");setMe(a[1],a[2],a[0]);map.setView([a[1],a[2]],14)};
+  $("pgo").onclick=()=>{const m=$("paste").value.match(/(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);if(!m){$("paste").value="";$("paste").placeholder="Couldn't read that. Try 29.42, -98.49";return}mode=null;banner("");setMe(+m[1],+m[2],"pasted");map.setView([+m[1],+m[2]],14)};
+  $("pcx").onclick=()=>{mode=null;banner("")}}
+$("bMe").onclick=locate;
+map.on("click",e=>{const {lat,lng}=e.latlng;
+  if(mode==="me"){mode=null;banner("");setMe(lat,lng,"tapped");return}
+  if(mode==="sig"){mode=null;banner("");sightingForm(lat,lng);return}
+  if(mode==="add"){mode=null;banner("");addForm(lat,lng);return}});
+
+// ---------- sightings ----------
+$("bSig").onclick=()=>{if(me&&Date.now()-me.at<3*36e5){sightingForm(me.lat,me.lon,true)}else{mode="sig";banner(`<b>Tap the map where the truck is parked.</b> <button class="btn sm" type="button" id="sx">Cancel</button>`);$("sx").onclick=()=>{mode=null;banner("")}}};
+function sightingForm(lat,lon,atMe){sel=null;tab="sig";const near=allSpots().filter(s=>s.k!=="shop"&&s.k!=="burger").map(s=>({s,d:dist({lat,lon},s)})).sort((a,b)=>a.d-b.d).slice(0,8);
+  setTabs();$("pane").innerHTML=`<div class="detail"><h2>Truck here tonight</h2><p class="meta">${atMe?"At your spot":"Where you tapped"} · ${lat.toFixed(4)}, ${lon.toFixed(4)}${atMe?` · <button class="btn sm" type="button" id="moveSig">Somewhere else</button>`:""}</p>
+  <label class="f" for="sgSpot">Which truck?</label><select id="sgSpot"><option value="">A truck not on the map</option>${near.map(x=>`<option value="${esc(x.s.id)}">${esc(x.s.n)} (${fmtMi(x.d)})</option>`).join("")}</select>
+  <label class="f" for="sgName">Name it (if new)</label><input type="text" id="sgName" placeholder="e.g. Tacos El Primo, green truck">
+  <label class="f" for="sgNote">Note</label><input type="text" id="sgNote" placeholder="Parked by the laundromat, open till 2 AM">
+  <div class="row" style="margin-top:14px"><button class="btn sig" type="button" id="sgGo">Drop the pin</button><button class="btn" type="button" id="sgCx">Cancel</button></div></div>`;
+  if(atMe)$("moveSig").onclick=()=>{mode="sig";banner(`<b>Tap the map where the truck is parked.</b>`)};
+  $("sgCx").onclick=()=>paint();
+  $("sgGo").onclick=async()=>{const sid=$("sgSpot").value,s=sid?allSpots().find(x=>x.id===sid):null;let spot=sid||null;
+    const nm=$("sgName").value.trim();
+    if(!sid&&nm){const d={t:"spot",id:uid("spot"),n:nm,k:/taco|taquer|birria|lonchera/i.test(nm)?"taco":"truck",lat,lon,a:"",at:Date.now()};await save(d);spot=d.id}
+    const g={t:"sig",id:uid("sig"),lat,lon,spot,name:s?s.n:(nm||"Unnamed truck"),note:$("sgNote").value.trim(),at:Date.now()};await save(g);
+    toast("Pin dropped: "+g.name,()=>drop(g.id))}}
+
+// ---------- add spot ----------
+function addForm(lat,lon){sel=null;$("pane").innerHTML=`<div class="detail"><h2>Add a spot</h2><p class="meta">${lat.toFixed(4)}, ${lon.toFixed(4)}</p>
+<label class="f" for="adN">Name</label><input type="text" id="adN">
+<label class="f" for="adK">Kind</label><select id="adK">${Object.entries(K).map(([k,v])=>`<option value="${k}">${v.l.replace(/s$/,"")}</option>`).join("")}</select>
+<label class="f" for="adA">Address or landmark</label><input type="text" id="adA">
+<div class="row" style="margin-top:14px"><button class="btn pri" type="button" id="adGo">Add</button><button class="btn" type="button" id="adCx">Cancel</button></div></div>`;
+ $("adCx").onclick=()=>paint();$("adGo").onclick=async()=>{const n=$("adN").value.trim();if(!n){$("adN").focus();return}const d={t:"spot",id:uid("spot"),n,k:$("adK").value,lat,lon,a:$("adA").value.trim(),at:Date.now()};layersOn[d.k]=true;await save(d);openSpot(d.id)}}
+
+// ---------- spot detail ----------
+function openSpot(id){sel=id;const s=allSpots().find(x=>x.id===id)||seed.find(x=>x.id===id);if(!s){sel=null;return paint()}
+  map.panTo([s.lat,s.lon]);const sc=myScore(id),lg=logsOf(id),ls=lastSig(id),d=me?dist(me,s):null;
+  const links=[s.w,s.s].filter(u=>u&&/^https:\/\//.test(u));
+  $("pane").innerHTML=`<div class="detail"><button class="btn sm" type="button" id="back">← Back</button>
+  <h2>${esc(s.n)}</h2><p class="meta"><span class="tag" style="--c:${K[s.k].c}">${K[s.k].l.replace(/s$/,"")}</span> ${d!=null?" · "+fmtMi(d)+" away":""}${s.a?" · "+esc(s.a):""}</p>
+  ${ls?`<p class="live">Last seen here ${ago(ls.at)}${ls.note?" · "+esc(ls.note):""}</p>`:""}
+  ${s.p?`<p class="meta">Phone: ${esc(s.p)}</p>`:""}${links.map(u=>`<p class="meta"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\/(www\.)?/,"").slice(0,48))}</a></p>`).join("")}
+  <p class="meta"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}" target="_blank" rel="noopener">Directions in Google Maps</a></p>
+  <div class="row" style="margin:6px 0 4px"><span class="big">${sc!=null?sc:"–"}</span><span>/10 your score${lg.length>1?` (avg of ${lg.length} visits)`:""}</span></div>
+  <label class="f" for="lgS">Score this visit: <b id="lgV">7</b>/10</label><input type="range" id="lgS" min="0" max="10" step="0.5" value="7">
+  <label class="f" for="lgD">What you got</label><input type="text" id="lgD" placeholder="3 al pastor, double smash, etc.">
+  <label class="f" for="lgN">Notes / review</label><textarea id="lgN" placeholder="Salsa verde was fire. Tortillas handmade. Long line after 9."></textarea>
+  <div class="row" style="margin-top:12px"><button class="btn pri" type="button" id="lgGo">Save to food log</button>
+  ${s.k!=="smash"&&(s.k==="burger"||s.k==="truck")?`<button class="btn" type="button" id="mkSmash">It's a smash burger</button>`:""}
+  ${s.k==="smash"&&docs["meta-"+id]?.smash?`<button class="btn" type="button" id="unSmash">Not smash</button>`:""}
+  <button class="btn" type="button" id="hide">${s.mine?"Delete spot":"Hide from map"}</button></div>
+  <ul class="log">${lg.map(l=>`<li><b>${l.score!=null?l.score+"/10":""}</b> ${l.dish?esc(l.dish):""} <time>${new Date(l.at).toLocaleDateString()}</time><br>${esc(l.note)}<div><button class="btn sm" type="button" data-del="${esc(l.id)}">Delete</button></div></li>`).join("")}</ul>
+  ${s.cf!=null?`<p class="note">From the Overture Maps seed (match confidence ${Math.round(s.cf*100)}%). Trucks move, so treat the pin as their usual spot.</p>`:""}</div>`;
+  setTabs(true);
+  $("back").onclick=()=>{sel=null;paint()};
+  $("lgS").oninput=e=>$("lgV").textContent=e.target.value;
+  $("lgGo").onclick=async()=>{const l={t:"log",id:uid("log"),spot:id,score:+$("lgS").value,dish:$("lgD").value.trim(),note:$("lgN").value.trim(),at:Date.now()};await save(l);toast("Saved "+l.score+"/10 for "+s.n,()=>drop(l.id).then(()=>openSpot(id)));openSpot(id)};
+  if($("mkSmash"))$("mkSmash").onclick=async()=>{await save({...(docs["meta-"+id]||{}),t:"meta",id:"meta-"+id,spot:id,smash:true});layersOn.smash=true;openSpot(id)};
+  if($("unSmash"))$("unSmash").onclick=async()=>{const m={...docs["meta-"+id]};delete m.smash;await save(m);openSpot(id)};
+  $("hide").onclick=async()=>{if(s.mine){const o=await drop(id);toast("Deleted "+s.n,()=>save(o))}else{const m={...(docs["meta-"+id]||{}),t:"meta",id:"meta-"+id,spot:id,hide:true};await save(m);toast("Hid "+s.n,async()=>{const x={...docs["meta-"+id]};delete x.hide;await save(x)})}sel=null;paint()};
+  $("pane").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const o=await drop(b.dataset.del);toast("Deleted log entry",()=>save(o).then(()=>openSpot(id)));openSpot(id)});
+}
+
+// ---------- panes ----------
+function setTabs(detail){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",!detail&&b.dataset.t===tab))}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;sel=null;paint()};
+const item=(s,right,sub)=>`<li class="it" data-id="${esc(s.id)}" style="--c:${K[s.k].c}"><span class="dot"></span><span class="nm">${esc(s.n)}</span><span class="rt">${right}</span><span class="sub">${sub}</span></li>`;
+function near(){const base=me||{lat:map.getCenter().lat,lon:map.getCenter().lng};
+  const rows=allSpots().filter(s=>layersOn[s.k]).map(s=>({s,d:dist(base,s)})).sort((a,b)=>a.d-b.d).slice(0,60);
+  return `<p class="where">${me?`Sorted from <b>you</b> (${esc(me.src)}, set ${ago(me.at)}). <button class="btn sm" type="button" id="reMe">Update</button>`:`Sorted from the <b>map centre</b>. <button class="btn sm" type="button" id="reMe">Set where I am</button>`} <button class="btn sm" type="button" id="addSp">Add a spot</button></p>
+  <ul class="list">${rows.map(({s,d})=>{const sc=myScore(s.id),g=lastSig(s.id);return item(s,`${sc!=null?`<span class="score">${sc}</span>`:""}<div>${fmtMi(d)}</div>`,`${K[s.k].l.replace(/s$/,"")}${g&&Date.now()-g.at<864e5?` · <span class="live">seen ${ago(g.at)}</span>`:""}${s.a?" · "+esc(s.a.split(",")[0]):""}`)}).join("")||`<li class="empty">Turn on a layer above to see spots.</li>`}</ul>`}
+function rank(){const rows=allSpots().filter(s=>rankK==="all"||s.k===rankK).map(s=>({s,sc:myScore(s.id),n:logsOf(s.id).length})).filter(x=>x.sc!=null).sort((a,b)=>b.sc-a.sc||b.n-a.n);
+  return `<div class="seg">${[["all","All"],["taco","Taco trucks"],["smash","Smash"],["truck","Trucks"],["park","Parks"],["shop","Taco shops"]].map(([k,l])=>`<button type="button" data-rk="${k}" aria-pressed="${rankK===k}">${l}</button>`).join("")}</div>
+  <ul class="list">${rows.map((x,i)=>item(x.s,`<span class="score">${x.sc}</span>`,`#${i+1} · ${x.n} visit${x.n>1?"s":""}${me?" · "+fmtMi(dist(me,x.s)):""}`)).join("")||`<li class="empty">Nothing scored yet. Tap any pin, give it a score out of 10 and a note, and it lands here ranked.</li>`}</ul>`}
+function sigPane(){const rows=sigs().filter(g=>showOld||Date.now()-g.at<7*864e5);
+  return `<p class="where">Bright pins are from the last 6 hours, dimmer up to a day, faded up to a week. <button class="btn sm" type="button" id="old">${showOld?"Hide":"Show"} older</button></p>
+  <ul class="list">${rows.map(g=>`<li class="it" data-sig="${esc(g.id)}" style="--c:var(--sig)"><span class="dot"></span><span class="nm">${esc(g.name)}</span><span class="rt">${me?fmtMi(dist(me,g)):""}</span><span class="sub">${ago(g.at)}${g.note?" · "+esc(g.note):""} · <button class="btn sm" type="button" data-rm="${esc(g.id)}">Remove</button></span></li>`).join("")||`<li class="empty">No sightings yet. When you spot a truck parked somewhere, hit <b>Truck here tonight</b>.</li>`}</ul>`}
+function paint(){chips();drawSpots();
+  const total=allSpots().length;$("count").textContent=`San Antonio · ${total} spots · ${Object.values(docs).filter(d=>d.t==="log").length} log entries`;
+  if(sel)return openSpot(sel);setTabs();
+  $("pane").innerHTML=tab==="near"?near():tab==="rank"?rank():sigPane();
+  $("pane").querySelectorAll(".it[data-id]").forEach(li=>li.onclick=()=>openSpot(li.dataset.id));
+  $("pane").querySelectorAll("[data-rk]").forEach(b=>b.onclick=()=>{rankK=b.dataset.rk;paint()});
+  $("pane").querySelectorAll(".it[data-sig]").forEach(li=>li.onclick=e=>{if(e.target.closest("[data-rm]"))return;const g=docs[li.dataset.sig];if(g){if(g.spot&&(allSpots().find(s=>s.id===g.spot)))openSpot(g.spot);else map.setView([g.lat,g.lon],16)}});
+  $("pane").querySelectorAll("[data-rm]").forEach(b=>b.onclick=async e=>{e.stopPropagation();const o=await drop(b.dataset.rm);toast("Removed sighting",()=>save(o))});
+  if($("reMe"))$("reMe").onclick=locate;
+  if($("addSp"))$("addSp").onclick=()=>{mode="add";banner(`<b>Tap the map where the spot is.</b> <button class="btn sm" type="button" id="ax">Cancel</button>`);$("ax").onclick=()=>{mode=null;banner("")}};
+  if($("old"))$("old").onclick=()=>{showOld=!showOld;paint()};
+}
+let pt=null;map.on("moveend",()=>{if(!me&&tab==="near"&&!sel){clearTimeout(pt);pt=setTimeout(paint,250)}});
+
+// ---------- boot ----------
+drawMe();
+fetch("places.json").then(r=>r.json()).then(p=>{seed=p;paint()}).catch(()=>{$("count").textContent="Couldn't load the seed spots. Your own spots still work.";paint()});
+docs=LS.get("docs",{});paint();
+(async()=>{try{if(!window.claude)return;const d=await window.claude.use("db");if(!d){toast("Saving in this browser only (not signed in).");return}db=d;
+  let first=true;const t=setTimeout(()=>{if(first)toast("Your log is taking a while to load…")},10000);
+  db.collection("tacos").onSnapshot(snap=>{clearTimeout(t);const next={};for(const x of snap.docs)next[x.id]={...x.data(),id:x.id};
+    if(first){first=false;const local=LS.get("docs",{});for(const [k,v] of Object.entries(local))if(!next[k]&&!snap.metadata?.fromCache){next[k]=v;db.doc("tacos/"+k).set(v).catch(()=>{})}}
+    docs=next;paint()},()=>{clearTimeout(t)})}catch(e){}})();
+if(!me)setTimeout(locate,600);
+}
+</script>
+</body>
+</html>
