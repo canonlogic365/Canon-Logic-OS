@@ -1,0 +1,71 @@
+// Re-derives every calculated answer key from the raw facts, independent of the explanations.
+// Run: node tests/verify.js   (exit 1 on any mismatch)
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ctx = { window: {} }; vm.createContext(ctx);
+for (const f of ['sims.js', 'mcq.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
+const SIMS = ctx.window.FAR_SIMS, MCQ = ctx.window.FAR_MCQ;
+let fails = 0, checks = 0;
+const R = Math.round;
+function eq(simId, cellId, expected) {
+  const sim = SIMS.find(s => s.id === simId); const cell = sim.cells.find(c => c.id === cellId);
+  checks++;
+  if (Math.abs(cell.answer - expected) > (cell.tol || 0) + 1e-9) { fails++; console.log(`FAIL ${simId}.${cellId}: key ${cell.answer} vs derived ${expected}`); }
+}
+// Lease
+{ const pmt = 50000, r = 0.06, n = 5, idc = 3000;
+  let pvf = 0; for (let t = 0; t < n; t++) pvf += Math.pow(1 + r, -t);
+  const pv = R(pmt * pvf), liab0 = pv - pmt, rou0 = pv + idc, sl = (pmt * n + idc) / n;
+  const int1 = R(liab0 * r), liab27 = liab0 + int1, rou27 = rou0 - (sl - int1);
+  eq('TBS-G14-LEASE', 'liab0', liab0); eq('TBS-G14-LEASE', 'rou0', rou0); eq('TBS-G14-LEASE', 'exp27', sl);
+  eq('TBS-G14-LEASE', 'liab27', liab27); eq('TBS-G14-LEASE', 'rou27', rou27);
+  if (!(pv / 400000 < 0.9 && 5 / 8 < 0.75)) { fails++; console.log('FAIL lease classification'); }
+  checks++; if (Math.abs(rou27 - (liab27 + idc * 4 / 5)) > 2) { fails++; console.log('FAIL lease ROU cross-check'); }
+}
+// EPS
+{ const ni = 1200000, pref = 10000 * 100 * 0.06;
+  const waso = 400000 * 1.1 + 60000 * 1.1 * 9 / 12 - 20000 * 3 / 12;
+  const opt = 30000 - (30000 * 20) / 25, bnum = 1000000 * 0.05 * (1 - 0.21), bsh = 1000 * 25;
+  const basic = (ni - pref) / waso, afterOpt = (ni - pref) / (waso + opt), diluted = (ni - pref + bnum) / (waso + opt + bsh);
+  eq('TBS-G13-EPS', 'pref', pref); eq('TBS-G13-EPS', 'waso', waso); eq('TBS-G13-EPS', 'basic', +basic.toFixed(2));
+  eq('TBS-G13-EPS', 'opt', opt); eq('TBS-G13-EPS', 'bondnum', bnum); eq('TBS-G13-EPS', 'bondsh', bsh);
+  eq('TBS-G13-EPS', 'diluted', +diluted.toFixed(2));
+  checks++; if (!(bnum / bsh < afterOpt && diluted < basic)) { fails++; console.log('FAIL EPS dilution check'); }
+}
+// Tax
+{ const t = 0.21, book = 900000, dep = 80000, warAcc = 50000, warPaid = 20000, muni = 15000, fines = 10000;
+  const ti = book - muni + fines - dep + (warAcc - warPaid), cur = ti * t;
+  const dtl = (200000 + dep) * t, dta = (50000 + warAcc - warPaid) * t, va = 0.25 * dta;
+  const def = (dtl - 42000) - (dta - 10500) + va;
+  eq('TBS-G19-TAX', 'ti', ti); eq('TBS-G19-TAX', 'cur', cur); eq('TBS-G19-TAX', 'dtl', dtl); eq('TBS-G19-TAX', 'dta', dta);
+  eq('TBS-G19-TAX', 'va', va); eq('TBS-G19-TAX', 'def', def); eq('TBS-G19-TAX', 'tot', cur + def); eq('TBS-G19-TAX', 'net', dtl - (dta - va));
+  checks++; if (Math.abs((cur + def) - ((book - muni + fines) * t + va)) > 0.5) { fails++; console.log('FAIL tax rate reconciliation'); }
+}
+// Equity method
+{ const price = 900000, pct = 0.3, bv = pct * 2500000, bldg = pct * 200000, gw = price - bv - bldg;
+  const inc = pct * 400000 - bldg / 10, end = price + inc - pct * 100000;
+  eq('TBS-G17-EQM', 'bv', bv); eq('TBS-G17-EQM', 'bldg', bldg); eq('TBS-G17-EQM', 'gw', gw); eq('TBS-G17-EQM', 'inc', inc); eq('TBS-G17-EQM', 'end', end);
+  const je = SIMS.find(s => s.id === 'TBS-G17-EQM').cells.find(c => c.type === 'je');
+  let inv = 0; for (const e of je.entries) { let d = 0, c = 0; for (const [a, dr, cr] of e.lines) { d += dr; c += cr; if (a === 'Investment in Penwick') inv += dr - cr; } checks++; if (d !== c) { fails++; console.log('FAIL JE unbalanced ' + e.ref); } }
+  checks++; if (inv !== end) { fails++; console.log(`FAIL JE investment total ${inv} vs ${end}`); }
+}
+// PP&E
+{ const newEq = 120000 + 4000 + 6000, land = 300000 + 200000 + 15000 - 3000;
+  const soldAD0 = 80000 / 10 * 6, deprSold = 80000 / 10 * 6 / 12, bvSold = 80000 - soldAD0 - deprSold;
+  const eqDep = (600000 - 80000) / 10 + deprSold + newEq / 10 * 9 / 12;
+  eq('TBS-G01-PPE', 'neweq', newEq); eq('TBS-G01-PPE', 'land', land); eq('TBS-G01-PPE', 'deprsold', deprSold);
+  eq('TBS-G01-PPE', 'gl', 15000 - bvSold); eq('TBS-G01-PPE', 'eqdep', eqDep); eq('TBS-G01-PPE', 'eqend', 600000 + newEq - 80000);
+  eq('TBS-G01-PPE', 'eqad', 240000 + eqDep - (soldAD0 + deprSold)); eq('TBS-G01-PPE', 'bldad', 450000 + 1500000 / 50);
+  eq('TBS-G01-PPE', 'totcost', land + 1500000 + (600000 + newEq - 80000));
+}
+// Structural checks
+for (const s of SIMS) for (const c of s.cells) { if (c.type === 'select') { checks++; if (!c.options.includes(c.answer)) { fails++; console.log(`FAIL ${s.id}.${c.id} answer not in options`); } } }
+const ids = new Set();
+for (const m of MCQ) {
+  checks++; if (ids.has(m.id)) { fails++; console.log('FAIL dup id ' + m.id); } ids.add(m.id);
+  checks++; if (!(m.a >= 0 && m.a < m.c.length)) { fails++; console.log('FAIL bad answer index ' + m.id); }
+  if (m.calc) { checks++; const v = Function('return ' + m.calc)(); const n = Number(m.c[m.a].replace(/[^0-9.\-]/g, '').replace(/^\.|\.$/g, ''));
+    const first = parseFloat(m.c[m.a].replace(/[$,]/g, ''));
+    if (Math.abs(first - v) > 0.01) { fails++; console.log(`FAIL ${m.id}: choice ${m.c[m.a]} vs calc ${v}`); } }
+}
+console.log(`${checks} checks, ${fails} failures. Sims: ${SIMS.length}, MCQs: ${MCQ.length}`);
+process.exit(fails ? 1 : 0);
