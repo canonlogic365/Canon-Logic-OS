@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canon FAR Review</title>
+<meta name="claude:search" content="A personal CPA exam FAR review app with daily cold multiple-choice sets, task-based simulations with exhibits and response grids, a timed mock testlet, an error log and spaced retries. Looks like a clean exam workstation with split exhibit and answer panes. Also called a CPA review course, FAR practice exam or TBS simulator.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2330;--mute:#5d6576;--line:#dcdfe6;--accent:#1f4e8c;--accent2:#e8eef8;--ok:#1d7a46;--okbg:#e5f4ea;--bad:#b3261e;--badbg:#fbe9e7;--warn:#8a5a00;--warnbg:#fff4d6;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1c2029;--ink:#e6e8ee;--mute:#9aa2b2;--line:#2e3441;--accent:#7fb0ff;--accent2:#22304a;--ok:#5fd394;--okbg:#173126;--bad:#ff8a80;--badbg:#3a1d1b;--warn:#ffcf66;--warnbg:#3a2f12}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;letter-spacing:.3px}header h1 span{color:var(--accent)}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{background:none;border:0;padding:7px 11px;border-radius:7px;color:var(--mute);cursor:pointer;font:inherit}
+nav button.on,nav button:hover{background:var(--accent2);color:var(--accent)}
+.timer{margin-left:auto;font-family:var(--mono);font-size:14px;color:var(--mute)}.timer.low{color:var(--bad);font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:19px;margin:4px 0 10px}h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stat b{display:block;font-size:26px}.stat span{color:var(--mute);font-size:13px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme:dark){.btn{color:#0d1420}}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;font-size:14px}
+th{color:var(--mute);font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.p-open{background:var(--badbg);color:var(--bad)}.p-prac{background:var(--warnbg);color:var(--warn)}.p-stable{background:var(--okbg);color:var(--ok)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.q{font-size:16px;margin:6px 0 12px}.choice{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;cursor:pointer;font:inherit;color:var(--ink)}
+.choice.sel{border-color:var(--accent);background:var(--accent2)}.choice.right{border-color:var(--ok);background:var(--okbg)}.choice.wrong{border-color:var(--bad);background:var(--badbg)}
+.qnav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}.qnav button{width:34px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.qnav button.ans{background:var(--accent2)}.qnav button.cur{outline:2px solid var(--accent)}.qnav button.flag{border-color:var(--warn);border-width:2px}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.sim>div:first-child{position:sticky;top:60px;max-height:calc(100vh - 70px);overflow:auto}@media(max-width:860px){.sim{grid-template-columns:1fr}}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px 7px 0 0;padding:6px 10px;cursor:pointer;font-size:13px}
+.tabs button.on{background:var(--accent2);border-color:var(--accent);color:var(--accent)}
+.exbody{border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:12px;min-height:200px;background:var(--card)}
+table.ex td,table.ex th{font-size:13px}
+.cell{border-bottom:1px dashed var(--line);padding:9px 0}.cell label{display:block;font-size:14px;margin-bottom:4px}
+.cell input,.cell select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:180px}
+.cell input.num{font-family:var(--mono);text-align:right}
+.je td{padding:3px}.je select,.je input{min-width:0;width:100%}
+.fb{margin-top:5px;padding:7px 10px;border-radius:7px;font-size:13.5px}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}.fb.part{background:var(--warnbg)}
+[hidden]{display:none!important}.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20}.modal>div{background:var(--card);border-radius:12px;padding:18px;max-width:440px;width:92%}
+.tutor{position:fixed;top:52px;right:0;bottom:0;width:min(400px,100vw);background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;z-index:8;box-shadow:-6px 0 20px rgba(0,0,0,.08)}
+.tutor .th{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.tutor .th b{flex:1}
+.tutor .tl{flex:1;overflow:auto;padding:10px 12px}.msg{margin:8px 0;padding:8px 11px;border-radius:9px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{background:var(--accent2);margin-left:30px}.msg.a{background:var(--bg);margin-right:10px}.msg.sys{color:var(--mute);font-size:12.5px;background:none;padding:2px 4px}
+.tutor .tq{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}.tutor .tq button{font-size:12.5px;padding:5px 9px}
+.tutor form{display:flex;gap:6px;padding:8px 12px 12px}.tutor textarea{flex:1;font:inherit;font-size:16px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:none;height:44px}
+.tbtn{margin-left:8px}.sync{font-size:12px;color:var(--mute)}.unv{background:var(--warnbg);color:var(--warn)}
+body.tut main{margin-right:400px}@media(max-width:1100px){body.tut main{margin-right:auto}}
+.calc{position:fixed;left:16px;bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.15);width:230px;z-index:9}
+.calc input{width:100%;font-family:var(--mono);padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.calc .out{font-family:var(--mono);text-align:right;margin-top:4px;min-height:20px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.note{background:var(--warnbg);border-radius:8px;padding:9px 12px;font-size:13.5px}
+footer{max-width:1180px;margin:0 auto;padding:6px 18px 30px;color:var(--mute);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Canon <span>FAR</span> Review</h1>
+  <nav id="nav"></nav>
+  <div class="timer" id="timer"></div><span class="sync" id="sync"></span><button class="btn tbtn" id="tutBtn" hidden>Ask Claude</button>
+</header>
+<main id="app"></main>
+<div class="modal" id="modal" hidden><div><p id="mTxt" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="mNo">Cancel</button><button class="btn" id="mYes">OK</button></div></div></div>
+<aside class="tutor" id="tutor" hidden><div class="th"><b>Claude tutor</b><span class="mute small" id="tutMode"></span><button class="btn ghost" id="tutClose" style="padding:4px 10px">✕</button></div>
+<div class="tl" id="tutLog"></div><div class="tq" id="tutQuick"></div>
+<form id="tutForm"><textarea id="tutIn" placeholder="Ask about this question, a rule, or your plan…"></textarea><button class="btn" id="tutSend">Send</button></form></aside>
+<div class="calc" id="calc" hidden><input id="calcIn" placeholder="calculator: 50000*4.46511"><div class="out" id="calcOut"></div></div>
+<footer>Original practice written from the AICPA 2027 FAR blueprint and your ACC421–423 course topics. Not official AICPA questions, not vendor content, and not a scaled exam score. Progress is saved in this browser only: use Export to move it between devices.</footer>
+<script>
+// Canon FAR Review — task-based simulations (TBS).
+// ORIGINAL practice written from the AICPA 2027 FAR blueprint task statements and
+// Jonathon's ACC421-423 course topics. Not AICPA, Becker, Farhat or any vendor content.
+// Answer keys are re-derived independently in tests/verify.js. Change a number here -> run it.
+window.FAR_SIMS = [
+{
+  id: "TBS-G14-LEASE", gap: "FAR-G14", area: "III.F Leases (lessee)", minutes: 18,
+  title: "Lessee: classify the lease, measure it, roll it forward",
+  task: "Kestrel Fabrication Co. (calendar year, US GAAP, public business entity) leased a CNC machine. Use the exhibits to complete the response grid. Round to the nearest dollar.",
+  exhibits: [
+    { name: "Lease abstract", body: `<table class="ex"><tr><th>Term</th><th>Detail</th></tr>
+<tr><td>Commencement</td><td>January 1, 2027</td></tr>
+<tr><td>Lease term</td><td>5 years, noncancelable, no renewal option</td></tr>
+<tr><td>Payments</td><td>$50,000 per year, due January 1 (first payment at commencement)</td></tr>
+<tr><td>Ownership transfer / purchase option</td><td>None / None</td></tr>
+<tr><td>Residual value guarantee</td><td>None</td></tr>
+<tr><td>Asset</td><td>Standard CNC machine, not specialized. Fair value $400,000. Economic life 8 years.</td></tr>
+<tr><td>Initial direct costs paid by lessee</td><td>$3,000 broker commission, paid January 1, 2027</td></tr></table>` },
+    { name: "Treasury memo", body: `<p><b>From:</b> Treasury<br><b>Re:</b> Discount rate</p><p>Our incremental borrowing rate for a 5-year collateralized loan of this size is <b>6%</b>. The lessor would not disclose the rate implicit in the lease. A trade magazine estimates lessors in this market earn about 5%, but that is not specific to this lease.</p>` },
+    { name: "Email from CFO", body: `<p><b>From:</b> CFO</p><p>Just use the <i>lower</i> of the implicit rate and our borrowing rate. Lower rate means a bigger asset, and I'd rather be conservative. Also, if it's an operating lease, can we keep it off the balance sheet like the old days?</p>` },
+    { name: "PV table (annuity due, 5 periods)", body: `<table class="ex"><tr><th>Rate</th><th>PV of annuity due of $1, 5 periods</th></tr><tr><td>5%</td><td>4.54595</td></tr><tr><td>6%</td><td>4.46511</td></tr><tr><td>7%</td><td>4.38721</td></tr></table>` }
+  ],
+  cells: [
+    { id: "rate", type: "select", label: "Discount rate the lessee must use", options: ["5%", "6%", "Lower of 5% and 6%", "7%"], answer: "6%",
+      explain: "ASC 842: use the rate implicit in the lease if readily determinable; otherwise the incremental borrowing rate. The lessor did not disclose it and a magazine estimate is not 'readily determinable', so 6%. The CFO's 'lower of' rule is not GAAP (your ACC423 CCK had this same error)." },
+    { id: "class", type: "select", label: "Lease classification", options: ["Finance lease", "Operating lease"], answer: "Operating lease",
+      explain: "None of the 5 finance criteria are met: no transfer, no purchase option, term 5/8 = 62.5% of economic life (below the 75% 'major part' guideline), PV of payments $223,255 = 55.8% of fair value (below the 90% 'substantially all' guideline), and the asset is not specialized." },
+    { id: "liab0", type: "num", label: "Lease liability on January 1, 2027, right after the first payment", answer: 173255, tol: 5,
+      explain: "PV of all 5 payments (annuity due) = $50,000 × 4.46511 = $223,255. The Jan 1 payment is made at commencement, so the liability left is $223,255 − $50,000 = $173,255 (= PV of the 4 remaining payments). Textbooks often show $223,255 first and then the payment the same day; the end result is the same." },
+    { id: "rou0", type: "num", label: "ROU asset at commencement", answer: 226255, tol: 5,
+      explain: "PV of payments $223,255 (remaining liability $173,255 + $50,000 paid at commencement) + initial direct costs $3,000 = $226,255. No incentives." },
+    { id: "exp27", type: "num", label: "2027 lease cost reported in the income statement", answer: 50600, tol: 1,
+      explain: "Operating lease = single straight-line cost: (5 × $50,000 + $3,000 IDC) / 5 = $50,600." },
+    { id: "liab27", type: "num", label: "Lease liability at December 31, 2027", answer: 183650, tol: 5,
+      explain: "$223,255 − $50,000 paid Jan 1 = $173,255; plus 6% accretion $10,395 = $183,650. (The 1/1/2028 payment has not happened yet.)" },
+    { id: "rou27", type: "num", label: "ROU asset at December 31, 2027", answer: 186050, tol: 5,
+      explain: "Operating lease ROU is the plug: amortization = straight-line cost $50,600 − accretion $10,395 = $40,205. $226,255 − $40,205 = $186,050. Check: liability $183,650 + unamortized IDC $2,400 = $186,050." },
+    { id: "bs", type: "select", label: "Response to the CFO's off-balance-sheet question", options: ["Correct: operating leases stay off the balance sheet", "Wrong: ROU asset and lease liability are recognized for operating leases over 12 months", "Only the liability goes on the balance sheet", "Off balance sheet only if the lease is under 5 years"], answer: "Wrong: ROU asset and lease liability are recognized for operating leases over 12 months",
+      explain: "Under ASC 842 lessees recognize an ROU asset and liability for all leases longer than 12 months. Only the short-term election (12 months or less, no reasonably certain purchase) stays off." },
+    { id: "res", type: "research", label: "Research: which Codification Topic-Subtopic covers lessee accounting? (format 000-00)", answer: "842-20",
+      explain: "ASC 842-20 is Leases > Lessees. (Paragraph-level research comes in v2 once you have the FASB free basic view open.)" }
+  ]
+},
+{
+  id: "TBS-G13-EPS", gap: "FAR-G13", area: "I.D Earnings per share", minutes: 18,
+  title: "Basic and diluted EPS with a stock dividend, options and convertible bonds",
+  task: "Calder Outfitters Inc. reports for calendar 2027. Compute the amounts in the response grid. Round shares to whole shares and EPS to two decimals.",
+  exhibits: [
+    { name: "Income and tax data", body: `<table class="ex"><tr><td>Net income, 2027</td><td>$1,200,000</td></tr><tr><td>Income tax rate</td><td>21%</td></tr></table>` },
+    { name: "Equity rollforward", body: `<table class="ex"><tr><th>Date</th><th>Event</th></tr>
+<tr><td>Jan 1</td><td>400,000 common shares outstanding</td></tr>
+<tr><td>Apr 1</td><td>Issued 60,000 common shares for cash</td></tr>
+<tr><td>Jul 1</td><td>Distributed a 10% stock dividend</td></tr>
+<tr><td>Oct 1</td><td>Reacquired 20,000 common shares as treasury stock</td></tr>
+<tr><td>All year</td><td>10,000 shares of 6%, $100 par, <b>cumulative</b> preferred stock outstanding. The board did <b>not</b> declare a preferred dividend in 2027.</td></tr></table>` },
+    { name: "Option and bond notes", body: `<p><b>Options:</b> 30,000 options to buy common at $20, outstanding all year (counts already reflect the stock dividend). Average market price in 2027: <b>$25</b>. Year-end market price: <b>$30</b>.</p><p><b>Convertible bonds:</b> $1,000,000 face, 5%, issued at par in 2025, outstanding all year. Each $1,000 bond converts into 25 common shares (already adjusted for the stock dividend).</p>` },
+    { name: "Controller's draft", body: `<p>"Preferred dividends weren't declared, so I didn't subtract them. For the options I used the year-end price of $30 since that's the latest number."</p>` }
+  ],
+  cells: [
+    { id: "pref", type: "num", label: "Preferred dividends deducted for basic EPS", answer: 60000, tol: 0,
+      explain: "Cumulative preferred: the current year's dividend ($100 × 10,000 × 6% = $60,000) is deducted whether or not declared. Noncumulative would be deducted only if declared." },
+    { id: "waso", type: "num", label: "Weighted-average common shares (basic)", answer: 484500, tol: 0,
+      explain: "Stock dividends are retroactive to shares outstanding before them. 400,000 × 1.10 × 12/12 = 440,000; 60,000 × 1.10 × 9/12 = 49,500; treasury (after the dividend) −20,000 × 3/12 = −5,000. Total 484,500." },
+    { id: "basic", type: "num", label: "Basic EPS", answer: 2.35, tol: 0.005, dp: 2,
+      explain: "($1,200,000 − $60,000) / 484,500 = $2.35." },
+    { id: "opt", type: "num", label: "Incremental shares from options (treasury stock method)", answer: 6000, tol: 0,
+      explain: "Use the AVERAGE price: proceeds 30,000 × $20 = $600,000 buy back $600,000 / $25 = 24,000 shares. Incremental = 6,000. The year-end price ($30) would give 10,000 — that's the trap your ACC423 Topic 8 DSM opener confused." },
+    { id: "bondnum", type: "num", label: "Numerator add-back for the convertible bonds", answer: 39500, tol: 0,
+      explain: "If-converted: add back after-tax interest $1,000,000 × 5% × (1 − 0.21) = $39,500." },
+    { id: "bondsh", type: "num", label: "Shares added for the convertible bonds", answer: 25000, tol: 0,
+      explain: "1,000 bonds × 25 shares = 25,000 shares, outstanding all year." },
+    { id: "bonddil", type: "select", label: "Are the bonds dilutive?", options: ["Dilutive", "Antidilutive"], answer: "Dilutive",
+      explain: "Incremental EPS = $39,500 / 25,000 = $1.58, below the running EPS after options ($1,140,000 / 490,500 = $2.32), so they reduce EPS: dilutive. Rank by incremental EPS: options ($0) first, then bonds." },
+    { id: "diluted", type: "num", label: "Diluted EPS", answer: 2.29, tol: 0.005, dp: 2,
+      explain: "($1,140,000 + $39,500) / (484,500 + 6,000 + 25,000) = $1,179,500 / 515,500 = $2.29." },
+    { id: "res", type: "research", label: "Research: Topic-Subtopic for EPS overall guidance (000-00)", answer: "260-10",
+      explain: "ASC 260-10 is Earnings Per Share > Overall." }
+  ]
+},
+{
+  id: "TBS-G19-TAX", gap: "FAR-G19", area: "III.D Income taxes", minutes: 20,
+  title: "Tax provision: current, deferred, valuation allowance",
+  task: "Ridgeback Logistics Corp. computes its 2027 income tax provision. One jurisdiction, enacted rate 21% for all years. Complete the grid.",
+  exhibits: [
+    { name: "Book-tax differences", body: `<table class="ex"><tr><th>Item</th><th>2027 amount</th></tr>
+<tr><td>Pretax financial (book) income</td><td>$900,000</td></tr>
+<tr><td>Tax depreciation in excess of book depreciation</td><td>$80,000</td></tr>
+<tr><td>Warranty expense accrued for books</td><td>$50,000</td></tr>
+<tr><td>Warranty costs actually paid (tax deduction)</td><td>$20,000</td></tr>
+<tr><td>Interest on municipal bonds (tax-exempt)</td><td>$15,000</td></tr>
+<tr><td>Fines paid to a regulator (never deductible)</td><td>$10,000</td></tr></table>` },
+    { name: "Prior-year balances", body: `<table class="ex"><tr><th>At Dec 31, 2026</th><th>Cumulative difference</th><th>Balance</th></tr>
+<tr><td>Depreciation (taxable temporary)</td><td>$200,000</td><td>DTL $42,000</td></tr>
+<tr><td>Warranty reserve (deductible temporary)</td><td>$50,000</td><td>DTA $10,500</td></tr>
+<tr><td>Valuation allowance</td><td>—</td><td>$0</td></tr></table>` },
+    { name: "Management memo", body: `<p>Based on available evidence, it is <b>more likely than not that 25%</b> of the year-end deferred tax asset will <b>not</b> be realized. No uncertain tax positions.</p>` }
+  ],
+  cells: [
+    { id: "c_dep", type: "select", label: "Classify: excess tax depreciation", options: ["Taxable temporary (DTL)", "Deductible temporary (DTA)", "Permanent"], answer: "Taxable temporary (DTL)", explain: "Lower taxable income now, higher later when book depreciation exceeds tax: future taxable amounts → DTL." },
+    { id: "c_war", type: "select", label: "Classify: warranty accrual in excess of payments", options: ["Taxable temporary (DTL)", "Deductible temporary (DTA)", "Permanent"], answer: "Deductible temporary (DTA)", explain: "Expense on books now, deduction later when paid: future deductible amounts → DTA." },
+    { id: "c_muni", type: "select", label: "Classify: municipal bond interest", options: ["Taxable temporary (DTL)", "Deductible temporary (DTA)", "Permanent"], answer: "Permanent", explain: "Never taxed. Permanent differences never reverse and create no deferred tax." },
+    { id: "ti", type: "num", label: "2027 taxable income", answer: 845000, tol: 0,
+      explain: "$900,000 − $15,000 muni + $10,000 fines − $80,000 extra depreciation + $30,000 net warranty ($50,000 accrued − $20,000 paid) = $845,000." },
+    { id: "cur", type: "num", label: "Current income tax expense", answer: 177450, tol: 0, explain: "$845,000 × 21% = $177,450." },
+    { id: "dtl", type: "num", label: "DTL at December 31, 2027", answer: 58800, tol: 0, explain: "Cumulative depreciation difference $200,000 + $80,000 = $280,000 × 21% = $58,800." },
+    { id: "dta", type: "num", label: "Gross DTA at December 31, 2027 (before allowance)", answer: 16800, tol: 0, explain: "Warranty reserve $50,000 + $30,000 = $80,000 × 21% = $16,800." },
+    { id: "va", type: "num", label: "Valuation allowance at December 31, 2027", answer: 4200, tol: 0, explain: "Reduce the DTA by the portion that is more likely than not (over 50% likely) NOT to be realized. Management says that portion is 25%: 25% × $16,800 = $4,200." },
+    { id: "def", type: "num", label: "Deferred income tax expense (benefit)", answer: 14700, tol: 0,
+      explain: "Increase in DTL $16,800 − increase in gross DTA $6,300 + increase in allowance $4,200 = $14,700 expense." },
+    { id: "tot", type: "num", label: "Total income tax expense", answer: 192150, tol: 0,
+      explain: "$177,450 + $14,700 = $192,150. Cross-check: ($900,000 − $15,000 + $10,000) × 21% = $187,950 + $4,200 allowance = $192,150." },
+    { id: "net", type: "num", label: "Net deferred tax liability on the balance sheet (enter as a positive number)", answer: 46200, tol: 0,
+      explain: "Same jurisdiction → offset and present one noncurrent amount: $58,800 − ($16,800 − $4,200) = $46,200 net DTL, noncurrent." },
+    { id: "res", type: "research", label: "Research: Topic-Subtopic for income taxes overall (000-00)", answer: "740-10", explain: "ASC 740-10 is Income Taxes > Overall (includes valuation allowance and uncertain tax positions guidance)." }
+  ]
+},
+{
+  id: "TBS-G17-EQM", gap: "FAR-G17", area: "II.E.3 Equity method investments", minutes: 18,
+  title: "Equity method: basis differences and journal entries",
+  task: "On January 2, 2027, Harlow Industries bought 30% of the voting common stock of Penwick Co. and obtained significant influence. Complete the schedule and the journal entries for 2027.",
+  exhibits: [
+    { name: "Purchase details", body: `<table class="ex"><tr><td>Price paid (cash), Jan 2, 2027</td><td>$900,000</td></tr><tr><td>Penwick book value of net assets</td><td>$2,500,000</td></tr><tr><td>Building: fair value exceeds book value by</td><td>$200,000 (remaining life 10 years, straight-line)</td></tr><tr><td>All other assets and liabilities</td><td>Book value = fair value</td></tr></table>` },
+    { name: "Penwick 2027 results", body: `<table class="ex"><tr><td>Net income</td><td>$400,000 (earned evenly)</td></tr><tr><td>Cash dividends declared and paid, Dec 15</td><td>$100,000</td></tr></table>` },
+    { name: "Staff accountant note", body: `<p>"I booked the $30,000 dividend we got as dividend income, same as our other stock investments. And I amortized the goodwill over 10 years too."</p>` }
+  ],
+  cells: [
+    { id: "sig", type: "select", label: "Ownership level and method", options: ["Fair value through net income (ASC 321)", "Equity method (ASC 323)", "Consolidation (ASC 810)"], answer: "Equity method (ASC 323)",
+      explain: "20%–50% of voting stock creates a presumption of significant influence (rebuttable) → equity method, unless the fair value option is elected." },
+    { id: "bv", type: "num", label: "Harlow's share of Penwick book value", answer: 750000, tol: 0, explain: "30% × $2,500,000 = $750,000." },
+    { id: "bldg", type: "num", label: "Excess attributed to the building", answer: 60000, tol: 0, explain: "30% × $200,000 = $60,000." },
+    { id: "gw", type: "num", label: "Equity method goodwill (implied)", answer: 90000, tol: 0, explain: "$900,000 − $750,000 − $60,000 = $90,000. Not amortized and not separately tested for impairment; the whole investment is tested for other-than-temporary decline." },
+    { id: "inc", type: "num", label: "2027 equity in earnings of Penwick (net)", answer: 114000, tol: 0, explain: "30% × $400,000 = $120,000 − building excess amortization $60,000 / 10 = $6,000 → $114,000." },
+    { id: "end", type: "num", label: "Investment balance at December 31, 2027", answer: 984000, tol: 0, explain: "$900,000 + $114,000 − $30,000 dividends = $984,000. Dividends reduce the investment; they are not income." },
+    { id: "je", type: "je", label: "Journal entries, 2027 (Harlow's books)",
+      accounts: ["Investment in Penwick", "Cash", "Equity in earnings of Penwick", "Dividend income", "Goodwill", "Building", "Retained earnings"],
+      entries: [
+        { ref: "1. Jan 2 — purchase", lines: [["Investment in Penwick", 900000, 0], ["Cash", 0, 900000]] },
+        { ref: "2. Dec 31 — share of Penwick net income", lines: [["Investment in Penwick", 120000, 0], ["Equity in earnings of Penwick", 0, 120000]] },
+        { ref: "3. Dec 15 — dividend received", lines: [["Cash", 30000, 0], ["Investment in Penwick", 0, 30000]] },
+        { ref: "4. Dec 31 — amortize building basis difference", lines: [["Equity in earnings of Penwick", 6000, 0], ["Investment in Penwick", 0, 6000]] }
+      ],
+      explain: "Each entry is graded line by line (account + amount + side). The basis-difference amortization runs through the investment account, not a separate building or goodwill account. Dividends are a return of investment, never dividend income under the equity method." },
+    { id: "res", type: "research", label: "Research: Topic-Subtopic for equity method investments overall (000-00)", answer: "323-10", explain: "ASC 323-10 is Investments—Equity Method and Joint Ventures > Overall." }
+  ]
+},
+{
+  id: "TBS-G01-PPE", gap: "FAR-G01", area: "II.D Property, plant and equipment", minutes: 20,
+  title: "PP&E rollforward from source documents",
+  task: "Use the invoices and the fixed-asset records of Saltmarsh Brewing Co. to prepare the 2027 PP&E rollforward. Straight-line, no salvage, depreciation to the month.",
+  exhibits: [
+    { name: "Fixed asset register 1/1/2027", body: `<table class="ex"><tr><th>Class</th><th>Cost</th><th>Accum. depr.</th><th>Life</th></tr><tr><td>Land</td><td>$300,000</td><td>—</td><td>—</td></tr><tr><td>Building</td><td>$1,500,000</td><td>$450,000</td><td>50 yrs</td></tr><tr><td>Equipment</td><td>$600,000</td><td>$240,000</td><td>10 yrs</td></tr></table>` },
+    { name: "Invoice #4471 (Apr 1)", body: `<table class="ex"><tr><th>Description</th><th>Amount</th></tr><tr><td>Bottling line, model BX-9</td><td>$120,000</td></tr><tr><td>Freight in</td><td>$4,000</td></tr><tr><td>Installation and testing</td><td>$6,000</td></tr><tr><td>12-month maintenance contract</td><td>$3,000</td></tr><tr><th>Total paid</th><th>$133,000</th></tr></table><p>Placed in service April 1, 2027.</p>` },
+    { name: "Disposal form (Jul 1)", body: `<p>Sold old canning machine for <b>$15,000</b> cash on July 1, 2027. Original cost $80,000, acquired January 1, 2021 (10-yr life). Accumulated depreciation at 1/1/2027: $48,000.</p>` },
+    { name: "Land closing statement (Oct 1)", body: `<table class="ex"><tr><td>Purchase price, lot with old warehouse (to be razed)</td><td>$200,000</td></tr><tr><td>Demolition of old warehouse</td><td>$15,000</td></tr><tr><td>Salvage proceeds from demolition</td><td>($3,000)</td></tr></table><p>Lot will be used for a future parking area (land improvements not yet started).</p>` }
+  ],
+  cells: [
+    { id: "neweq", type: "num", label: "Cost capitalized for the new bottling line", answer: 130000, tol: 0, explain: "Price + freight + installation = $130,000. All costs to get the asset ready for its intended use are capitalized. The maintenance contract is not." },
+    { id: "maint", type: "select", label: "The $3,000 maintenance contract is", options: ["Capitalized to equipment", "Prepaid expense, expensed over 12 months", "Expensed as repairs immediately on April 1", "Capitalized to land improvements"], answer: "Prepaid expense, expensed over 12 months",
+      explain: "It's a service for future periods: record a prepaid and expense it over the contract term ($2,250 in 2027)." },
+    { id: "land", type: "num", label: "Land cost at December 31, 2027", answer: 512000, tol: 0, explain: "$300,000 + ($200,000 + $15,000 demolition − $3,000 salvage) = $512,000. Razing an old building on newly bought land is a land cost." },
+    { id: "deprsold", type: "num", label: "2027 depreciation on the machine sold (to Jul 1)", answer: 4000, tol: 0, explain: "$80,000 / 10 × 6/12 = $4,000." },
+    { id: "gl", type: "num", label: "Gain (loss) on sale — enter a loss as negative", answer: -13000, tol: 0,
+      explain: "Book value at sale = $80,000 − ($48,000 + $4,000) = $28,000. $15,000 − $28,000 = ($13,000) loss. Watch the register: 6 years × $8,000 = $48,000 at 1/1/2027." },
+    { id: "eqdep", type: "num", label: "2027 equipment depreciation expense (all equipment)", answer: 65750, tol: 0,
+      explain: "Remaining old equipment $520,000 / 10 = $52,000 + sold machine $4,000 + new line $130,000 / 10 × 9/12 = $9,750 → $65,750." },
+    { id: "eqend", type: "num", label: "Equipment cost at December 31, 2027", answer: 650000, tol: 0, explain: "$600,000 + $130,000 − $80,000 = $650,000." },
+    { id: "eqad", type: "num", label: "Equipment accumulated depreciation at December 31, 2027", answer: 253750, tol: 0, explain: "$240,000 + $65,750 − $52,000 removed for the sold machine = $253,750." },
+    { id: "bldad", type: "num", label: "Building accumulated depreciation at December 31, 2027", answer: 480000, tol: 0, explain: "$450,000 + $1,500,000 / 50 = $480,000." },
+    { id: "totcost", type: "num", label: "Total PP&E at cost, December 31, 2027", answer: 2662000, tol: 0, explain: "Land $512,000 + Building $1,500,000 + Equipment $650,000 = $2,662,000." },
+    { id: "res", type: "research", label: "Research: Topic-Subtopic for PP&E overall (000-00)", answer: "360-10", explain: "ASC 360-10 is Property, Plant, and Equipment > Overall." }
+  ]
+}
+];
+
+// Canon FAR Review — sims batch 2 (v0.2). Original practice; keys re-derived in tests/verify.js.
+window.FAR_SIMS.push(
+{
+  id: "TBS-G06-DEBTMOD", gap: "FAR-G06", area: "II.H Debt modifications", minutes: 18,
+  title: "Debt modification vs extinguishment: the 10% test",
+  task: "Brightwater Marine Inc. renegotiated a note with its existing lender on January 1, 2027. Brightwater is NOT experiencing financial difficulty. Complete the grid. Round to the nearest dollar; percentages to one decimal.",
+  exhibits: [
+    { name: "Original note", body: `<table class="ex"><tr><td>Face / carrying amount at 1/1/2027</td><td>$1,000,000 (no discount or issue costs)</td></tr><tr><td>Stated and effective rate</td><td>8%, paid annually December 31</td></tr><tr><td>Remaining term at 1/1/2027</td><td>4 years</td></tr></table>` },
+    { name: "Modified terms", body: `<table class="ex"><tr><td>New rate</td><td>5%, paid annually December 31</td></tr><tr><td>Term</td><td>4 years (unchanged), principal at maturity</td></tr><tr><td>Fee paid to the LENDER at 1/1/2027</td><td>$20,000</td></tr><tr><td>Legal fees paid to outside counsel (third party)</td><td>$5,000</td></tr></table>` },
+    { name: "PV factors at 8%", body: `<table class="ex"><tr><th>4 periods</th><th>Factor</th></tr><tr><td>PV of $1</td><td>0.73503</td></tr><tr><td>PV of ordinary annuity of $1</td><td>3.31213</td></tr></table>` },
+    { name: "Treasurer's email", body: `<p>"The rate dropped three full points, that's obviously a new loan. Book a gain and expense the lender fee."</p>` }
+  ],
+  cells: [
+    { id: "pvold", type: "num", label: "PV of the remaining ORIGINAL cash flows at the original effective rate", answer: 1000000, tol: 5, explain: "Rate = 8% and the note is at par, so PV = $1,000,000." },
+    { id: "pvnew", type: "num", label: "PV of the NEW cash flows at the original effective rate (include amounts paid to the lender)", answer: 920636, tol: 5,
+      explain: "Interest $50,000 × 3.31213 = $165,606; principal $1,000,000 × 0.73503 = $735,030; plus the $20,000 lender fee paid now = $920,636. Lender fees go in the test; third-party fees do not." },
+    { id: "pct", type: "num", label: "Percentage difference (enter 7.9 for 7.9%)", answer: 7.9, tol: 0.1, dp: 1, explain: "($1,000,000 − $920,636) / $1,000,000 = 7.9%." },
+    { id: "concl", type: "select", label: "Accounting conclusion", options: ["Modification (difference under 10%)", "Extinguishment (difference 10% or more)", "Troubled debt restructuring"], answer: "Modification (difference under 10%)",
+      explain: "Under 10% means not substantially different: modification, no gain or loss. Not a TDR because the debtor isn't in financial difficulty. The treasurer's 'obviously a new loan' isn't the test." },
+    { id: "gain", type: "num", label: "Gain (loss) recognized on January 1, 2027", answer: 0, tol: 0, explain: "A modification recognizes no gain or loss. A new effective rate is computed going forward." },
+    { id: "carry", type: "num", label: "Carrying amount of the note right after the modification", answer: 980000, tol: 0, explain: "In a modification, fees paid to the lender reduce the carrying amount and are amortized as interest: $1,000,000 − $20,000 = $980,000." },
+    { id: "legal", type: "select", label: "Treatment of the $5,000 third-party legal fee", options: ["Expense as incurred", "Reduce the carrying amount and amortize", "Capitalize as an intangible", "Include in the 10% test"], answer: "Expense as incurred",
+      explain: "Modification: third-party costs are expensed (in an extinguishment they'd be capitalized/amortized as costs of the new debt). The rules flip between the two." },
+    { id: "alt", type: "select", label: "If the new rate were 4% (everything else the same), the result would be", options: ["Modification", "Extinguishment"], answer: "Extinguishment",
+      explain: "Interest $40,000 × 3.31213 = $132,485 + $735,030 + $20,000 = $887,515: an 11.2% difference, at least 10%, so extinguishment." },
+    { id: "res", type: "research", label: "Research: Topic-Subtopic for debt modifications and extinguishments (000-00)", answer: "470-50", explain: "ASC 470-50 is Debt > Modifications and Extinguishments." }
+  ]
+},
+{
+  id: "TBS-G18-CONSOL", gap: "FAR-G18", area: "I.A.6 Consolidations", minutes: 20,
+  title: "Acquisition-date goodwill, NCI and year-1 eliminations",
+  task: "Pinecrest Holdings acquired 80% of Lowell Supply on January 1, 2027. Complete the consolidation schedule for 2027. Round to the nearest dollar.",
+  exhibits: [
+    { name: "Acquisition", body: `<table class="ex"><tr><td>Cash paid for 80%</td><td>$640,000</td></tr><tr><td>Fair value of the 20% NCI at 1/1/2027</td><td>$160,000</td></tr><tr><td>Lowell equity (book): common stock / retained earnings</td><td>$200,000 / $400,000</td></tr><tr><td>Fair value vs book</td><td>Equipment FV exceeds book by $50,000 (5-year remaining life, straight-line). All else book = FV.</td></tr></table>` },
+    { name: "Lowell 2027", body: `<table class="ex"><tr><td>Net income (Lowell's own books)</td><td>$100,000</td></tr><tr><td>Dividends declared and paid</td><td>$20,000</td></tr></table>` },
+    { name: "Intercompany sales", body: `<p>During 2027 Pinecrest (parent) sold inventory costing $60,000 to Lowell for $80,000. At 12/31/2027 Lowell still held 25% of it.</p>` },
+    { name: "Controller note", body: `<p>"I put NCI between liabilities and equity, and I split the unrealized inventory profit 80/20 with the NCI."</p>` }
+  ],
+  cells: [
+    { id: "gw", type: "num", label: "Goodwill at acquisition", answer: 150000, tol: 0, explain: "Total FV $640,000 + $160,000 = $800,000 − FV of identifiable net assets ($600,000 + $50,000) = $150,000 (full goodwill method under ASC 805/810)." },
+    { id: "nci0", type: "num", label: "NCI at acquisition", answer: 160000, tol: 0, explain: "NCI is measured at fair value at acquisition: $160,000." },
+    { id: "dep", type: "num", label: "2027 excess depreciation on the equipment step-up", answer: 10000, tol: 0, explain: "$50,000 / 5 = $10,000." },
+    { id: "sales", type: "num", label: "Intercompany sales eliminated", answer: 80000, tol: 0, explain: "Eliminate the full intra-entity sale and purchase: $80,000 (Dr Sales, Cr COGS)." },
+    { id: "upi", type: "num", label: "Unrealized profit in Lowell's ending inventory", answer: 5000, tol: 0, explain: "($80,000 − $60,000) × 25% = $5,000. Dr COGS, Cr Inventory." },
+    { id: "nciinc", type: "num", label: "NCI share of 2027 consolidated net income", answer: 18000, tol: 0, explain: "20% × (Lowell $100,000 − excess depreciation $10,000) = $18,000. The sale was downstream (parent to sub), so its unrealized profit is all the parent's; NCI isn't charged." },
+    { id: "nciend", type: "num", label: "NCI balance at December 31, 2027", answer: 174000, tol: 0, explain: "$160,000 + $18,000 − 20% × $20,000 dividends = $174,000." },
+    { id: "pres", type: "select", label: "Where NCI goes on the consolidated balance sheet", options: ["Liabilities", "Mezzanine, between liabilities and equity", "Equity, separate from the parent's equity", "Notes only"], answer: "Equity, separate from the parent's equity", explain: "ASC 810: NCI is equity, shown separately. The controller's mezzanine placement is wrong (that's for certain redeemable instruments, not ordinary NCI)." },
+    { id: "res", type: "research", label: "Research: Topic-Subtopic for consolidation overall (000-00)", answer: "810-10", explain: "ASC 810-10 is Consolidation > Overall." }
+  ]
+},
+{
+  id: "TBS-G16-INVEST", gap: "FAR-G16", area: "II.E Investments (fair value, AFS, HTM, CECL)", minutes: 20,
+  title: "Investment portfolio: classify, measure, and route gains to NI or OCI",
+  task: "Fenwick Analytics bought three investments on January 1, 2027. Complete the grid for 2027. Round to the nearest dollar.",
+  exhibits: [
+    { name: "Portfolio", body: `<table class="ex"><tr><th>Holding</th><th>Facts</th></tr>
+<tr><td>A. Alpha Corp common stock</td><td>5% of voting shares, listed. Cost $50,000; FV 12/31/2027 $58,000.</td></tr>
+<tr><td>B. Delta Corp bonds</td><td>Bought at par $200,000, 5% annual coupon. Management may sell to manage liquidity. FV 12/31/2027 $194,000 (decline caused by market rates; no credit concern; no intent or requirement to sell).</td></tr>
+<tr><td>C. Omega Corp bonds</td><td>Face $100,000, 6% coupon paid each Dec 31, 5-year term. Positive intent and ability to hold to maturity. Price paid: $95,900 (7% market yield).</td></tr></table>` },
+    { name: "Credit memo (Omega)", body: `<p>Using the company's CECL model, lifetime expected credit losses on the Omega bonds at 12/31/2027 are <b>$1,200</b>.</p>` },
+    { name: "Analyst note", body: `<p>"For the Alpha shares, put the $8,000 gain in OCI like we used to. For Omega, interest income is just the $6,000 coupon."</p>` }
+  ],
+  cells: [
+    { id: "aclass", type: "select", label: "Alpha shares: where do the unrealized gains go?", options: ["Net income", "OCI", "Not recognized until sold", "Equity method"], answer: "Net income", explain: "ASC 321: equity securities with readily determinable FV go through net income. AFS for equity ended in 2018 (the analyst is using old rules)." },
+    { id: "again", type: "num", label: "Alpha unrealized gain recognized in 2027", answer: 8000, tol: 0, explain: "$58,000 − $50,000 = $8,000, in net income." },
+    { id: "bclass", type: "select", label: "Delta bonds classification", options: ["Trading", "Available-for-sale", "Held-to-maturity", "Equity security"], answer: "Available-for-sale", explain: "Debt that may be sold (not trading, no HTM intent) is AFS." },
+    { id: "boci", type: "num", label: "Delta: amount reported in OCI for 2027 (loss as negative)", answer: -6000, tol: 0, explain: "$194,000 − $200,000 = ($6,000) to OCI. Decline is rate-driven, not credit, and no intent to sell: no allowance, no NI impact." },
+    { id: "cint", type: "num", label: "Omega: 2027 interest revenue (effective interest)", answer: 6713, tol: 1, explain: "$95,900 × 7% = $6,713. Cash $6,000; $713 amortizes the discount. The analyst's '$6,000' ignores the discount." },
+    { id: "camort", type: "num", label: "Omega: amortized cost basis at 12/31/2027 (before allowance)", answer: 96613, tol: 1, explain: "$95,900 + $713 = $96,613." },
+    { id: "ccl", type: "num", label: "Omega: credit loss expense recognized in 2027", answer: 1200, tol: 0, explain: "CECL allowance for lifetime expected credit losses on HTM debt: $1,200 to net income." },
+    { id: "cnet", type: "num", label: "Omega: net carrying amount on the balance sheet", answer: 95413, tol: 1, explain: "$96,613 − $1,200 allowance = $95,413. HTM is NOT marked to fair value." },
+    { id: "res", type: "research", label: "Research: Topic-Subtopic for debt securities overall (000-00)", answer: "320-10", explain: "ASC 320-10 is Investments—Debt Securities > Overall. Equity securities are 321-10; credit losses 326." }
+  ]
+},
+{
+  id: "TBS-G21-SUBSEQ", gap: "FAR-G21", area: "III.G Subsequent events", minutes: 15,
+  title: "Subsequent events: adjust, disclose, or neither",
+  task: "Harbor Pointe Foods (not an SEC filer) has a December 31, 2027 year-end. The financial statements were available to be issued on March 1, 2028. Classify each event and compute the total adjustment.",
+  exhibits: [
+    { name: "Event log", body: `<table class="ex"><tr><th>#</th><th>Date</th><th>Event</th></tr>
+<tr><td>1</td><td>Jan 15</td><td>Customer owing $40,000 filed bankruptcy. Its finances had been deteriorating throughout 2027. No allowance was recorded for it.</td></tr>
+<tr><td>2</td><td>Feb 3</td><td>Flood destroyed a warehouse ($300,000 carrying amount), material.</td></tr>
+<tr><td>3</td><td>Feb 10</td><td>Lawsuit over a 2027 injury settled for $90,000. $60,000 was accrued at year-end.</td></tr>
+<tr><td>4</td><td>Jan 20</td><td>Issued $5,000,000 of bonds.</td></tr>
+<tr><td>5</td><td>Feb 20</td><td>Sold obsolete inventory (carried at $120,000) for $100,000 net. Obsolescence was identified in December 2027.</td></tr>
+<tr><td>6</td><td>Mar 10</td><td>Lost its largest customer.</td></tr></table>` },
+    { name: "Owner email", body: `<p>"The settlement happened in February, so it's a 2028 thing, right? And let's not mention the flood, it'll scare the bank."</p>` }
+  ],
+  cells: [
+    { id: "e1", type: "select", label: "1. Customer bankruptcy", options: ["Recognized: adjust", "Nonrecognized: disclose if material", "Neither"], answer: "Recognized: adjust", explain: "The condition (customer's weak finances) existed at year-end; bankruptcy is evidence of it. Adjust." },
+    { id: "e2", type: "select", label: "2. Warehouse flood", options: ["Recognized: adjust", "Nonrecognized: disclose if material", "Neither"], answer: "Nonrecognized: disclose if material", explain: "Condition arose after year-end. Material, so disclose. The owner can't skip it." },
+    { id: "e3", type: "select", label: "3. Lawsuit settlement", options: ["Recognized: adjust", "Nonrecognized: disclose if material", "Neither"], answer: "Recognized: adjust", explain: "Underlying event (2027 injury) existed at year-end. The settlement gives better evidence of the amount." },
+    { id: "e4", type: "select", label: "4. Bond issuance", options: ["Recognized: adjust", "Nonrecognized: disclose if material", "Neither"], answer: "Nonrecognized: disclose if material", explain: "New financing after year-end: disclose." },
+    { id: "e5", type: "select", label: "5. Obsolete inventory sale", options: ["Recognized: adjust", "Nonrecognized: disclose if material", "Neither"], answer: "Recognized: adjust", explain: "Obsolescence existed at year-end; the sale shows net realizable value. Write down." },
+    { id: "e6", type: "select", label: "6. Lost largest customer (Mar 10)", options: ["Recognized: adjust", "Nonrecognized: disclose if material", "Neither"], answer: "Neither", explain: "After the statements were available to be issued (March 1), so outside the subsequent-events period for these statements." },
+    { id: "adj", type: "num", label: "Total adjustment to 2027 pretax income (decrease as negative)", answer: -90000, tol: 0, explain: "Bad debt $40,000 + additional settlement $30,000 + inventory write-down $20,000 = ($90,000)." },
+    { id: "res", type: "research", label: "Research: Topic-Subtopic for subsequent events overall (000-00)", answer: "855-10", explain: "ASC 855-10 is Subsequent Events > Overall." }
+  ]
+},
+{
+  id: "TBS-G11-EQUITY", gap: "FAR-G11", area: "I.A.4 Statement of changes in equity", minutes: 18,
+  title: "Build the statement of changes in equity from the records",
+  task: "Use Cobalt Ridge Corp.'s 2027 records to complete the ending balances. Treasury stock uses the cost method. $1 par common stock.",
+  exhibits: [
+    { name: "Opening balances 1/1/2027", body: `<table class="ex"><tr><td>Common stock (100,000 shares, $1 par)</td><td>$100,000</td></tr><tr><td>APIC — common</td><td>$900,000</td></tr><tr><td>Retained earnings</td><td>$1,500,000</td></tr><tr><td>AOCI</td><td>$20,000</td></tr><tr><td>Treasury stock</td><td>$0</td></tr></table>` },
+    { name: "2027 equity events", body: `<table class="ex"><tr><th>Date</th><th>Event</th></tr>
+<tr><td>Mar 1</td><td>Issued 10,000 shares at $15 cash</td></tr>
+<tr><td>Jun 1</td><td>Reacquired 5,000 shares at $18</td></tr>
+<tr><td>Sep 1</td><td>Reissued 2,000 treasury shares at $20</td></tr>
+<tr><td>Dec 1</td><td>Declared cash dividend of $0.50 per OUTSTANDING share (paid January 2028)</td></tr>
+<tr><td>Year</td><td>Net income $400,000; unrealized loss on AFS debt securities $12,000 (net of tax)</td></tr></table>` }
+  ],
+  cells: [
+    { id: "cs", type: "num", label: "Common stock, ending", answer: 110000, tol: 0, explain: "$100,000 + 10,000 shares × $1 = $110,000. Treasury transactions don't change common stock." },
+    { id: "apic", type: "num", label: "Total APIC (common + treasury stock), ending", answer: 1044000, tol: 0, explain: "$900,000 + $140,000 (10,000 × $14 over par) + $4,000 APIC–treasury (2,000 × $2 above cost) = $1,044,000." },
+    { id: "div", type: "num", label: "Cash dividends declared", answer: 53500, tol: 0, explain: "Outstanding shares Dec 1: 100,000 + 10,000 − 5,000 + 2,000 = 107,000 × $0.50 = $53,500. Treasury shares get no dividend." },
+    { id: "re", type: "num", label: "Retained earnings, ending", answer: 1846500, tol: 0, explain: "$1,500,000 + $400,000 − $53,500 = $1,846,500 (declared, so it reduces RE even though unpaid)." },
+    { id: "aoci", type: "num", label: "AOCI, ending", answer: 8000, tol: 0, explain: "$20,000 − $12,000 = $8,000." },
+    { id: "ts", type: "num", label: "Treasury stock, ending (enter as a positive cost)", answer: 54000, tol: 0, explain: "3,000 shares still held × $18 cost = $54,000 (a contra-equity)." },
+    { id: "tot", type: "num", label: "Total stockholders' equity, ending", answer: 2954500, tol: 0, explain: "$110,000 + $1,044,000 + $1,846,500 + $8,000 − $54,000 = $2,954,500." },
+    { id: "ci", type: "num", label: "2027 comprehensive income", answer: 388000, tol: 0, explain: "Net income $400,000 + OCI ($12,000) = $388,000." },
+    { id: "res", type: "research", label: "Research: Topic-Subtopic for equity overall (000-00)", answer: "505-10", explain: "ASC 505-10 is Equity > Overall." }
+  ]
+}
+);
+
+</script>
+<script>
+// Canon FAR Review — original multiple-choice bank, tagged to Jonathon's FAR 2027 gap queue.
+// Written from the AICPA 2027 FAR blueprint task statements; not vendor or AICPA released items.
+// a = index of the correct choice. Numbers re-derived in tests/verify.js where they are calculated.
+window.FAR_MCQ = [
+// G01 / G02 PP&E
+{ id:"M01", gap:"FAR-G01", area:"II.D", q:"A company buys land with an old building for $500,000, pays $20,000 to raze the building, receives $4,000 from salvage, and pays $6,000 in title fees. What is the cost of the land?", c:["$500,000","$516,000","$522,000","$526,000"], a:2, why:"$500,000 + $20,000 − $4,000 + $6,000 = $522,000. Razing costs (net of salvage) and title fees are land costs.", calc:"500000+20000-4000+6000" },
+{ id:"M02", gap:"FAR-G01", area:"II.D", q:"Equipment costing $90,000 (10-year life, no salvage, straight-line) was bought on September 1. Depreciation for that calendar year is:", c:["$9,000","$3,000","$6,000","$2,250"], a:1, why:"$9,000 per year × 4/12 (Sep–Dec) = $3,000.", calc:"90000/10*4/12" },
+{ id:"M03", gap:"FAR-G01", area:"II.D", q:"Which cost should be EXPENSED rather than capitalized to a new machine?", c:["Sales tax on the purchase","Testing runs before the machine is used","Freight to bring it to the plant","Repairs for damage caused by the company's movers after delivery"], a:3, why:"Costs to get the asset ready for its intended use are capitalized. Damage repair is a loss/expense, not a cost of getting it ready." },
+{ id:"M04", gap:"FAR-G02", area:"II.D", q:"The PP&E subledger totals $1,240,000; the GL control account shows $1,262,000. Which item would explain the difference?", c:["A $22,000 asset was recorded in the GL but never added to the subledger","Depreciation of $22,000 was posted to both","A $22,000 disposal was removed from the GL but not the subledger","A $22,000 repair was expensed correctly"], a:0, why:"The GL is $22,000 higher, so something hit the GL but not the subledger. A disposal missing from the subledger would make the SUBLEDGER higher, the opposite direction." },
+// G03 intangibles / software
+{ id:"M05", gap:"FAR-G03", area:"II.F", q:"In a cloud computing (hosting) arrangement that is a SERVICE contract, implementation costs that qualify for capitalization are:", c:["Expensed as incurred","Capitalized as an intangible software asset","Capitalized like a prepaid asset and expensed over the term of the hosting arrangement","Capitalized as PP&E"], a:2, why:"ASU 2018-15: implementation costs of a CCA service contract follow internal-use software capitalization rules but are presented like a prepaid and expensed over the arrangement's term, in the same line as the hosting fees." },
+{ id:"M06", gap:"FAR-G03", area:"II.F", q:"For internal-use software, which stage's costs are capitalized?", c:["Preliminary project stage","Application development stage","Post-implementation/operation stage","Training of employees"], a:1, why:"Only application development stage costs (coding, testing, installation) are capitalized. Preliminary, training and maintenance are expensed." },
+// G04 / G05 accruals
+{ id:"M07", gap:"FAR-G04", area:"II.G", q:"A December 30 invoice for goods received December 28 (FOB shipping point) was not entered until January 6. At December 31, AP and the AP subledger are:", c:["Both understated","Both overstated","Correct","AP overstated, inventory understated"], a:0, why:"Title passed on shipment; the liability existed at year-end. Missing the invoice understates AP (and inventory or expense)." },
+{ id:"M08", gap:"FAR-G05", area:"II.G", q:"A company communicates a one-time termination benefit plan to employees on November 1; employees must work until February 28 of next year to receive the benefit. How is the liability recognized?", c:["Entire amount on November 1","Entire amount when paid","Ratably over the future service period from November 1 to February 28","Only disclosed until paid"], a:2, why:"ASC 420: if employees must render service beyond the minimum retention period to receive one-time termination benefits, measure at the communication date fair value and recognize ratably over the future service period." },
+// G06-G08 debt
+{ id:"M09", gap:"FAR-G06", area:"II.H", q:"A debt modification (not a TDR) is treated as an extinguishment when the present value of the new cash flows differs from the remaining old cash flows by at least:", c:["5%","10%","20%","25%"], a:1, why:"The 10% cash flow test (ASC 470-50). At least 10% = substantially different = extinguish the old debt and record a gain/loss." },
+{ id:"M10", gap:"FAR-G07", area:"II.H", q:"A restructuring is a troubled debt restructuring (for the debtor) when:", c:["The creditor grants a concession and the debtor is experiencing financial difficulty","The interest rate drops by any amount","The debtor pays early","The debt is refinanced with a new lender at market rate"], a:0, why:"Both conditions are required: debtor in financial difficulty AND the creditor grants a concession it would not otherwise consider." },
+{ id:"M11", gap:"FAR-G08", area:"II.H", q:"A loan covenant requires times-interest-earned of at least 4.0. Net income $300,000, interest expense $100,000, income tax expense $100,000. TIE is:", c:["3.0 — violated","4.0 — met","5.0 — met","4.0 — violated"], a:2, why:"TIE = EBIT / interest = ($300,000 + $100,000 + $100,000) / $100,000 = 5.0.", calc:"(300000+100000+100000)/100000" },
+// G09 ratios
+{ id:"M12", gap:"FAR-G09", area:"I.F", q:"Total liabilities $600,000, total equity $400,000. The debt-to-equity and total-debt ratios are:", c:["1.5 and 0.60","0.67 and 0.40","1.5 and 0.40","0.60 and 1.5"], a:0, why:"D/E = 600/400 = 1.5. Total debt ratio = liabilities / total assets = 600/1,000 = 0.60." },
+// G10 fair value
+{ id:"M13", gap:"FAR-G10", area:"III.E", q:"A quoted price for an identical asset in an active market the entity can access is what level of input?", c:["Level 1","Level 2","Level 3","Not a fair value input"], a:0, why:"Level 1 = quoted prices for IDENTICAL items in active markets. Similar items or inactive markets = Level 2. Unobservable = Level 3." },
+{ id:"M14", gap:"FAR-G10", area:"III.E", q:"Fair value is measured from the perspective of:", c:["The reporting entity's intended use","Market participants in the principal (or most advantageous) market","The original purchase price","The appraiser's preferred approach"], a:1, why:"Exit price between market participants in an orderly transaction in the principal market (or most advantageous if no principal market). Entity-specific intent doesn't matter." },
+// G11 / G12 equity, OCI
+{ id:"M15", gap:"FAR-G12", area:"I.A.3", q:"Which item is reported in OTHER comprehensive income?", c:["Unrealized gain on equity securities with readily determinable fair value","Unrealized gain on available-for-sale debt securities","Gain on sale of equipment","Unrealized gain on trading debt securities"], a:1, why:"AFS debt unrealized gains/losses go to OCI. Equity securities (ASC 321) and trading debt go through net income." },
+{ id:"M16", gap:"FAR-G11", area:"I.A.4", q:"Beginning retained earnings $500,000; net income $120,000; cash dividends $30,000; 10% small stock dividend (FV of shares $40,000). Ending retained earnings is:", c:["$590,000","$550,000","$620,000","$560,000"], a:1, why:"$500,000 + $120,000 − $30,000 − $40,000 = $550,000. A small stock dividend moves fair value out of RE.", calc:"500000+120000-30000-40000" },
+// G13 EPS
+{ id:"M17", gap:"FAR-G13", area:"I.D", q:"Under the treasury stock method, options are dilutive when:", c:["The exercise price is above the average market price","The average market price is above the exercise price","The year-end price is above the exercise price","Always"], a:1, why:"Average market price > strike means the shares bought back are fewer than shares issued, so shares increase. Use the AVERAGE price, not year-end." },
+{ id:"M18", gap:"FAR-G13", area:"I.D", q:"Net income $500,000; noncumulative preferred dividends NOT declared ($40,000 stated); weighted common shares 100,000. Basic EPS is:", c:["$4.60","$5.00","$4.40","$5.40"], a:1, why:"Noncumulative preferred dividends are subtracted only if declared. $500,000 / 100,000 = $5.00.", calc:"500000/100000" },
+{ id:"M19", gap:"FAR-G13", area:"I.D", q:"100,000 shares outstanding Jan 1; 2-for-1 split July 1; 20,000 shares issued October 1 (post-split). Weighted-average shares for the year:", c:["205,000","150,000","210,000","200,000"], a:0, why:"Split is retroactive: 200,000 × 12/12 + 20,000 × 3/12 = 205,000.", calc:"100000*2+20000*3/12" },
+// G14 leases
+{ id:"M20", gap:"FAR-G14", area:"III.F", q:"A lessee should discount lease payments using:", c:["The lower of the implicit rate and the IBR","The rate implicit in the lease if readily determinable; otherwise the incremental borrowing rate","Always the incremental borrowing rate","The risk-free rate for all lessees"], a:1, why:"ASC 842. Private companies may elect a risk-free rate, but the 'lower of' rule is wrong (it's an old ASC 840 lessee rule some course materials still repeat)." },
+{ id:"M21", gap:"FAR-G14", area:"III.F", q:"For a FINANCE lease, the lessee's income statement shows:", c:["A single straight-line lease cost","Interest expense on the liability and amortization of the ROU asset, separately","Only amortization","Only interest"], a:1, why:"Finance lease = front-loaded: interest (effective-interest) + ROU amortization (usually straight-line). Operating lease = one straight-line cost." },
+{ id:"M22", gap:"FAR-G14", area:"III.F", q:"Which is NOT one of the five finance-lease classification criteria for a lessee?", c:["Ownership transfers by end of term","Reasonably certain purchase option","Lease term is a major part of the remaining economic life","Lessee's credit rating is below investment grade"], a:3, why:"The five: transfer of ownership, reasonably certain purchase option, major part of economic life, PV ≥ substantially all of fair value, specialized asset. Credit rating isn't one." },
+// G15 / G16 investments
+{ id:"M23", gap:"FAR-G15", area:"II.E.1", q:"Unrealized holding gains on an investment in equity securities with a readily determinable fair value (less than 20% ownership) are reported:", c:["In OCI","In net income","Not reported until sold","As a direct adjustment to retained earnings"], a:1, why:"ASC 321: equity securities at FV through net income. (AFS treatment for equity was removed in 2018.)" },
+{ id:"M24", gap:"FAR-G16", area:"II.E.2", q:"A $100,000, 4% annual coupon bond held-to-maturity was bought for $96,000 to yield 5%. Interest revenue for year 1 (effective interest) is:", c:["$4,000","$4,800","$5,000","$3,840"], a:1, why:"Carrying amount × market rate = $96,000 × 5% = $4,800. Cash is $4,000; the $800 difference amortizes the discount.", calc:"96000*0.05" },
+{ id:"M25", gap:"FAR-G16", area:"II.E.2", q:"Under ASC 326 (CECL), expected credit losses on held-to-maturity debt securities are recognized:", c:["Only when a loss is probable","As an allowance at purchase for lifetime expected credit losses","Only when the security is sold","Never for HTM securities"], a:1, why:"CECL: allowance for lifetime expected credit losses from day one for amortized-cost assets, including HTM debt. 'Probable' was the old incurred-loss model." },
+// G17 equity method
+{ id:"M26", gap:"FAR-G17", area:"II.E.3", q:"Under the equity method, dividends received from the investee are recorded as:", c:["Dividend income","A reduction of the investment account","An increase in the investment account","Other comprehensive income"], a:1, why:"Dividends are a return of investment under the equity method: Dr Cash, Cr Investment." },
+{ id:"M27", gap:"FAR-G17", area:"II.E.3", q:"An investor pays $500,000 for 25% of an investee whose net assets have BV = FV = $1,600,000. Equity-method goodwill is:", c:["$100,000","$0","$400,000","$500,000"], a:0, why:"25% × $1,600,000 = $400,000; $500,000 − $400,000 = $100,000 goodwill, not amortized.", calc:"500000-0.25*1600000" },
+// G18 consolidations
+{ id:"M28", gap:"FAR-G18", area:"I.A.6", q:"Parent sells inventory costing $60,000 to its subsidiary for $80,000. At year-end, the sub still holds 25% of it. The unrealized profit eliminated in consolidation is:", c:["$20,000","$5,000","$15,000","$0"], a:1, why:"Total intercompany profit $20,000 × 25% still in inventory = $5,000.", calc:"(80000-60000)*0.25" },
+{ id:"M29", gap:"FAR-G18", area:"I.A.6", q:"Noncontrolling interest is presented in the consolidated balance sheet:", c:["As a liability","Within equity, separately from the parent's equity","Between liabilities and equity (mezzanine) always","Only in the notes"], a:1, why:"ASC 810: NCI is equity, shown separately from the parent's equity." },
+// G19 income tax
+{ id:"M30", gap:"FAR-G19", area:"III.D", q:"Which creates a deferred tax ASSET?", c:["Installment sale income recognized for books before tax","Accelerated tax depreciation","Rent received in advance, taxable when received","Municipal bond interest"], a:2, why:"Unearned rent taxed now but recognized for books later = future deductible amount = DTA. The first two create DTLs; muni interest is permanent." },
+{ id:"M31", gap:"FAR-G19", area:"III.D", q:"Deferred tax balances are measured using:", c:["The current year's rate","The enacted rate expected to apply when the difference reverses","A rate expected to be enacted next year","The effective tax rate"], a:1, why:"Enacted rates for the reversal years. Proposed (not enacted) changes are ignored." },
+// G20 receivables
+{ id:"M32", gap:"FAR-G20", area:"II.B", q:"AR beginning $80,000; credit sales $500,000; collections $460,000; write-offs $6,000. Ending AR is:", c:["$114,000","$120,000","$126,000","$106,000"], a:0, why:"$80,000 + $500,000 − $460,000 − $6,000 = $114,000.", calc:"80000+500000-460000-6000" },
+{ id:"M33", gap:"FAR-G20", area:"II.B", q:"Receivables are factored WITHOUT recourse and control is surrendered. The transfer is recorded as:", c:["A secured borrowing","A sale; loss on sale recognized for the fee","An increase in AR","Deferred revenue"], a:1, why:"Without recourse and control surrendered = sale (ASC 860). Remove AR, record cash, any holdback receivable, and a loss for the fee/discount." },
+// G21 / G22
+{ id:"M34", gap:"FAR-G21", area:"III.G", q:"After year-end but before issuance, a customer files bankruptcy due to a fire that happened AFTER year-end. The company should:", c:["Adjust the allowance at year-end","Disclose only, if material (nonrecognized subsequent event)","Ignore it","Restate the prior year"], a:1, why:"The condition (fire) did not exist at the balance sheet date → nonrecognized (type 2) event: disclose if material. If the customer's decline existed at year-end, it would be recognized." },
+{ id:"M35", gap:"FAR-G21", area:"III.G", q:"A lawsuit pending at December 31 is settled on February 10 (before issuance) for $250,000; the company had accrued $100,000. At year-end it should:", c:["Disclose only","Adjust the accrual to $250,000","Keep $100,000 and record the rest next year","Remove the accrual"], a:1, why:"The suit existed at year-end, so the settlement is evidence about a condition that existed → recognized subsequent event: adjust to $250,000." },
+{ id:"M36", gap:"FAR-G22", area:"I.A.7", q:"The debt note says 'Total long-term debt $4.2 million' and the balance sheet shows LTD (noncurrent) $3.6 million and current portion $0.5 million. The best first step is:", c:["Accept it; notes are approximate","Reconcile the note to the GL and statement; the $0.1 million gap must be explained or corrected","Change the balance sheet to $4.2 million","Delete the note total"], a:1, why:"Notes must agree to the face of the statements. $3.6M + $0.5M = $4.1M ≠ $4.2M: trace to the debt schedule and GL before deciding which one is wrong." },
+// extra coverage: revenue, cash flows, government
+{ id:"M37", gap:"FAR-OTHER", area:"III.A Revenue", q:"Under ASC 606, step 2 of the revenue model is to:", c:["Identify the contract","Identify the performance obligations","Determine the transaction price","Allocate the transaction price"], a:1, why:"1 contract, 2 performance obligations, 3 transaction price, 4 allocate, 5 recognize when (or as) each obligation is satisfied." },
+{ id:"M38", gap:"FAR-OTHER", area:"I.B Cash flows", q:"Under US GAAP, interest PAID is classified in the statement of cash flows as:", c:["Operating","Investing","Financing","Either operating or financing, by policy"], a:0, why:"US GAAP: interest paid, interest received and dividends received are operating; dividends paid are financing. (IFRS allows choices.)" },
+{ id:"M39", gap:"FAR-OTHER", area:"I.B Cash flows", q:"Net income $200,000; depreciation $30,000; AR increased $12,000; AP increased $8,000; gain on sale of equipment $5,000. Cash from operations (indirect) is:", c:["$221,000","$231,000","$211,000","$255,000"], a:0, why:"$200,000 + $30,000 − $12,000 + $8,000 − $5,000 = $221,000.", calc:"200000+30000-12000+8000-5000" },
+{ id:"M40", gap:"FAR-OTHER", area:"I.C State and local gov", q:"In governmental funds (modified accrual), revenues are recognized when they are:", c:["Earned","Measurable and available","Collected in cash","Billed"], a:1, why:"Modified accrual: measurable and available to pay current-period liabilities. Government-wide statements use full accrual." }
+];
+
+// Canon FAR Review — MCQ batch 2 (v0.2). Original practice.
+window.FAR_MCQ.push(
+{ id:"M41", gap:"FAR-G01", area:"II.D", q:"A machine costing $200,000 (salvage $20,000, 5-year life) is depreciated by double-declining balance. Year 2 depreciation is:", c:["$48,000","$43,200","$72,000","$36,000"], a:0, why:"DDB rate 40%. Year 1: $200,000 × 40% = $80,000. Year 2: $120,000 × 40% = $48,000. Salvage is ignored until book value nears it.", calc:"(200000-200000*0.4)*0.4" },
+{ id:"M42", gap:"FAR-G01", area:"II.D", q:"An asset group's carrying amount is $500,000, undiscounted future cash flows $520,000, fair value $450,000. The impairment loss under ASC 360 (held and used) is:", c:["$0","$50,000","$70,000","$20,000"], a:0, why:"Step 1 recoverability: undiscounted cash flows ($520,000) exceed carrying amount, so the asset is recoverable. No impairment, even though FV is lower." },
+{ id:"M43", gap:"FAR-G01", area:"II.D", q:"Interest is capitalized on self-constructed assets based on:", c:["Total interest incurred during the year","Weighted-average accumulated expenditures, up to actual interest incurred","The face amount of all debt","Only interest on debt borrowed specifically for the project, never other debt"], a:1, why:"Avoidable interest on weighted-average accumulated expenditures, capped at actual interest incurred. General borrowings' rate applies above specific borrowings." },
+{ id:"M44", gap:"FAR-G02", area:"II.D", q:"A fully depreciated machine still in use was removed from the subledger but not from the GL. The GL compared with the subledger will show:", c:["Cost and accumulated depreciation both higher by the same amount; net book value equal","Higher net book value","Lower cost only","No difference in cost"], a:0, why:"Fully depreciated: cost = accumulated depreciation, so both GL balances are higher by the same amount and net book value agrees. The asset should actually stay on both records while in use." },
+{ id:"M45", gap:"FAR-G03", area:"II.F", q:"Which intangible is NOT amortized?", c:["A patent with 12 years remaining","Goodwill of a public business entity","A customer list","A franchise with a 10-year term"], a:1, why:"Goodwill (public entity) and indefinite-lived intangibles are tested for impairment, not amortized. Private companies may elect to amortize goodwill (up to 10 years)." },
+{ id:"M46", gap:"FAR-G03", area:"II.F", q:"Costs of developing software to be SOLD are capitalized starting when:", c:["The project is approved","Technological feasibility is established","The software is available for general release","Coding begins"], a:1, why:"ASC 985-20: expense as R&D until technological feasibility; capitalize from then until general release; amortize after release." },
+{ id:"M47", gap:"FAR-G04", area:"II.G", q:"Salaries of $12,000 earned December 27–31 will be paid January 4. No entry was made at year-end. The effect on December 31 statements:", c:["Liabilities understated, net income overstated","Liabilities overstated, net income understated","No effect","Assets understated"], a:0, why:"Missing accrual: expense and liability both left out, so net income is too high and liabilities too low." },
+{ id:"M48", gap:"FAR-G04", area:"II.G", q:"A company estimates warranty costs at 2% of sales. Sales $800,000; warranty costs paid $10,000; beginning liability $5,000. Ending warranty liability:", c:["$11,000","$16,000","$21,000","$6,000"], a:0, why:"$5,000 + $16,000 expense − $10,000 paid = $11,000.", calc:"5000+800000*0.02-10000" },
+{ id:"M49", gap:"FAR-G05", area:"II.G", q:"A loss contingency that is reasonably possible (not probable) and estimable is:", c:["Accrued","Disclosed only","Neither accrued nor disclosed","Accrued at the low end of the range"], a:1, why:"Accrue only if probable AND reasonably estimable. Reasonably possible = disclose. Remote = usually nothing." },
+{ id:"M50", gap:"FAR-G05", area:"II.G", q:"A probable loss is estimated between $100,000 and $300,000 with no amount in the range more likely. US GAAP accrues:", c:["$100,000","$200,000","$300,000","Nothing"], a:0, why:"US GAAP: accrue the minimum of the range when no amount is a better estimate, and disclose the possible additional loss. (IFRS uses the midpoint.)" },
+{ id:"M51", gap:"FAR-G06", area:"II.H", q:"Bonds with a carrying amount of $485,000 are retired early by paying $495,000. The result is:", c:["$10,000 loss","$10,000 gain","$15,000 loss","No gain or loss"], a:0, why:"Paid more than carrying amount: $495,000 − $485,000 = $10,000 loss on extinguishment, in income from continuing operations.", calc:"495000-485000" },
+{ id:"M52", gap:"FAR-G06", area:"II.H", q:"Bonds with face $1,000,000 and 6% stated rate are issued when the market rate is 8%. The bonds sell at:", c:["A discount","A premium","Par","Cannot be determined"], a:0, why:"Stated rate below market rate means investors pay less than face: discount. Interest expense each period exceeds the cash coupon." },
+{ id:"M53", gap:"FAR-G07", area:"II.H", q:"In a TDR settled by transferring land (carrying amount $300,000, FV $350,000) to fully settle debt of $420,000, the debtor recognizes:", c:["$50,000 gain on land and $70,000 gain on restructuring","$120,000 gain on restructuring only","$70,000 gain only","No gain"], a:0, why:"Revalue the land to FV: $50,000 gain on disposal. Debt $420,000 − FV $350,000 = $70,000 gain on restructuring." },
+{ id:"M54", gap:"FAR-G08", area:"II.H", q:"A covenant requires a current ratio of at least 1.5. Current assets $600,000, current liabilities $450,000. Paying $150,000 of AP with cash would make the ratio:", c:["1.50","1.33","1.00","2.00"], a:0, why:"($600,000 − $150,000) / ($450,000 − $150,000) = $450,000 / $300,000 = 1.50. Paying liabilities raises a ratio that is above 1.", calc:"(600000-150000)/(450000-150000)" },
+{ id:"M55", gap:"FAR-G09", area:"I.F", q:"Which ratio measures how many times interest is covered by operating earnings?", c:["Debt-to-equity","Times interest earned","Current ratio","Return on assets"], a:1, why:"TIE = earnings before interest and taxes / interest expense." },
+{ id:"M56", gap:"FAR-G10", area:"III.E", q:"A valuation using a discounted cash flow model with the company's own projections is which approach and level?", c:["Income approach, typically Level 3","Market approach, Level 1","Cost approach, Level 2","Income approach, Level 1"], a:0, why:"DCF = income approach. Entity-developed projections are unobservable, usually Level 3." },
+{ id:"M57", gap:"FAR-G10", area:"III.E", q:"The cost approach to fair value is based on:", c:["Quoted prices","Current replacement cost adjusted for obsolescence","Discounted future cash flows","Historical cost"], a:1, why:"Cost approach = what it would cost to replace the service capacity now (current replacement cost), less obsolescence. Not historical cost." },
+{ id:"M58", gap:"FAR-G11", area:"I.A.4", q:"Treasury shares bought at $30 are reissued at $25 (cost method), and there is no APIC–treasury stock balance. The $5 per share difference is charged to:", c:["Retained earnings","Loss on sale in net income","Common stock","Gain in OCI"], a:0, why:"Companies never report gains or losses on their own stock. Debit APIC–treasury first; with none, debit retained earnings." },
+{ id:"M59", gap:"FAR-G11", area:"I.A.4", q:"A large stock dividend (over 20–25%) is usually recorded at:", c:["Fair value of the shares","Par value of the shares","Zero","Book value per share"], a:1, why:"Large stock dividends are recorded at par (or stated) value. Small ones (under 20–25%) are recorded at fair value." },
+{ id:"M60", gap:"FAR-G12", area:"I.A.3", q:"Which is NOT an item of other comprehensive income?", c:["Foreign currency translation adjustment","Unrealized loss on AFS debt securities","Change in a defined benefit plan's net gain or loss","Unrealized loss on trading securities"], a:3, why:"Trading securities run through net income. The other three are classic OCI items." },
+{ id:"M61", gap:"FAR-G12", area:"I.A.3", q:"When an AFS debt security with a $9,000 unrealized gain in AOCI is sold, the $9,000:", c:["Stays in AOCI","Is reclassified out of AOCI into net income","Goes directly to retained earnings","Is reversed with no income effect"], a:1, why:"Reclassification adjustment: the gain moves from OCI to net income when realized, so it isn't counted twice in comprehensive income." },
+{ id:"M62", gap:"FAR-G13", area:"I.D", q:"Convertible preferred stock is antidilutive when:", c:["Its dividend per common share obtainable exceeds basic EPS","Its dividend per common share obtainable is below basic EPS","It is cumulative","It was issued this year"], a:0, why:"If-converted numerator effect per share above the running EPS would raise EPS: antidilutive, so exclude it." },
+{ id:"M63", gap:"FAR-G13", area:"I.D", q:"A company with a net loss from continuing operations reports diluted EPS:", c:["Including all potential shares","Equal to basic EPS, since potential shares would be antidilutive","Only for options","Not at all"], a:1, why:"With a continuing-operations loss, adding shares makes the loss per share smaller, which is antidilutive. Diluted = basic." },
+{ id:"M64", gap:"FAR-G14", area:"III.F", q:"A short-term lease election is available when the lease term is:", c:["12 months or less with no purchase option reasonably certain to be exercised","Less than 24 months","Less than 75% of economic life","Any operating lease"], a:0, why:"12 months or less, and no purchase option the lessee is reasonably certain to exercise. Then expense straight-line with no ROU asset or liability." },
+{ id:"M65", gap:"FAR-G14", area:"III.F", q:"A finance lease ROU asset is amortized over the shorter of the lease term and useful life, UNLESS:", c:["Ownership transfers or a purchase option is reasonably certain, then over useful life","The lessee is a public company","The lease has variable payments","The IBR is used"], a:0, why:"If the lessee will end up owning the asset, amortize over its useful life." },
+{ id:"M66", gap:"FAR-G14", area:"III.F", q:"Which payment is EXCLUDED from the lease liability at commencement?", c:["Fixed payments","Variable payments based on future sales","Exercise price of a reasonably certain purchase option","Amounts probable of being owed under a residual value guarantee"], a:1, why:"Variable payments tied to future performance or usage are expensed as incurred. Variable payments based on an index or rate (at the commencement level) ARE included." },
+{ id:"M67", gap:"FAR-G15", area:"II.E.1", q:"An equity investment without a readily determinable fair value may be measured using the measurement alternative, which is:", c:["Cost minus impairment, plus or minus observable price changes in orderly transactions for identical or similar investments","Amortized cost","Fair value through OCI","Equity method"], a:0, why:"ASC 321 measurement alternative: cost − impairment ± observable price changes." },
+{ id:"M68", gap:"FAR-G15", area:"II.E.1", q:"Dividends received on a 10% equity investment carried at fair value are recorded as:", c:["Dividend income","A reduction of the investment","OCI","An increase in the investment"], a:0, why:"Fair value method: dividends are income. Only the equity method treats them as a return of investment." },
+{ id:"M69", gap:"FAR-G16", area:"II.E.2", q:"Unrealized holding losses on trading debt securities are reported in:", c:["Net income","OCI","Retained earnings directly","Notes only"], a:0, why:"Trading = fair value through net income." },
+{ id:"M70", gap:"FAR-G16", area:"II.E.2", q:"For an AFS debt security whose fair value is below amortized cost because of credit deterioration (no intent to sell), the credit portion is recognized:", c:["As an allowance through net income, limited to the amount fair value is below amortized cost","Entirely in OCI","Not at all until sold","As a direct write-down to fair value through OCI"], a:0, why:"ASC 326-30: credit losses on AFS debt go through an allowance in net income, capped at the FV shortfall. The non-credit portion goes to OCI." },
+{ id:"M71", gap:"FAR-G17", area:"II.E.3", q:"An investor's equity-method investment balance falls to zero because of investee losses. The investor generally:", c:["Stops applying the equity method losses unless it has guaranteed obligations or committed further support","Records a liability for all further losses","Switches to fair value","Records the losses in OCI"], a:0, why:"Losses stop at zero unless the investor is committed to provide further support. Resume when the investee's income covers the unrecognized losses." },
+{ id:"M72", gap:"FAR-G17", area:"II.E.3", q:"An investor owns 30% and the investee sells inventory to the investor at a $10,000 profit; all of it remains unsold at year-end. The investor's equity income is reduced by:", c:["$3,000","$10,000","$7,000","$0"], a:0, why:"Intra-entity profit is eliminated only to the extent of the investor's interest: 30% × $10,000 = $3,000.", calc:"0.3*10000" },
+{ id:"M73", gap:"FAR-G18", area:"I.A.6", q:"Parent bought 100% of a sub that holds a bond Parent issued. In consolidation the intercompany bond is:", c:["Eliminated, with any difference recognized as a constructive gain or loss on retirement","Reported as both an asset and liability","Reported at fair value","Disclosed only"], a:0, why:"From the consolidated entity's view the debt is retired. Eliminate both and recognize the difference as a gain or loss on constructive retirement." },
+{ id:"M74", gap:"FAR-G18", area:"I.A.6", q:"Consolidated net income attributable to the parent excludes:", c:["The NCI's share of the subsidiary's income","The parent's own income","Intercompany dividends eliminated","Goodwill impairment"], a:0, why:"Consolidated net income includes 100% of the sub; the income statement then splits it between NCI and the parent." },
+{ id:"M75", gap:"FAR-G19", area:"III.D", q:"A tax position is recognized under ASC 740 only if it is:", c:["More likely than not to be sustained on examination based on technical merits","Probable","Certain","Reasonably possible"], a:0, why:"Step 1 recognition: more likely than not (> 50%). Step 2 measurement: the largest amount over 50% likely to be realized on settlement." },
+{ id:"M76", gap:"FAR-G19", area:"III.D", q:"Taxable income $500,000; enacted rate 21%; DTL increased $8,000; DTA increased $3,000. Total income tax expense is:", c:["$110,000","$100,000","$116,000","$105,000"], a:0, why:"Current $105,000 + deferred ($8,000 − $3,000) $5,000 = $110,000.", calc:"500000*0.21+8000-3000" },
+{ id:"M77", gap:"FAR-G20", area:"II.B", q:"Using the aging method, required ending allowance is $18,000. The unadjusted allowance has a $4,000 DEBIT balance. Bad debt expense is:", c:["$22,000","$14,000","$18,000","$4,000"], a:0, why:"Bring a $4,000 debit to an $18,000 credit: $22,000.", calc:"18000+4000" },
+{ id:"M78", gap:"FAR-G20", area:"II.B", q:"Receivables are factored WITH recourse but the transferor surrenders control. Under ASC 860 this is:", c:["A sale, with a recourse liability recorded","Always a secured borrowing","Not recorded","Recorded in OCI"], a:0, why:"If control is surrendered, it's a sale even with recourse; record the recourse obligation at fair value. If control isn't surrendered, it's a borrowing." },
+{ id:"M79", gap:"FAR-G22", area:"I.A.7", q:"A significant accounting policies note should include:", c:["Inventory cost-flow method and depreciation methods","The CEO's compensation details","Next year's budget","Audit fees"], a:0, why:"The policies note describes principles and methods chosen where alternatives exist (inventory method, depreciation, revenue recognition, consolidation basis)." },
+{ id:"M80", gap:"FAR-G22", area:"I.A.7", q:"The PP&E note shows depreciation expense $410,000; the cash flow statement adds back $401,000; the income statement shows $410,000. The most likely issue is:", c:["A transposition error in the cash flow statement","Nothing; small differences are fine","Depreciation in inventory","An OCI item"], a:0, why:"$410,000 vs $401,000 differs by 9,000: a classic transposition (difference divisible by 9). Trace and correct the cash flow statement." }
+);
+
+</script>
+<script>
+(() => {
+const SIMS = window.FAR_SIMS, MCQ = window.FAR_MCQ;
+const GAPS = {"FAR-G01":"PP&E rollforward","FAR-G02":"PP&E subledger-to-GL recon","FAR-G03":"Software / cloud computing","FAR-G04":"AP / accrual recon","FAR-G05":"Exit / disposal liabilities","FAR-G06":"Debt modification vs extinguishment","FAR-G07":"Troubled debt restructuring","FAR-G08":"Covenant ratios","FAR-G09":"Solvency ratios","FAR-G10":"Fair value","FAR-G11":"Statement of changes in equity","FAR-G12":"OCI","FAR-G13":"EPS","FAR-G14":"Leases (lessee)","FAR-G15":"Investments at fair value","FAR-G16":"Amortized cost / CECL","FAR-G17":"Equity method","FAR-G18":"Consolidations","FAR-G19":"Income taxes","FAR-G20":"Receivables","FAR-G21":"Subsequent events","FAR-G22":"Notes / disclosures","FAR-OTHER":"Other FAR coverage"};
+const INTERVALS = [1, 3, 7, 14, 30, 60];
+const KEY = 'canonFAR.v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// in-page dialogs (the Claude artifact frame blocks alert/confirm)
+function ask(msg, okOnly) { return new Promise(res => { $('#mTxt').textContent = msg; $('#mNo').hidden = !!okOnly; $('#modal').hidden = false;
+  const done = v => { $('#modal').hidden = true; res(v); }; $('#mYes').onclick = () => done(true); $('#mNo').onclick = () => done(false); }); }
+const tell = msg => ask(msg, true);
+// what the tutor can see: set by each view
+let CTX = { mode: 'free', kind: 'home' };
+const setCtx = c => { CTX = c; if (window.tutorRefresh) window.tutorRefresh(); };
+// ---------- storage ----------
+let mem = null;
+function load() { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return mem || { items: {}, sessions: [], errors: [] }; }
+function save() { S.updatedAt = Date.now(); mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (window.cloudSave) window.cloudSave(); }
+let S = load();
+
+function record(id, gap, ratio, detail) {
+  const it = S.items[id] || (S.items[id] = { box: 0, due: today(), hist: [] });
+  const win = ratio >= 0.8;
+  it.box = win ? Math.min(it.box + 1, INTERVALS.length - 1) : 0;
+  it.due = addDays(today(), win ? INTERVALS[it.box] : 1);
+  it.hist.push({ d: today(), r: +ratio.toFixed(3), gap }); if (it.hist.length > 40) it.hist = it.hist.slice(-40);
+  it.gap = gap;
+  if (!win) S.errors.unshift({ d: today(), id, gap, detail, retry: it.due });
+  S.errors = S.errors.slice(0, 300); S.sessions = (S.sessions || []).slice(-400);
+}
+function gapStatus(g) {
+  const h = []; for (const id in S.items) if (!id.startsWith('GEN-')) for (const x of S.items[id].hist) if (x.gap === g) h.push(x);
+  if (!h.length) return { s: 'open', label: 'Open', n: 0 };
+  h.sort((a, b) => a.d < b.d ? -1 : 1);
+  const winDays = [...new Set(h.filter(x => x.r >= 0.8).map(x => x.d))];
+  const last = h[h.length - 1];
+  const spread = winDays.length ? daysBetween(winDays[0], winDays[winDays.length - 1]) : 0;
+  const acc = h.reduce((t, x) => t + x.r, 0) / h.length;
+  if (winDays.length >= 3 && spread >= 7 && last.r >= 0.8) return { s: 'stable', label: 'Stable for now', n: h.length, acc, winDays: winDays.length };
+  return { s: 'prac', label: 'Practicing', n: h.length, acc, winDays: winDays.length };
+}
+
+// ---------- timer ----------
+let tHandle = null, tEnd = 0, tOnEnd = null;
+function startTimer(min, onEnd) { stopTimer(); tEnd = Date.now() + min * 60000; tOnEnd = onEnd; tick(); tHandle = setInterval(tick, 1000); }
+function stopTimer() { clearInterval(tHandle); tHandle = null; $('#timer').textContent = ''; }
+function tick() { const ms = tEnd - Date.now(); const el = $('#timer');
+  if (ms <= 0) { stopTimer(); if (tOnEnd) tOnEnd(); return; }
+  const m = Math.floor(ms / 60000), s = Math.floor(ms % 60000 / 1000); el.textContent = '⏱ ' + m + ':' + String(s).padStart(2, '0'); el.classList.toggle('low', ms < 120000); }
+
+// ---------- nav ----------
+const VIEWS = { home: 'Home', daily: 'Daily review', sims: 'Sims', mock: 'Mock testlet', errors: 'Error log', data: 'Progress data' };
+let view = 'home', busy = false;
+async function go(v) { if (busy && !(await ask('Leave this session? Answers so far will not be scored.'))) return; busy = false; stopTimer(); $('#calc').hidden = true; view = v; renderNav(); setCtx({ mode: 'free', kind: v }); (R[v])(); window.scrollTo(0, 0); }
+function renderNav() { $('#nav').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}" class="${k === view ? 'on' : ''}">${v}</button>`).join(''); }
+$('#nav').onclick = e => { const v = e.target.dataset.v; if (v) go(v); };
+
+// ---------- selection ----------
+function pickMCQ(n, exclude = new Set(), onlyGaps = null) {
+  const t = today();
+  const scored = MCQ.filter(m => !exclude.has(m.id) && (!onlyGaps || onlyGaps.has(m.gap))).map(m => {
+    const it = S.items[m.id]; let p = Math.random();
+    if (!it) p += 2; else {
+      const over = daysBetween(it.due, t); if (over >= 0) p += 4 + Math.min(over, 10) * 0.2;
+      const last = it.hist[it.hist.length - 1]; if (last && last.r < 0.8) p += 2;
+      if (over < 0) p -= 3;
+    }
+    if (m.gap !== 'FAR-OTHER') p += 0.5;
+    return [p, m];
+  }).sort((a, b) => b[0] - a[0]);
+  // spread across gaps: no more than 2 from one gap
+  const out = [], per = {};
+  for (const [, m] of scored) { if (out.length >= n) break; if ((per[m.gap] || 0) >= 2) continue; per[m.gap] = (per[m.gap] || 0) + 1; out.push(m); }
+  for (const [, m] of scored) { if (out.length >= n) break; if (!out.includes(m)) out.push(m); }
+  // shuffle answer order every time so position never gives the answer away
+  return shuffle(out).map(m => { const order = shuffle(m.c.map((_, k) => k)); return Object.assign({}, m, { c: order.map(k => m.c[k]), a: order.indexOf(m.a) }); });
+}
+
+// ---------- MCQ runner (cold: no feedback until submit) ----------
+function mcqRunner(list, opts) {
+  const ans = {}, flags = {}; let i = 0;
+  busy = true;
+  function draw() {
+    const m = list[i];
+    setCtx({ mode: 'locked', kind: 'mcq-set', title: opts.title });
+    $('#app').innerHTML = `<div class="card"><div class="row"><h2 style="margin:0">${esc(opts.title)}</h2><span class="mute small">Question ${i + 1} of ${list.length} · no hints until you submit</span></div></div>
+    <div class="card"><div class="qnav">${list.map((q, k) => `<button data-k="${k}" class="${ans[q.id] != null ? 'ans' : ''} ${k === i ? 'cur' : ''} ${flags[q.id] ? 'flag' : ''}">${k + 1}</button>`).join('')}</div>
+    <div class="q">${esc(m.q)}</div>${m.c.map((c, k) => `<button class="choice ${ans[m.id] === k ? 'sel' : ''}" data-c="${k}">${'ABCD'[k]}. ${esc(c)}</button>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="prev" ${i ? '' : 'disabled'}>← Prev</button><button class="btn ghost" id="next" ${i < list.length - 1 ? '' : 'disabled'}>Next →</button>
+    <button class="btn ghost" id="flag">${flags[m.id] ? 'Unflag' : 'Flag for review'}</button><span style="flex:1"></span>
+    <button class="btn" id="submit">Submit ${esc(opts.submitLabel || 'set')} (${Object.keys(ans).length}/${list.length} answered)</button></div></div>`;
+    $('#app').querySelectorAll('.qnav button').forEach(b => b.onclick = () => { i = +b.dataset.k; draw(); });
+    $('#app').querySelectorAll('.choice').forEach(b => b.onclick = () => { ans[m.id] = +b.dataset.c; draw(); });
+    $('#prev').onclick = () => { i--; draw(); }; $('#next').onclick = () => { i++; draw(); };
+    $('#flag').onclick = () => { flags[m.id] = !flags[m.id]; draw(); };
+    $('#submit').onclick = async () => { const left = list.length - Object.keys(ans).length; if (left && !(await ask(left + ' unanswered. Submit anyway? Unanswered = wrong.'))) return; finish(); };
+  }
+  function finish() { busy = false; opts.onDone(list.map(m => ({ m, pick: ans[m.id], ok: ans[m.id] === m.a }))); }
+  opts.finish = finish;
+  draw();
+  return opts;
+}
+function mcqReview(results) {
+  setCtx({ mode: 'review', kind: 'mcq-review', results });
+  return results.map(({ m, pick, ok }, k) => `<div class="card"><div class="row"><b>${k + 1}.</b> <span class="pill ${ok ? 'p-stable' : 'p-open'}">${ok ? 'Correct' : 'Missed'}</span><span class="mute small">${esc(m.gap)} · ${esc(GAPS[m.gap] || '')} · ${esc(m.area)}</span></div>
+    <div class="q">${esc(m.q)}</div>${m.c.map((c, j) => `<div class="choice ${j === m.a ? 'right' : (j === pick ? 'wrong' : '')}">${'ABCD'[j]}. ${esc(c)}${j === pick ? ' <b>← you</b>' : ''}</div>`).join('')}
+    <div class="fb ${ok ? 'ok' : 'bad'}"><b>Why:</b> ${esc(m.why)}</div></div>`).join('');
+}
+
+// ---------- views ----------
+const R = {};
+R.home = () => {
+  const t = today(); const dueM = MCQ.filter(m => S.items[m.id] && S.items[m.id].due <= t).length;
+  const dueS = SIMS.filter(s => S.items[s.id] && S.items[s.id].due <= t).length;
+  const last7 = S.sessions.filter(x => daysBetween(x.d, t) < 7);
+  const mins = Math.round(last7.reduce((a, x) => a + (x.ms || 0), 0) / 60000);
+  const gapRows = Object.keys(GAPS).filter(g => g !== 'FAR-OTHER').map(g => { const st = gapStatus(g); const sims = SIMS.filter(s => s.gap === g).length; const q = MCQ.filter(m => m.gap === g).length;
+    return `<tr><td><b>${g.replace('FAR-', '')}</b></td><td>${esc(GAPS[g])}</td><td><span class="pill p-${st.s}">${st.label}</span></td><td>${st.n ? Math.round(st.acc * 100) + '% · ' + st.winDays + ' win day(s)' : '—'}</td><td class="mute">${q} MCQ${sims ? ' · ' + sims + ' sim' : ''}</td></tr>`; }).join('');
+  $('#app').innerHTML = `<div class="grid">
+    <div class="card stat"><b>${dueM + dueS}</b><span>items due today</span></div>
+    <div class="card stat"><b>${mins} / 420</b><span>minutes this week (goal: 1 hr/day)</span><div class="bar"><i style="width:${Math.min(100, mins / 4.2)}%"></i></div></div>
+    <div class="card stat"><b>${S.errors.filter(e => e.retry <= t).length}</b><span>errors due for a retry</span></div>
+    <div class="card stat"><b>${Object.keys(GAPS).filter(g => g !== 'FAR-OTHER' && gapStatus(g).s === 'stable').length} / 22</b><span>gaps stable for now</span></div></div>
+  <div class="card"><h3>Today's hour</h3><p class="mute small" style="margin-top:0">About 20 min daily review, 20 min one sim, 20 min fixing the errors it shows. Mock testlet once a week instead.</p>
+    <div class="row"><button class="btn" data-go="daily">Start daily review (10 cold)</button><button class="btn ghost" data-go="sims">Pick a sim</button><button class="btn ghost" data-go="mock">Mock testlet (60 min)</button></div></div>
+  <div class="card"><h3>FAR 2027 gap queue</h3><p class="mute small" style="margin-top:0">A gap only reads "Stable for now" after wins (80%+) on 3 different days spread over at least a week, with the latest attempt a win. Familiar questions alone never close it.</p>
+    <table><tr><th>ID</th><th>Gap</th><th>Status</th><th>Your record</th><th>Bank</th></tr>${gapRows}</table></div>`;
+  $('#app').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+};
+
+R.daily = () => {
+  const t0 = Date.now(); const set = pickMCQ(10);
+  mcqRunner(set, { title: 'Daily review · 10 cold questions', onDone: res => {
+    res.forEach(({ m, pick, ok }) => record(m.id, m.gap, ok ? 1 : 0, pick == null ? 'unanswered' : 'picked ' + 'ABCD'[pick] + ', answer ' + 'ABCD'[m.a]));
+    const score = res.filter(r => r.ok).length;
+    S.sessions.push({ d: today(), kind: 'daily', score, max: res.length, ms: Date.now() - t0 }); save();
+    const missedGaps = new Set(res.filter(r => !r.ok).map(r => r.m.gap));
+    const transfer = missedGaps.size ? pickMCQ(3, new Set(set.map(m => m.id)), missedGaps) : [];
+    const weakSim = SIMS.find(s => missedGaps.has(s.gap)) || SIMS.slice().sort((a, b) => (gapStatus(a.gap).n) - (gapStatus(b.gap).n))[0];
+    const pattern = [...missedGaps].map(g => esc(g.replace('FAR-', '') + ' ' + (GAPS[g] || ''))).join(', ');
+    $('#app').innerHTML = `<div class="card"><h2>Score: ${score}/10 (${score * 10}%)</h2>
+      <p>${score >= 8 ? 'Solid set.' : score >= 6 ? 'Passable, but the misses below are the work for today.' : 'Rough set. That is useful: it shows exactly where to spend the hour.'} ${pattern ? '<br><b>Missed areas:</b> ' + pattern : ''}</p>
+      <div class="row">${transfer.length ? '<button class="btn" id="tr">Transfer check: ' + transfer.length + ' new questions on what you missed</button>' : ''}<button class="btn ghost" id="sim">Next: sim on ${esc(GAPS[weakSim.gap])}</button><button class="btn ghost" data-go="home">Home</button>${window.genMore ? '<button class="btn ghost" id="more">3 more like my misses (Claude, unverified)</button>' : ''}</div></div>` + mcqReview(res);
+    if ($('#more')) $('#more').onclick = () => window.genMore(missedGaps.size ? [...missedGaps] : [...new Set(set.map(m => m.gap))]);
+    if (transfer.length) $('#tr').onclick = () => { const t1 = Date.now(); mcqRunner(transfer, { title: 'Transfer check', onDone: r2 => {
+      r2.forEach(({ m, pick, ok }) => record(m.id, m.gap, ok ? 1 : 0, 'transfer: ' + (pick == null ? 'unanswered' : 'picked ' + 'ABCD'[pick])));
+      S.sessions.push({ d: today(), kind: 'transfer', score: r2.filter(x => x.ok).length, max: r2.length, ms: Date.now() - t1 }); save();
+      $('#app').innerHTML = `<div class="card"><h2>Transfer: ${r2.filter(x => x.ok).length}/${r2.length}</h2><div class="row"><button class="btn" id="sim2">Sim on ${esc(GAPS[weakSim.gap])}</button><button class="btn ghost" data-go="home">Home</button></div></div>` + mcqReview(r2);
+      $('#sim2').onclick = () => openSim(weakSim); wire(); } }); };
+    $('#sim').onclick = () => openSim(weakSim); wire();
+  } });
+};
+function wire() { $('#app').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go)); }
+
+R.sims = () => {
+  $('#app').innerHTML = `<div class="card"><h2>Task-based simulations</h2><p class="mute small" style="margin-top:0">Exhibits on the left, response grid on the right, partial credit per cell. Distractor exhibits are deliberate, like the real exam.</p></div>` +
+    SIMS.map((s, k) => { const it = S.items[s.id]; const last = it && it.hist[it.hist.length - 1];
+      return `<div class="card"><div class="row"><div style="flex:1"><h3>${esc(s.title)}</h3><span class="mute small">${esc(s.gap)} · ${esc(s.area)} · ~${s.minutes} min · ${s.cells.length} tasks${last ? ' · last: ' + Math.round(last.r * 100) + '% on ' + last.d + (it.due <= today() ? ' · <b>due</b>' : ' · next ' + it.due) : ' · not tried'}</span></div><button class="btn" data-k="${k}">Open</button></div></div>`; }).join('');
+  $('#app').querySelectorAll('[data-k]').forEach(b => b.onclick = () => openSim(SIMS[+b.dataset.k]));
+};
+
+function parseNum(v) { if (v == null) return NaN; let s = String(v).trim(); if (!s) return NaN; let neg = /^\(.*\)$/.test(s) || /^-/.test(s); s = s.replace(/[()$,\s-]/g, ''); const n = parseFloat(s); return isNaN(n) ? NaN : (neg ? -n : n); }
+function normRes(v) { const d = String(v || '').replace(/[^0-9]/g, ''); return d.length >= 5 ? d.slice(0, 3) + '-' + d.slice(3, 5) : d; }
+function simMax(sim) { return sim.cells.reduce((t, c) => t + (c.type === 'je' ? c.entries.reduce((a, e) => a + e.lines.length, 0) : 1), 0); }
+
+function gradeSim(sim, root) {
+  let pts = 0; const out = {};
+  for (const c of sim.cells) {
+    if (c.type === 'num') { const v = parseNum(root.querySelector(`[data-cell="${c.id}"]`).value); const ok = !isNaN(v) && Math.abs(v - c.answer) <= (c.tol || 0) + 1e-9; pts += ok ? 1 : 0; out[c.id] = { ok, got: v }; }
+    else if (c.type === 'select') { const v = root.querySelector(`[data-cell="${c.id}"]`).value; const ok = v === c.answer; pts += ok ? 1 : 0; out[c.id] = { ok, got: v }; }
+    else if (c.type === 'research') { const v = normRes(root.querySelector(`[data-cell="${c.id}"]`).value); const ok = v === c.answer; const half = !ok && v.slice(0, 3) === c.answer.slice(0, 3); pts += ok ? 1 : half ? 0.5 : 0; out[c.id] = { ok, half, got: v }; }
+    else if (c.type === 'je') {
+      let got = 0, max = 0; const per = [];
+      c.entries.forEach((e, ei) => {
+        const rows = [...root.querySelectorAll(`[data-je="${c.id}-${ei}"]`)].map(r => ({ a: r.querySelector('select').value, dr: parseNum(r.querySelectorAll('input')[0].value) || 0, cr: parseNum(r.querySelectorAll('input')[1].value) || 0 })).filter(r => r.a || r.dr || r.cr);
+        const used = new Set(); let hit = 0;
+        for (const [a, dr, cr] of e.lines) { const k = rows.findIndex((r, ix) => !used.has(ix) && r.a === a && Math.abs(r.dr - dr) < 0.5 && Math.abs(r.cr - cr) < 0.5); if (k >= 0) { used.add(k); hit++; } }
+        const extra = rows.length - used.size; const sc = Math.max(0, hit - extra);
+        got += sc; max += e.lines.length; per.push({ sc, of: e.lines.length });
+      });
+      pts += got; out[c.id] = { ok: got === max, part: got > 0 && got < max, per, got, max };
+    }
+  }
+  return { pts, max: simMax(sim), out };
+}
+
+function openSim(sim, opts = {}) {
+  view = 'sims'; renderNav(); busy = true; const t0 = Date.now(); let ex = 0;
+  setCtx({ mode: opts.testlet ? 'locked' : 'practice', kind: 'sim', sim });
+  $('#calc').hidden = false;
+  const cellHTML = c => {
+    if (c.type === 'num') return `<input class="num" data-cell="${c.id}" inputmode="decimal" placeholder="${c.dp ? '0.00' : '0'}">`;
+    if (c.type === 'select') return `<select data-cell="${c.id}"><option value="">— select —</option>${c.options.map(o => `<option>${esc(o)}</option>`).join('')}</select>`;
+    if (c.type === 'research') return `<input data-cell="${c.id}" placeholder="e.g. 999-99">`;
+    if (c.type === 'je') return c.entries.map((e, ei) => `<div class="small" style="margin:8px 0 3px"><b>${esc(e.ref)}</b></div><table class="je"><tr><th style="width:52%">Account</th><th>Debit</th><th>Credit</th></tr>${Array.from({ length: e.lines.length + 1 }, () => `<tr data-je="${c.id}-${ei}"><td><select><option value=""></option>${shuffle(c.accounts).map(a => `<option>${esc(a)}</option>`).join('')}</select></td><td><input class="num"></td><td><input class="num"></td></tr>`).join('')}</table>`).join('');
+  };
+  $('#app').innerHTML = `<div class="card"><div class="row"><div style="flex:1"><h2 style="margin:0">${esc(sim.title)}</h2><span class="mute small">${esc(sim.gap)} · ${esc(sim.area)}${opts.testlet ? ' · ' + esc(opts.testlet) : ''}</span></div>${opts.testlet ? '' : `<button class="btn ghost" id="timed">Start ${sim.minutes}-min timer</button>`}</div><p style="margin:8px 0 0">${esc(sim.task)}</p></div>
+  <div class="sim"><div><div class="tabs" id="tabs"></div><div class="exbody" id="exb"></div></div>
+  <div class="card" id="grid">${sim.cells.map(c => `<div class="cell" data-c="${c.id}"><label>${esc(c.label)}</label>${cellHTML(c)}<div class="fbx"></div></div>`).join('')}
+  <div class="row" style="margin-top:12px"><span style="flex:1"></span><button class="btn" id="submitSim">${opts.testlet ? 'Submit task' : 'Submit and score'}</button></div></div></div>`;
+  const drawEx = () => { $('#tabs').innerHTML = sim.exhibits.map((e, k) => `<button class="${k === ex ? 'on' : ''}" data-x="${k}">${esc(e.name)}</button>`).join(''); $('#exb').innerHTML = sim.exhibits[ex].body; $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { ex = +b.dataset.x; drawEx(); }); };
+  drawEx();
+  if ($('#timed')) $('#timed').onclick = () => { startTimer(sim.minutes, () => { submit(); tell('Time. Scored what you had.'); }); $('#timed').disabled = true; };
+  const submit = () => {
+    busy = false; stopTimer(); const g = gradeSim(sim, $('#grid')); const ratio = g.pts / g.max;
+    if (!opts.noRecord) { record(sim.id, sim.gap, ratio, `sim ${g.pts}/${g.max}: missed ` + sim.cells.filter(c => !g.out[c.id].ok).map(c => c.id).join(', ')); S.sessions.push({ d: today(), kind: 'sim', id: sim.id, score: g.pts, max: g.max, ms: Date.now() - t0 }); save(); }
+    if (opts.onDone) return opts.onDone(g, sim);
+    showSimFeedback(sim, g);
+  };
+  $('#submitSim').onclick = async () => { if (await ask('Submit this simulation for scoring?')) submit(); };
+}
+function showSimFeedback(sim, g, root = document) {
+  setCtx({ mode: 'review', kind: 'sim', sim, grade: g });
+  for (const c of sim.cells) { const o = g.out[c.id]; const box = root.querySelector(`.cell[data-c="${c.id}"] .fbx`); if (!box) continue;
+    let key = c.type === 'num' ? (c.dp ? c.answer.toFixed(c.dp) : c.answer.toLocaleString()) : c.type === 'je' ? '' : c.answer;
+    let extra = c.type === 'je' ? '<br>' + o.per.map((p, i) => `Entry ${i + 1}: ${p.sc}/${p.of}`).join(' · ') + '<br><b>Key:</b><br>' + c.entries.map(e => `${esc(e.ref)}: ` + e.lines.map(([a, d, cr]) => (d ? 'Dr ' : '&nbsp;&nbsp;Cr ') + esc(a) + ' ' + (d || cr).toLocaleString()).join('; ')).join('<br>') : '';
+    box.innerHTML = `<div class="fb ${o.ok ? 'ok' : (o.half || o.part) ? 'part' : 'bad'}"><b>${o.ok ? '✓' : (o.half || o.part) ? '½' : '✗'}</b> ${key !== '' ? '<b>Key: ' + esc(key) + '</b> · ' : ''}${esc(c.explain)}${extra}</div>`; }
+  root.querySelectorAll('#grid input, #grid select').forEach(x => x.disabled = true);
+  const b = root.querySelector('#submitSim'); if (b) { b.outerHTML = `<span class="pill ${g.pts / g.max >= 0.8 ? 'p-stable' : g.pts / g.max >= 0.6 ? 'p-prac' : 'p-open'}" style="font-size:15px">Score ${+g.pts.toFixed(1)}/${g.max} (${Math.round(g.pts / g.max * 100)}%)</span><button class="btn ghost" id="again">Back to sims</button>${window.genMore ? '<button class="btn ghost" id="more">3 more on this topic (Claude, unverified)</button>' : ''}`; root.querySelector('#again').onclick = () => go('sims'); if (root.querySelector('#more')) root.querySelector('#more').onclick = () => window.genMore([sim.gap]); }
+  window.scrollTo(0, 0);
+}
+
+R.mock = () => {
+  $('#app').innerHTML = `<div class="card"><h2>Mock testlet · 60 minutes</h2><p>Built like a slice of the real FAR section: one MCQ testlet (12 questions), then two task-based simulations. Once you submit a testlet you can't go back, same as exam day. Scored 50% MCQ / 50% TBS, the real exam's weighting. This is a raw percent, not the AICPA's 0–99 scaled score.</p>
+  <div class="note">The real FAR section is 4 hours: 50 MCQs and 7 TBS in 5 testlets. This mock is a 1-hour cut so it fits your daily hour.</div><div class="row" style="margin-top:12px"><button class="btn" id="go">Start the clock</button></div></div>`;
+  $('#go').onclick = () => {
+    const t0 = Date.now(); const mq = pickMCQ(12); const sims = shuffle(SIMS).slice(0, 2); let mcqRes = null; const simRes = []; let runner;
+    const end = () => { const mPct = mcqRes ? mcqRes.filter(r => r.ok).length / mcqRes.length : 0; const sPct = simRes.length ? simRes.reduce((a, g) => a + g.pts / g.max, 0) / 2 : 0; const total = Math.round((mPct * 0.5 + sPct * 0.5) * 100);
+      S.sessions.push({ d: today(), kind: 'mock', score: total, max: 100, ms: Date.now() - t0 }); save(); stopTimer(); busy = false; $('#calc').hidden = true;
+      $('#app').innerHTML = `<div class="card"><h2>Mock result: ${total}%</h2><table><tr><td>MCQ testlet</td><td>${mcqRes ? mcqRes.filter(r => r.ok).length + '/' + mcqRes.length : 'not finished'}</td></tr>${sims.map((s, k) => `<tr><td>${esc(s.title)}</td><td>${simRes[k] ? +simRes[k].pts.toFixed(1) + '/' + simRes[k].max : 'not finished'}</td></tr>`).join('')}</table>
+      <p class="mute small">Raw percent only. Use it to compare yourself week to week, not to predict a 75.</p><div class="row"><button class="btn ghost" data-go="home">Home</button><button class="btn ghost" data-go="errors">See the error log</button></div></div>` + (mcqRes ? '<h3>MCQ review</h3>' + mcqReview(mcqRes) : '');
+      wire(); };
+    startTimer(60, () => { tell('Time is up. Unfinished work scores zero, like the real exam.'); if (!mcqRes && runner) { runner.finish(); } else end(); });
+    const runSim = k => { if (k >= sims.length) return end(); openSim(sims[k], { testlet: 'Testlet 2, task ' + (k + 1) + ' of 2', onDone: g => { simRes[k] = g; busy = true; runSim(k + 1); } }); };
+    runner = mcqRunner(mq, { title: 'Mock · Testlet 1 of 2 (MCQ)', submitLabel: 'testlet', onDone: res => { mcqRes = res; res.forEach(({ m, pick, ok }) => record(m.id, m.gap, ok ? 1 : 0, 'mock: ' + (pick == null ? 'unanswered' : 'picked ' + 'ABCD'[pick]))); save(); busy = true; if (tHandle) runSim(0); else end(); } });
+  };
+};
+
+R.errors = () => {
+  const t = today();
+  $('#app').innerHTML = `<div class="card"><h2>Error log</h2><p class="mute small" style="margin-top:0">Every miss, newest first, with when it comes back. Retries are pulled into your daily review automatically.</p>
+  ${S.errors.length ? `<table><tr><th>Date</th><th>Item</th><th>Gap</th><th>What happened</th><th>Retry</th></tr>${S.errors.map(e => { const m = MCQ.find(x => x.id === e.id); const s = SIMS.find(x => x.id === e.id);
+    return `<tr><td>${e.d}</td><td>${esc(e.id)}${m ? '<div class="mute small">' + esc(m.q.slice(0, 90)) + '…</div>' : s ? '<div class="mute small">' + esc(s.title) + '</div>' : ''}</td><td>${esc(e.gap.replace('FAR-', ''))}</td><td class="small">${esc(e.detail || '')}</td><td>${e.retry <= t ? '<b>due</b>' : e.retry}</td></tr>`; }).join('')}</table>` : '<p>No errors logged yet. Do a daily review first.</p>'}</div>`;
+};
+
+R.data = () => {
+  const bySess = S.sessions.slice(-30).reverse();
+  $('#app').innerHTML = `<div class="card"><h2>Progress data</h2><p class="mute small" style="margin-top:0">Saved in this browser only. Export to move between GitHub Pages, the NucBox copy and the Claude artifact.</p>
+  <div class="row"><button class="btn" id="exp">Export progress (.json)</button><label class="btn ghost" style="cursor:pointer">Import progress<input type="file" id="imp" accept=".json" hidden></label><button class="btn ghost" id="wipe">Reset all progress</button></div>
+  <div id="expBox" hidden style="margin-top:12px"><p class="small mute">If no file downloaded (the Claude artifact blocks downloads), copy this text and save it, or paste it into another copy's import box.</p><textarea id="expTxt" rows="4" style="width:100%;font-family:var(--mono);font-size:12px" readonly></textarea><button class="btn ghost" id="copy">Copy</button></div>
+  <details style="margin-top:12px"><summary class="small">Import by pasting text instead</summary><textarea id="pasteTxt" rows="4" style="width:100%;font-family:var(--mono);font-size:12px"></textarea><button class="btn ghost" id="pasteGo">Import pasted progress</button></details></div>
+  <div class="card"><h3>Recent sessions</h3>${bySess.length ? `<table><tr><th>Date</th><th>Type</th><th>Score</th><th>Minutes</th></tr>${bySess.map(s => `<tr><td>${s.d}</td><td>${esc(s.kind)}${s.id ? ' · ' + esc(s.id) : ''}</td><td>${+(+s.score).toFixed(1)}/${s.max}</td><td>${Math.round((s.ms || 0) / 60000)}</td></tr>`).join('')}</table>` : '<p>Nothing yet.</p>'}</div>`;
+  $('#exp').onclick = () => { const txt = JSON.stringify(S); try { const b = new Blob([txt], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'canon-far-progress-' + today() + '.json'; a.click(); } catch (x) {}
+    $('#expBox').hidden = false; $('#expTxt').value = txt; };
+  $('#copy').onclick = () => { try { navigator.clipboard.writeText($('#expTxt').value).then(() => tell('Copied.'), () => $('#expTxt').select()); } catch (x) { $('#expTxt').select(); } };
+  $('#pasteGo').onclick = () => doImport($('#pasteTxt').value);
+  const doImport = t => { try { const d = JSON.parse(t); if (!d.items || !d.sessions) throw 0; S = d; save(); tell('Imported.'); go('home'); } catch (x) { tell('That is not a Canon FAR progress export.'); } };
+  $('#imp').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(doImport); };
+  $('#wipe').onclick = async () => { if (await ask('Erase all progress in this browser? Export first if you want a backup.')) { S = { items: {}, sessions: [], errors: [] }; save(); go('home'); } };
+};
+
+// calculator (digits and + - * / ( ) . only)
+$('#calcIn').oninput = e => { const v = e.target.value; if (!/^[\d+\-*/().\s,]*$/.test(v)) { $('#calcOut').textContent = 'digits and + - * / only'; return; }
+  try { const r = Function('return (' + (v.replace(/,/g, '') || 0) + ')')(); $('#calcOut').textContent = isFinite(r) ? (+r.toFixed(6)).toLocaleString() : ''; } catch (x) { $('#calcOut').textContent = ''; } };
+
+window.FARAPP = { get S() { return S; }, set S(v) { S = v; }, get CTX() { return CTX; }, GAPS, SIMS, MCQ, gapStatus, today, daysBetween, record, save, mcqRunner, mcqReview, go, esc, $, shuffle, wire: () => wire(), parseNum, rerender: () => (R[view])() };
+window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+renderNav(); R.home();
+})();
+</script>
+<script>
+// Canon FAR Review — Claude layer (artifact only). Tutor chat with app-reading tools, unverified
+// question generator, study coach, and per-person progress sync. Everything here is optional:
+// when claude.use(...) resolves null (NucBox file, GitHub Pages), the app runs without it.
+(() => {
+const A = window.FARAPP, $ = A.$, esc = A.esc;
+const strip = h => String(h).replace(/<\/(td|th)>/g, ' | ').replace(/<\/tr>|<br\s*\/?>|<\/p>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+let sample = null, chat = [], busyAI = false, ctrl = null;
+
+const RULES = `You are the built-in tutor of "Canon FAR Review", Jonathon's personal CPA exam FAR study app (US GAAP, 2027 blueprint).
+How to work:
+- Call get_screen first to see what he is looking at. Call get_progress for study-plan questions. Call get_answer_key only after he has submitted.
+- PRACTICE mode (an untimed sim he has not submitted): hints only, one rung at a time: 1) name the concept/rule, 2) point to the exhibit that matters, 3) give the setup or formula, 4) a partial step. Never state a final answer or the correct option before he submits, even if asked. Say he can submit to see the full explanation.
+- REVIEW mode (after submit): explain using the verified answer key and its explanation. Show the calculation. Name the ASC Topic when useful.
+- The app's answer keys are hand-verified. If you think a key is wrong, say "possible key error" and why, rather than silently contradicting it.
+- If you are not sure of a rule, say so. Never invent ASC paragraph numbers.
+- Style: direct, conversational, short. Bullets and bold sparingly. Under 180 words unless he asks for more. No praise padding; give an honest read of his weak spots when relevant.`;
+
+function screen() {
+  const C = A.CTX, out = { mode: C.mode, view: C.kind };
+  if (C.mode === 'locked') return { mode: 'locked', note: 'Cold set or mock in progress. The tutor is off until he submits.' };
+  if (C.kind === 'sim') {
+    const sim = C.sim; out.sim = { id: sim.id, gap: sim.gap, title: sim.title, task: sim.task, exhibits: sim.exhibits.map(e => ({ name: e.name, text: strip(e.body) })) };
+    out.cells = sim.cells.map(c => {
+      const o = { id: c.id, type: c.type, label: c.label };
+      if (c.options) o.options = c.options;
+      const el = document.querySelector(`[data-cell="${c.id}"]`); if (el) o.his_entry = el.value || '(blank)';
+      if (c.type === 'je') o.his_entry = c.entries.map((e, ei) => ({ ref: e.ref, rows: [...document.querySelectorAll(`[data-je="${c.id}-${ei}"]`)].map(r => [r.querySelector('select').value, r.querySelectorAll('input')[0].value, r.querySelectorAll('input')[1].value]).filter(x => x.join('')) }));
+      if (C.mode === 'review' && C.grade) { const g = C.grade.out[c.id]; o.result = g.ok ? 'correct' : (g.half || g.part) ? 'partial' : 'wrong'; }
+      return o;
+    });
+    if (C.mode === 'review') out.score = C.grade.pts + '/' + C.grade.max;
+  } else if (C.kind === 'mcq-review') {
+    out.questions = C.results.map(({ m, pick, ok }) => ({ id: m.id, gap: m.gap, q: m.q, choices: m.c, his_pick: pick == null ? null : m.c[pick], correct: m.c[m.a], result: ok ? 'correct' : 'wrong', explanation: m.why, unverified: !!m.unverified }));
+  }
+  return out;
+}
+function key() {
+  const C = A.CTX;
+  if (C.mode !== 'review') throw new Error('Locked: he has not submitted yet. Give a hint instead.');
+  if (C.kind === 'sim') return C.sim.cells.map(c => ({ id: c.id, label: c.label, answer: c.type === 'je' ? c.entries : c.answer, explanation: c.explain }));
+  return screen().questions;
+}
+function progress() {
+  const S = A.S, t = A.today();
+  return {
+    today: t,
+    gaps: Object.keys(A.GAPS).filter(g => g !== 'FAR-OTHER').map(g => { const s = A.gapStatus(g); return { gap: g, name: A.GAPS[g], status: s.label, attempts: s.n, accuracy: s.n ? Math.round(s.acc * 100) + '%' : null, win_days: s.winDays || 0, sims: A.SIMS.filter(x => x.gap === g).map(x => x.id) }; }),
+    recent_errors: S.errors.slice(0, 15).map(e => ({ date: e.d, item: e.id, gap: e.gap, detail: e.detail, retry: e.retry })),
+    sessions_last_14_days: S.sessions.filter(x => A.daysBetween(x.d, t) < 14).map(x => ({ date: x.d, kind: x.kind, score: x.score + '/' + x.max, minutes: Math.round((x.ms || 0) / 60000) })),
+    due_today: Object.entries(S.items).filter(([, v]) => v.due <= t).map(([k]) => k),
+    study_budget: '1 hour per day'
+  };
+}
+const TOOLS = [
+  { name: 'get_screen', description: 'What Jonathon is looking at now: mode (locked/practice/review/free), the sim facts and his entries, or the reviewed questions.', execute: screen },
+  { name: 'get_answer_key', description: 'Verified answer key and explanations for the current sim or reviewed set. Only works after he submits.', execute: key },
+  { name: 'get_progress', description: 'His gap statuses, recent errors, sessions in the last 14 days, and items due today.', execute: progress }
+];
+
+// ---------- panel ----------
+function add(role, text) { const d = document.createElement('div'); d.className = 'msg ' + role; d.textContent = text; $('#tutLog').appendChild(d); $('#tutLog').scrollTop = 1e9; return d; }
+function refresh() {
+  if (!sample) return;
+  const m = A.CTX.mode, locked = m === 'locked';
+  $('#tutMode').textContent = locked ? 'off during cold sets' : m === 'practice' ? 'hints only' : m === 'review' ? 'full explanations' : '';
+  $('#tutIn').disabled = locked || busyAI; $('#tutSend').disabled = locked || busyAI;
+  $('#tutIn').placeholder = locked ? 'Off until you submit, like exam day.' : 'Ask about this question, a rule, or your plan…';
+  const q = [];
+  if (m === 'practice') q.push(['Give me a hint', 'Give me the next hint rung for the cell I am most likely stuck on. Do not give the answer.']);
+  if (m === 'review') q.push(['Explain my misses', 'Explain each item I got wrong or partial, shortest path first. What rule did I miss?']);
+  if (!locked) q.push(['Plan my next session', 'Look at my progress and plan my next 1-hour session: what to do, in what order, and why. Be specific and honest about my weakest gaps.']);
+  $('#tutQuick').innerHTML = q.map((x, i) => `<button class="btn ghost" data-q="${i}">${esc(x[0])}</button>`).join('');
+  $('#tutQuick').querySelectorAll('button').forEach(b => b.onclick = () => ask(q[+b.dataset.q][1], q[+b.dataset.q][0]));
+}
+async function ask(text, shown) {
+  if (busyAI || A.CTX.mode === 'locked' || !text.trim()) return;
+  busyAI = true; refresh(); add('u', shown || text);
+  chat.push({ role: 'user', content: text });
+  let msgs = chat.slice(-12); while (msgs.length && msgs[0].role !== 'user') msgs = msgs.slice(1);
+  msgs = msgs.map((m, i) => i === 0 ? { role: 'user', content: RULES + '\n\nCurrent mode: ' + A.CTX.mode + '.\n\n' + m.content } : m);
+  const box = add('a', 'Thinking…'); ctrl = new AbortController();
+  try {
+    const r = await sample(msgs, { tools: TOOLS, cache: false, signal: ctrl.signal, onText: ({ text }) => { box.textContent = text; $('#tutLog').scrollTop = 1e9; } });
+    box.textContent = r.text; chat.push({ role: 'assistant', content: r.text });
+  } catch (e) {
+    chat.pop();
+    box.className = 'msg sys';
+    box.textContent = e && e.code === 'not_granted' ? 'Claude access was not allowed. Allow it to use the tutor.' : e && e.code === 'rate_limited' ? 'Claude is rate limited right now. Try again in a bit.' : 'Tutor error: ' + ((e && e.message) || e);
+  }
+  busyAI = false; refresh();
+}
+// mode changes reset the chat so hints from one item never leak into a cold set
+let lastKey = '';
+window.tutorRefresh = () => { const k = A.CTX.mode + ':' + A.CTX.kind + ':' + (A.CTX.sim ? A.CTX.sim.id : ''); if (k !== lastKey) { lastKey = k; if (ctrl && A.CTX.mode === 'locked') ctrl.abort(); if (A.CTX.mode === 'locked') { chat = []; $('#tutLog').innerHTML = ''; add('sys', 'Tutor is off during cold sets and the mock, like exam day. It comes back when you submit.'); } } refresh(); };
+
+// ---------- unverified question generator ----------
+window.genMoreReady = false;
+async function genMore(gaps) {
+  const names = gaps.map(g => g + ' ' + (A.GAPS[g] || '')).join('; ');
+  const examples = A.MCQ.filter(m => gaps.includes(m.gap)).slice(0, 2).map(m => ({ q: m.q, c: m.c, a: m.a, why: m.why }));
+  A.$('#app').insertAdjacentHTML('afterbegin', '<div class="card note" id="genNote">Claude is writing 3 new questions… (about 20 seconds)</div>'); window.scrollTo(0, 0);
+  try {
+    const v = await sample.json(`Write 3 NEW original CPA exam FAR multiple-choice questions (US GAAP, 2027 blueprint) on: ${names}.
+Make them application-level with realistic numbers, one clearly correct answer and three plausible distractors built from common mistakes. Do not copy any review-course question. Check your arithmetic twice.
+Style examples (do not repeat them): ${JSON.stringify(examples)}
+Return ONLY a JSON array of 3 objects: {"gap": one of ${JSON.stringify(gaps)}, "q": string, "c": [4 strings], "a": index 0-3 of the correct choice, "why": 1-3 sentence explanation with the calculation}.`, { modelTier: 'complex' });
+    const list = (Array.isArray(v) ? v : []).filter(x => x && typeof x.q === 'string' && Array.isArray(x.c) && x.c.length === 4 && x.c.every(y => typeof y === 'string') && Number.isInteger(x.a) && x.a >= 0 && x.a < 4 && typeof x.why === 'string')
+      .map((x, i) => ({ id: 'GEN-' + Date.now().toString(36) + i, gap: gaps.includes(x.gap) ? x.gap : gaps[0], area: 'Claude-written · unverified', q: x.q, c: x.c, a: x.a, why: x.why + ' (Claude-written, not checked by the answer-key script.)', unverified: true }));
+    if (!list.length) throw new Error('Claude did not return usable questions.');
+    A.mcqRunner(list, { title: 'Unverified practice · Claude-written', onDone: res => {
+      res.forEach(({ m, ok, pick }) => A.record(m.id, m.gap, ok ? 1 : 0, 'unverified practice: ' + (pick == null ? 'unanswered' : 'picked ' + 'ABCD'[pick])));
+      A.save();
+      A.$('#app').innerHTML = `<div class="card"><h2>Unverified practice: ${res.filter(x => x.ok).length}/${res.length}</h2><p class="note">These were written by Claude just now and did not go through the answer-key checker. They don't count toward gap status. If one looks wrong, ask the tutor to check it.</p><div class="row"><button class="btn ghost" data-go="home">Home</button></div></div>` + A.mcqReview(res);
+      A.wire();
+    } });
+  } catch (e) {
+    const n = A.$('#genNote'); if (n) n.textContent = 'Could not generate questions: ' + ((e && e.message) || e);
+  }
+}
+
+// ---------- boot ----------
+(async () => {
+  const use = window.claude && window.claude.use;
+  if (!use) return;
+  // sync first (works even if Claude calls are not allowed)
+  try {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (db && user) {
+      const id = await user.id(); const ref = db.doc('data/users/' + id + '/progress');
+      let writing = false, pending = false, ready = false, timer = null;
+      const push = async () => { if (!ready) return; if (writing) { pending = true; return; } writing = true;
+        try { await ref.set({ json: JSON.stringify(A.S), updatedAt: A.S.updatedAt || Date.now() }); $('#sync').textContent = '☁ synced'; } catch (e) { $('#sync').textContent = '☁ not saved'; }
+        writing = false; if (pending) { pending = false; push(); } };
+      window.cloudSave = () => { clearTimeout(timer); timer = setTimeout(push, 1200); };
+      $('#sync').textContent = '☁ connecting…';
+      const to = setTimeout(() => { $('#sync').textContent = '☁ offline (saved on this device)'; }, 10000);
+      const unsub = ref.onSnapshot(snap => {
+        if (snap.metadata && snap.metadata.fromCache && !snap.exists) return; // not an answer yet
+        clearTimeout(to);
+        const remote = snap.exists ? snap.data() : null;
+        if (!ready) {
+          ready = true;
+          if (remote && (remote.updatedAt || 0) > (A.S.updatedAt || 0)) { try { A.S = JSON.parse(remote.json); localStorage.setItem('canonFAR.v1', remote.json); } catch (e) {} if (A.CTX.mode === 'free') A.rerender(); }
+          else if (A.S.updatedAt) push();
+          $('#sync').textContent = '☁ synced';
+        } else if (remote && (remote.updatedAt || 0) > (A.S.updatedAt || 0) && !writing) {
+          try { A.S = JSON.parse(remote.json); } catch (e) {} if (A.CTX.mode === 'free') A.rerender();
+        }
+      }, () => { clearTimeout(to); $('#sync').textContent = '☁ offline (saved on this device)'; });
+    }
+  } catch (e) {}
+  sample = await window.claude.use('sample');
+  if (!sample) return;
+  window.genMore = genMore;
+  $('#tutBtn').hidden = false;
+  const open = v => { $('#tutor').hidden = !v; document.body.classList.toggle('tut', v); if (v && !$('#tutLog').children.length) add('sys', 'Ask about the question in front of you, a FAR rule, or your plan. Hints only while a sim is in progress; full explanations after you submit. Uses your Claude usage.'); refresh(); };
+  $('#tutBtn').onclick = () => open($('#tutor').hidden);
+  $('#tutClose').onclick = () => open(false);
+  $('#tutForm').onsubmit = e => { e.preventDefault(); const t = $('#tutIn').value; $('#tutIn').value = ''; ask(t); };
+  $('#tutIn').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#tutForm').requestSubmit(); } };
+  if (A.CTX.mode === 'free') A.rerender(); // show the "more like this" buttons where relevant
+})();
+})();
+
+</script>
+</body>
+</html>

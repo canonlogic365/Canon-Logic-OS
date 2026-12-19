@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canon FAR Review</title>
+<meta name="claude:search" content="A personal CPA exam FAR review app with daily cold multiple-choice sets, task-based simulations with exhibits and response grids, a timed mock testlet, an error log and spaced retries. Looks like a clean exam workstation with split exhibit and answer panes. Also called a CPA review course, FAR practice exam or TBS simulator.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2330;--mute:#5d6576;--line:#dcdfe6;--accent:#1f4e8c;--accent2:#e8eef8;--ok:#1d7a46;--okbg:#e5f4ea;--bad:#b3261e;--badbg:#fbe9e7;--warn:#8a5a00;--warnbg:#fff4d6;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1c2029;--ink:#e6e8ee;--mute:#9aa2b2;--line:#2e3441;--accent:#7fb0ff;--accent2:#22304a;--ok:#5fd394;--okbg:#173126;--bad:#ff8a80;--badbg:#3a1d1b;--warn:#ffcf66;--warnbg:#3a2f12}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;letter-spacing:.3px}header h1 span{color:var(--accent)}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{background:none;border:0;padding:7px 11px;border-radius:7px;color:var(--mute);cursor:pointer;font:inherit}
+nav button.on,nav button:hover{background:var(--accent2);color:var(--accent)}
+.timer{margin-left:auto;font-family:var(--mono);font-size:14px;color:var(--mute)}.timer.low{color:var(--bad);font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:19px;margin:4px 0 10px}h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stat b{display:block;font-size:26px}.stat span{color:var(--mute);font-size:13px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme:dark){.btn{color:#0d1420}}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;font-size:14px}
+th{color:var(--mute);font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.p-open{background:var(--badbg);color:var(--bad)}.p-prac{background:var(--warnbg);color:var(--warn)}.p-stable{background:var(--okbg);color:var(--ok)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.q{font-size:16px;margin:6px 0 12px}.choice{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;cursor:pointer;font:inherit;color:var(--ink)}
+.choice.sel{border-color:var(--accent);background:var(--accent2)}.choice.right{border-color:var(--ok);background:var(--okbg)}.choice.wrong{border-color:var(--bad);background:var(--badbg)}
+.qnav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}.qnav button{width:34px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.qnav button.ans{background:var(--accent2)}.qnav button.cur{outline:2px solid var(--accent)}.qnav button.flag{border-color:var(--warn);border-width:2px}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.sim>div:first-child{position:sticky;top:60px;max-height:calc(100vh - 70px);overflow:auto}@media(max-width:860px){.sim{grid-template-columns:1fr}}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px 7px 0 0;padding:6px 10px;cursor:pointer;font-size:13px}
+.tabs button.on{background:var(--accent2);border-color:var(--accent);color:var(--accent)}
+.exbody{border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:12px;min-height:200px;background:var(--card)}
+table.ex td,table.ex th{font-size:13px}
+.cell{border-bottom:1px dashed var(--line);padding:9px 0}.cell label{display:block;font-size:14px;margin-bottom:4px}
+.cell input,.cell select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:180px}
+.cell input.num{font-family:var(--mono);text-align:right}
+.je td{padding:3px}.je select,.je input{min-width:0;width:100%}
+.fb{margin-top:5px;padding:7px 10px;border-radius:7px;font-size:13.5px}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}.fb.part{background:var(--warnbg)}
+[hidden]{display:none!important}.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20}.modal>div{background:var(--card);border-radius:12px;padding:18px;max-width:440px;width:92%}
+.tutor{position:fixed;top:52px;right:0;bottom:0;width:min(400px,100vw);background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;z-index:8;box-shadow:-6px 0 20px rgba(0,0,0,.08)}
+.tutor .th{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.tutor .th b{flex:1}
+.tutor .tl{flex:1;overflow:auto;padding:10px 12px}.msg{margin:8px 0;padding:8px 11px;border-radius:9px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{background:var(--accent2);margin-left:30px}.msg.a{background:var(--bg);margin-right:10px}.msg.sys{color:var(--mute);font-size:12.5px;background:none;padding:2px 4px}
+.tutor .tq{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}.tutor .tq button{font-size:12.5px;padding:5px 9px}
+.tutor form{display:flex;gap:6px;padding:8px 12px 12px}.tutor textarea{flex:1;font:inherit;font-size:16px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:none;height:44px}
+.tbtn{margin-left:8px}.sync{font-size:12px;color:var(--mute)}.unv{background:var(--warnbg);color:var(--warn)}
+body.tut main{margin-right:400px}@media(max-width:1100px){body.tut main{margin-right:auto}}
+.calc{position:fixed;left:16px;bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.15);width:230px;z-index:9}
+.calc input{width:100%;font-family:var(--mono);padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.calc .out{font-family:var(--mono);text-align:right;margin-top:4px;min-height:20px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.note{background:var(--warnbg);border-radius:8px;padding:9px 12px;font-size:13.5px}
+footer{max-width:1180px;margin:0 auto;padding:6px 18px 30px;color:var(--mute);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Canon <span>FAR</span> Review</h1>
+  <nav id="nav"></nav>
+  <div class="timer" id="timer"></div><span class="sync" id="sync"></span><button class="btn tbtn" id="tutBtn" hidden>Ask Claude</button>
+</header>
+<main id="app"></main>
+<div class="modal" id="modal" hidden><div><p id="mTxt" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="mNo">Cancel</button><button class="btn" id="mYes">OK</button></div></div></div>
+<aside class="tutor" id="tutor" hidden><div class="th"><b>Claude tutor</b><span class="mute small" id="tutMode"></span><button class="btn ghost" id="tutClose" style="padding:4px 10px">✕</button></div>
+<div class="tl" id="tutLog"></div><div class="tq" id="tutQuick"></div>
+<form id="tutForm"><textarea id="tutIn" placeholder="Ask about this question, a rule, or your plan…"></textarea><button class="btn" id="tutSend">Send</button></form></aside>
+<div class="calc" id="calc" hidden><input id="calcIn" placeholder="calculator: 50000*4.46511"><div class="out" id="calcOut"></div></div>
+<footer>Original practice written from the AICPA 2027 FAR blueprint and your ACC421–423 course topics. Not official AICPA questions, not vendor content, and not a scaled exam score. Progress is saved in this browser only: use Export to move it between devices.</footer>
+<script>
+/*__SIMS__*/
+</script>
+<script>
+/*__MCQ__*/
+</script>
+<script>
+(() => {
+const SIMS = window.FAR_SIMS, MCQ = window.FAR_MCQ;
+const GAPS = {"FAR-G01":"PP&E rollforward","FAR-G02":"PP&E subledger-to-GL recon","FAR-G03":"Software / cloud computing","FAR-G04":"AP / accrual recon","FAR-G05":"Exit / disposal liabilities","FAR-G06":"Debt modification vs extinguishment","FAR-G07":"Troubled debt restructuring","FAR-G08":"Covenant ratios","FAR-G09":"Solvency ratios","FAR-G10":"Fair value","FAR-G11":"Statement of changes in equity","FAR-G12":"OCI","FAR-G13":"EPS","FAR-G14":"Leases (lessee)","FAR-G15":"Investments at fair value","FAR-G16":"Amortized cost / CECL","FAR-G17":"Equity method","FAR-G18":"Consolidations","FAR-G19":"Income taxes","FAR-G20":"Receivables","FAR-G21":"Subsequent events","FAR-G22":"Notes / disclosures","FAR-OTHER":"Other FAR coverage"};
+const INTERVALS = [1, 3, 7, 14, 30, 60];
+const KEY = 'canonFAR.v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// in-page dialogs (the Claude artifact frame blocks alert/confirm)
+function ask(msg, okOnly) { return new Promise(res => { $('#mTxt').textContent = msg; $('#mNo').hidden = !!okOnly; $('#modal').hidden = false;
+  const done = v => { $('#modal').hidden = true; res(v); }; $('#mYes').onclick = () => done(true); $('#mNo').onclick = () => done(false); }); }
+const tell = msg => ask(msg, true);
+// what the tutor can see: set by each view
+let CTX = { mode: 'free', kind: 'home' };
+const setCtx = c => { CTX = c; if (window.tutorRefresh) window.tutorRefresh(); };
+// ---------- storage ----------
+let mem = null;
+function load() { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return mem || { items: {}, sessions: [], errors: [] }; }
+function save() { S.updatedAt = Date.now(); mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (window.cloudSave) window.cloudSave(); }
+let S = load();
+
+function record(id, gap, ratio, detail) {
+  const it = S.items[id] || (S.items[id] = { box: 0, due: today(), hist: [] });
+  const win = ratio >= 0.8;
+  it.box = win ? Math.min(it.box + 1, INTERVALS.length - 1) : 0;
+  it.due = addDays(today(), win ? INTERVALS[it.box] : 1);
+  it.hist.push({ d: today(), r: +ratio.toFixed(3), gap }); if (it.hist.length > 40) it.hist = it.hist.slice(-40);
+  it.gap = gap;
+  if (!win) S.errors.unshift({ d: today(), id, gap, detail, retry: it.due });
+  S.errors = S.errors.slice(0, 300); S.sessions = (S.sessions || []).slice(-400);
+}
+function gapStatus(g) {
+  const h = []; for (const id in S.items) if (!id.startsWith('GEN-')) for (const x of S.items[id].hist) if (x.gap === g) h.push(x);
+  if (!h.length) return { s: 'open', label: 'Open', n: 0 };
+  h.sort((a, b) => a.d < b.d ? -1 : 1);
+  const winDays = [...new Set(h.filter(x => x.r >= 0.8).map(x => x.d))];
+  const last = h[h.length - 1];
+  const spread = winDays.length ? daysBetween(winDays[0], winDays[winDays.length - 1]) : 0;
+  const acc = h.reduce((t, x) => t + x.r, 0) / h.length;
+  if (winDays.length >= 3 && spread >= 7 && last.r >= 0.8) return { s: 'stable', label: 'Stable for now', n: h.length, acc, winDays: winDays.length };
+  return { s: 'prac', label: 'Practicing', n: h.length, acc, winDays: winDays.length };
+}
+
+// ---------- timer ----------
+let tHandle = null, tEnd = 0, tOnEnd = null;
+function startTimer(min, onEnd) { stopTimer(); tEnd = Date.now() + min * 60000; tOnEnd = onEnd; tick(); tHandle = setInterval(tick, 1000); }
+function stopTimer() { clearInterval(tHandle); tHandle = null; $('#timer').textContent = ''; }
+function tick() { const ms = tEnd - Date.now(); const el = $('#timer');
+  if (ms <= 0) { stopTimer(); if (tOnEnd) tOnEnd(); return; }
+  const m = Math.floor(ms / 60000), s = Math.floor(ms % 60000 / 1000); el.textContent = '⏱ ' + m + ':' + String(s).padStart(2, '0'); el.classList.toggle('low', ms < 120000); }
+
+// ---------- nav ----------
+const VIEWS = { home: 'Home', daily: 'Daily review', sims: 'Sims', mock: 'Mock testlet', errors: 'Error log', data: 'Progress data' };
+let view = 'home', busy = false;
+async function go(v) { if (busy && !(await ask('Leave this session? Answers so far will not be scored.'))) return; busy = false; stopTimer(); $('#calc').hidden = true; view = v; renderNav(); setCtx({ mode: 'free', kind: v }); (R[v])(); window.scrollTo(0, 0); }
+function renderNav() { $('#nav').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}" class="${k === view ? 'on' : ''}">${v}</button>`).join(''); }
+$('#nav').onclick = e => { const v = e.target.dataset.v; if (v) go(v); };
+
+// ---------- selection ----------
+function pickMCQ(n, exclude = new Set(), onlyGaps = null) {
+  const t = today();
+  const scored = MCQ.filter(m => !exclude.has(m.id) && (!onlyGaps || onlyGaps.has(m.gap))).map(m => {
+    const it = S.items[m.id]; let p = Math.random();
+    if (!it) p += 2; else {
+      const over = daysBetween(it.due, t); if (over >= 0) p += 4 + Math.min(over, 10) * 0.2;
+      const last = it.hist[it.hist.length - 1]; if (last && last.r < 0.8) p += 2;
+      if (over < 0) p -= 3;
+    }
+    if (m.gap !== 'FAR-OTHER') p += 0.5;
+    return [p, m];
+  }).sort((a, b) => b[0] - a[0]);
+  // spread across gaps: no more than 2 from one gap
+  const out = [], per = {};
+  for (const [, m] of scored) { if (out.length >= n) break; if ((per[m.gap] || 0) >= 2) continue; per[m.gap] = (per[m.gap] || 0) + 1; out.push(m); }
+  for (const [, m] of scored) { if (out.length >= n) break; if (!out.includes(m)) out.push(m); }
+  // shuffle answer order every time so position never gives the answer away
+  return shuffle(out).map(m => { const order = shuffle(m.c.map((_, k) => k)); return Object.assign({}, m, { c: order.map(k => m.c[k]), a: order.indexOf(m.a) }); });
+}
+
+// ---------- MCQ runner (cold: no feedback until submit) ----------
+function mcqRunner(list, opts) {
+  const ans = {}, flags = {}; let i = 0;
+  busy = true;
+  function draw() {
+    const m = list[i];
+    setCtx({ mode: 'locked', kind: 'mcq-set', title: opts.title });
+    $('#app').innerHTML = `<div class="card"><div class="row"><h2 style="margin:0">${esc(opts.title)}</h2><span class="mute small">Question ${i + 1} of ${list.length} · no hints until you submit</span></div></div>
+    <div class="card"><div class="qnav">${list.map((q, k) => `<button data-k="${k}" class="${ans[q.id] != null ? 'ans' : ''} ${k === i ? 'cur' : ''} ${flags[q.id] ? 'flag' : ''}">${k + 1}</button>`).join('')}</div>
+    <div class="q">${esc(m.q)}</div>${m.c.map((c, k) => `<button class="choice ${ans[m.id] === k ? 'sel' : ''}" data-c="${k}">${'ABCD'[k]}. ${esc(c)}</button>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="prev" ${i ? '' : 'disabled'}>← Prev</button><button class="btn ghost" id="next" ${i < list.length - 1 ? '' : 'disabled'}>Next →</button>
+    <button class="btn ghost" id="flag">${flags[m.id] ? 'Unflag' : 'Flag for review'}</button><span style="flex:1"></span>
+    <button class="btn" id="submit">Submit ${esc(opts.submitLabel || 'set')} (${Object.keys(ans).length}/${list.length} answered)</button></div></div>`;
+    $('#app').querySelectorAll('.qnav button').forEach(b => b.onclick = () => { i = +b.dataset.k; draw(); });
+    $('#app').querySelectorAll('.choice').forEach(b => b.onclick = () => { ans[m.id] = +b.dataset.c; draw(); });
+    $('#prev').onclick = () => { i--; draw(); }; $('#next').onclick = () => { i++; draw(); };
+    $('#flag').onclick = () => { flags[m.id] = !flags[m.id]; draw(); };
+    $('#submit').onclick = async () => { const left = list.length - Object.keys(ans).length; if (left && !(await ask(left + ' unanswered. Submit anyway? Unanswered = wrong.'))) return; finish(); };
+  }
+  function finish() { busy = false; opts.onDone(list.map(m => ({ m, pick: ans[m.id], ok: ans[m.id] === m.a }))); }
+  opts.finish = finish;
+  draw();
+  return opts;
+}
+function mcqReview(results) {
+  setCtx({ mode: 'review', kind: 'mcq-review', results });
+  return results.map(({ m, pick, ok }, k) => `<div class="card"><div class="row"><b>${k + 1}.</b> <span class="pill ${ok ? 'p-stable' : 'p-open'}">${ok ? 'Correct' : 'Missed'}</span><span class="mute small">${esc(m.gap)} · ${esc(GAPS[m.gap] || '')} · ${esc(m.area)}</span></div>
+    <div class="q">${esc(m.q)}</div>${m.c.map((c, j) => `<div class="choice ${j === m.a ? 'right' : (j === pick ? 'wrong' : '')}">${'ABCD'[j]}. ${esc(c)}${j === pick ? ' <b>← you</b>' : ''}</div>`).join('')}
+    <div class="fb ${ok ? 'ok' : 'bad'}"><b>Why:</b> ${esc(m.why)}</div></div>`).join('');
+}
+
+// ---------- views ----------
+const R = {};
+R.home = () => {
+  const t = today(); const dueM = MCQ.filter(m => S.items[m.id] && S.items[m.id].due <= t).length;
+  const dueS = SIMS.filter(s => S.items[s.id] && S.items[s.id].due <= t).length;
+  const last7 = S.sessions.filter(x => daysBetween(x.d, t) < 7);
+  const mins = Math.round(last7.reduce((a, x) => a + (x.ms || 0), 0) / 60000);
+  const gapRows = Object.keys(GAPS).filter(g => g !== 'FAR-OTHER').map(g => { const st = gapStatus(g); const sims = SIMS.filter(s => s.gap === g).length; const q = MCQ.filter(m => m.gap === g).length;
+    return `<tr><td><b>${g.replace('FAR-', '')}</b></td><td>${esc(GAPS[g])}</td><td><span class="pill p-${st.s}">${st.label}</span></td><td>${st.n ? Math.round(st.acc * 100) + '% · ' + st.winDays + ' win day(s)' : '—'}</td><td class="mute">${q} MCQ${sims ? ' · ' + sims + ' sim' : ''}</td></tr>`; }).join('');
+  $('#app').innerHTML = `<div class="grid">
+    <div class="card stat"><b>${dueM + dueS}</b><span>items due today</span></div>
+    <div class="card stat"><b>${mins} / 420</b><span>minutes this week (goal: 1 hr/day)</span><div class="bar"><i style="width:${Math.min(100, mins / 4.2)}%"></i></div></div>
+    <div class="card stat"><b>${S.errors.filter(e => e.retry <= t).length}</b><span>errors due for a retry</span></div>
+    <div class="card stat"><b>${Object.keys(GAPS).filter(g => g !== 'FAR-OTHER' && gapStatus(g).s === 'stable').length} / 22</b><span>gaps stable for now</span></div></div>
+  <div class="card"><h3>Today's hour</h3><p class="mute small" style="margin-top:0">About 20 min daily review, 20 min one sim, 20 min fixing the errors it shows. Mock testlet once a week instead.</p>
+    <div class="row"><button class="btn" data-go="daily">Start daily review (10 cold)</button><button class="btn ghost" data-go="sims">Pick a sim</button><button class="btn ghost" data-go="mock">Mock testlet (60 min)</button></div></div>
+  <div class="card"><h3>FAR 2027 gap queue</h3><p class="mute small" style="margin-top:0">A gap only reads "Stable for now" after wins (80%+) on 3 different days spread over at least a week, with the latest attempt a win. Familiar questions alone never close it.</p>
+    <table><tr><th>ID</th><th>Gap</th><th>Status</th><th>Your record</th><th>Bank</th></tr>${gapRows}</table></div>`;
+  $('#app').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+};
+
+R.daily = () => {
+  const t0 = Date.now(); const set = pickMCQ(10);
+  mcqRunner(set, { title: 'Daily review · 10 cold questions', onDone: res => {
+    res.forEach(({ m, pick, ok }) => record(m.id, m.gap, ok ? 1 : 0, pick == null ? 'unanswered' : 'picked ' + 'ABCD'[pick] + ', answer ' + 'ABCD'[m.a]));
+    const score = res.filter(r => r.ok).length;
+    S.sessions.push({ d: today(), kind: 'daily', score, max: res.length, ms: Date.now() - t0 }); save();
+    const missedGaps = new Set(res.filter(r => !r.ok).map(r => r.m.gap));
+    const transfer = missedGaps.size ? pickMCQ(3, new Set(set.map(m => m.id)), missedGaps) : [];
+    const weakSim = SIMS.find(s => missedGaps.has(s.gap)) || SIMS.slice().sort((a, b) => (gapStatus(a.gap).n) - (gapStatus(b.gap).n))[0];
+    const pattern = [...missedGaps].map(g => esc(g.replace('FAR-', '') + ' ' + (GAPS[g] || ''))).join(', ');
+    $('#app').innerHTML = `<div class="card"><h2>Score: ${score}/10 (${score * 10}%)</h2>
+      <p>${score >= 8 ? 'Solid set.' : score >= 6 ? 'Passable, but the misses below are the work for today.' : 'Rough set. That is useful: it shows exactly where to spend the hour.'} ${pattern ? '<br><b>Missed areas:</b> ' + pattern : ''}</p>
+      <div class="row">${transfer.length ? '<button class="btn" id="tr">Transfer check: ' + transfer.length + ' new questions on what you missed</button>' : ''}<button class="btn ghost" id="sim">Next: sim on ${esc(GAPS[weakSim.gap])}</button><button class="btn ghost" data-go="home">Home</button>${window.genMore ? '<button class="btn ghost" id="more">3 more like my misses (Claude, unverified)</button>' : ''}</div></div>` + mcqReview(res);
+    if ($('#more')) $('#more').onclick = () => window.genMore(missedGaps.size ? [...missedGaps] : [...new Set(set.map(m => m.gap))]);
+    if (transfer.length) $('#tr').onclick = () => { const t1 = Date.now(); mcqRunner(transfer, { title: 'Transfer check', onDone: r2 => {
+      r2.forEach(({ m, pick, ok }) => record(m.id, m.gap, ok ? 1 : 0, 'transfer: ' + (pick == null ? 'unanswered' : 'picked ' + 'ABCD'[pick])));
+      S.sessions.push({ d: today(), kind: 'transfer', score: r2.filter(x => x.ok).length, max: r2.length, ms: Date.now() - t1 }); save();
+      $('#app').innerHTML = `<div class="card"><h2>Transfer: ${r2.filter(x => x.ok).length}/${r2.length}</h2><div class="row"><button class="btn" id="sim2">Sim on ${esc(GAPS[weakSim.gap])}</button><button class="btn ghost" data-go="home">Home</button></div></div>` + mcqReview(r2);
+      $('#sim2').onclick = () => openSim(weakSim); wire(); } }); };
+    $('#sim').onclick = () => openSim(weakSim); wire();
+  } });
+};
+function wire() { $('#app').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go)); }
+
+R.sims = () => {
+  $('#app').innerHTML = `<div class="card"><h2>Task-based simulations</h2><p class="mute small" style="margin-top:0">Exhibits on the left, response grid on the right, partial credit per cell. Distractor exhibits are deliberate, like the real exam.</p></div>` +
+    SIMS.map((s, k) => { const it = S.items[s.id]; const last = it && it.hist[it.hist.length - 1];
+      return `<div class="card"><div class="row"><div style="flex:1"><h3>${esc(s.title)}</h3><span class="mute small">${esc(s.gap)} · ${esc(s.area)} · ~${s.minutes} min · ${s.cells.length} tasks${last ? ' · last: ' + Math.round(last.r * 100) + '% on ' + last.d + (it.due <= today() ? ' · <b>due</b>' : ' · next ' + it.due) : ' · not tried'}</span></div><button class="btn" data-k="${k}">Open</button></div></div>`; }).join('');
+  $('#app').querySelectorAll('[data-k]').forEach(b => b.onclick = () => openSim(SIMS[+b.dataset.k]));
+};
+
+function parseNum(v) { if (v == null) return NaN; let s = String(v).trim(); if (!s) return NaN; let neg = /^\(.*\)$/.test(s) || /^-/.test(s); s = s.replace(/[()$,\s-]/g, ''); const n = parseFloat(s); return isNaN(n) ? NaN : (neg ? -n : n); }
+function normRes(v) { const d = String(v || '').replace(/[^0-9]/g, ''); return d.length >= 5 ? d.slice(0, 3) + '-' + d.slice(3, 5) : d; }
+function simMax(sim) { return sim.cells.reduce((t, c) => t + (c.type === 'je' ? c.entries.reduce((a, e) => a + e.lines.length, 0) : 1), 0); }
+
+function gradeSim(sim, root) {
+  let pts = 0; const out = {};
+  for (const c of sim.cells) {
+    if (c.type === 'num') { const v = parseNum(root.querySelector(`[data-cell="${c.id}"]`).value); const ok = !isNaN(v) && Math.abs(v - c.answer) <= (c.tol || 0) + 1e-9; pts += ok ? 1 : 0; out[c.id] = { ok, got: v }; }
+    else if (c.type === 'select') { const v = root.querySelector(`[data-cell="${c.id}"]`).value; const ok = v === c.answer; pts += ok ? 1 : 0; out[c.id] = { ok, got: v }; }
+    else if (c.type === 'research') { const v = normRes(root.querySelector(`[data-cell="${c.id}"]`).value); const ok = v === c.answer; const half = !ok && v.slice(0, 3) === c.answer.slice(0, 3); pts += ok ? 1 : half ? 0.5 : 0; out[c.id] = { ok, half, got: v }; }
+    else if (c.type === 'je') {
+      let got = 0, max = 0; const per = [];
+      c.entries.forEach((e, ei) => {
+        const rows = [...root.querySelectorAll(`[data-je="${c.id}-${ei}"]`)].map(r => ({ a: r.querySelector('select').value, dr: parseNum(r.querySelectorAll('input')[0].value) || 0, cr: parseNum(r.querySelectorAll('input')[1].value) || 0 })).filter(r => r.a || r.dr || r.cr);
+        const used = new Set(); let hit = 0;
+        for (const [a, dr, cr] of e.lines) { const k = rows.findIndex((r, ix) => !used.has(ix) && r.a === a && Math.abs(r.dr - dr) < 0.5 && Math.abs(r.cr - cr) < 0.5); if (k >= 0) { used.add(k); hit++; } }
+        const extra = rows.length - used.size; const sc = Math.max(0, hit - extra);
+        got += sc; max += e.lines.length; per.push({ sc, of: e.lines.length });
+      });
+      pts += got; out[c.id] = { ok: got === max, part: got > 0 && got < max, per, got, max };
+    }
+  }
+  return { pts, max: simMax(sim), out };
+}
+
+function openSim(sim, opts = {}) {
+  view = 'sims'; renderNav(); busy = true; const t0 = Date.now(); let ex = 0;
+  setCtx({ mode: opts.testlet ? 'locked' : 'practice', kind: 'sim', sim });
+  $('#calc').hidden = false;
+  const cellHTML = c => {
+    if (c.type === 'num') return `<input class="num" data-cell="${c.id}" inputmode="decimal" placeholder="${c.dp ? '0.00' : '0'}">`;
+    if (c.type === 'select') return `<select data-cell="${c.id}"><option value="">— select —</option>${c.options.map(o => `<option>${esc(o)}</option>`).join('')}</select>`;
+    if (c.type === 'research') return `<input data-cell="${c.id}" placeholder="e.g. 999-99">`;
+    if (c.type === 'je') return c.entries.map((e, ei) => `<div class="small" style="margin:8px 0 3px"><b>${esc(e.ref)}</b></div><table class="je"><tr><th style="width:52%">Account</th><th>Debit</th><th>Credit</th></tr>${Array.from({ length: e.lines.length + 1 }, () => `<tr data-je="${c.id}-${ei}"><td><select><option value=""></option>${shuffle(c.accounts).map(a => `<option>${esc(a)}</option>`).join('')}</select></td><td><input class="num"></td><td><input class="num"></td></tr>`).join('')}</table>`).join('');
+  };
+  $('#app').innerHTML = `<div class="card"><div class="row"><div style="flex:1"><h2 style="margin:0">${esc(sim.title)}</h2><span class="mute small">${esc(sim.gap)} · ${esc(sim.area)}${opts.testlet ? ' · ' + esc(opts.testlet) : ''}</span></div>${opts.testlet ? '' : `<button class="btn ghost" id="timed">Start ${sim.minutes}-min timer</button>`}</div><p style="margin:8px 0 0">${esc(sim.task)}</p></div>
+  <div class="sim"><div><div class="tabs" id="tabs"></div><div class="exbody" id="exb"></div></div>
+  <div class="card" id="grid">${sim.cells.map(c => `<div class="cell" data-c="${c.id}"><label>${esc(c.label)}</label>${cellHTML(c)}<div class="fbx"></div></div>`).join('')}
+  <div class="row" style="margin-top:12px"><span style="flex:1"></span><button class="btn" id="submitSim">${opts.testlet ? 'Submit task' : 'Submit and score'}</button></div></div></div>`;
+  const drawEx = () => { $('#tabs').innerHTML = sim.exhibits.map((e, k) => `<button class="${k === ex ? 'on' : ''}" data-x="${k}">${esc(e.name)}</button>`).join(''); $('#exb').innerHTML = sim.exhibits[ex].body; $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { ex = +b.dataset.x; drawEx(); }); };
+  drawEx();
+  if ($('#timed')) $('#timed').onclick = () => { startTimer(sim.minutes, () => { submit(); tell('Time. Scored what you had.'); }); $('#timed').disabled = true; };
+  const submit = () => {
+    busy = false; stopTimer(); const g = gradeSim(sim, $('#grid')); const ratio = g.pts / g.max;
+    if (!opts.noRecord) { record(sim.id, sim.gap, ratio, `sim ${g.pts}/${g.max}: missed ` + sim.cells.filter(c => !g.out[c.id].ok).map(c => c.id).join(', ')); S.sessions.push({ d: today(), kind: 'sim', id: sim.id, score: g.pts, max: g.max, ms: Date.now() - t0 }); save(); }
+    if (opts.onDone) return opts.onDone(g, sim);
+    showSimFeedback(sim, g);
+  };
+  $('#submitSim').onclick = async () => { if (await ask('Submit this simulation for scoring?')) submit(); };
+}
+function showSimFeedback(sim, g, root = document) {
+  setCtx({ mode: 'review', kind: 'sim', sim, grade: g });
+  for (const c of sim.cells) { const o = g.out[c.id]; const box = root.querySelector(`.cell[data-c="${c.id}"] .fbx`); if (!box) continue;
+    let key = c.type === 'num' ? (c.dp ? c.answer.toFixed(c.dp) : c.answer.toLocaleString()) : c.type === 'je' ? '' : c.answer;
+    let extra = c.type === 'je' ? '<br>' + o.per.map((p, i) => `Entry ${i + 1}: ${p.sc}/${p.of}`).join(' · ') + '<br><b>Key:</b><br>' + c.entries.map(e => `${esc(e.ref)}: ` + e.lines.map(([a, d, cr]) => (d ? 'Dr ' : '&nbsp;&nbsp;Cr ') + esc(a) + ' ' + (d || cr).toLocaleString()).join('; ')).join('<br>') : '';
+    box.innerHTML = `<div class="fb ${o.ok ? 'ok' : (o.half || o.part) ? 'part' : 'bad'}"><b>${o.ok ? '✓' : (o.half || o.part) ? '½' : '✗'}</b> ${key !== '' ? '<b>Key: ' + esc(key) + '</b> · ' : ''}${esc(c.explain)}${extra}</div>`; }
+  root.querySelectorAll('#grid input, #grid select').forEach(x => x.disabled = true);
+  const b = root.querySelector('#submitSim'); if (b) { b.outerHTML = `<span class="pill ${g.pts / g.max >= 0.8 ? 'p-stable' : g.pts / g.max >= 0.6 ? 'p-prac' : 'p-open'}" style="font-size:15px">Score ${+g.pts.toFixed(1)}/${g.max} (${Math.round(g.pts / g.max * 100)}%)</span><button class="btn ghost" id="again">Back to sims</button>${window.genMore ? '<button class="btn ghost" id="more">3 more on this topic (Claude, unverified)</button>' : ''}`; root.querySelector('#again').onclick = () => go('sims'); if (root.querySelector('#more')) root.querySelector('#more').onclick = () => window.genMore([sim.gap]); }
+  window.scrollTo(0, 0);
+}
+
+R.mock = () => {
+  $('#app').innerHTML = `<div class="card"><h2>Mock testlet · 60 minutes</h2><p>Built like a slice of the real FAR section: one MCQ testlet (12 questions), then two task-based simulations. Once you submit a testlet you can't go back, same as exam day. Scored 50% MCQ / 50% TBS, the real exam's weighting. This is a raw percent, not the AICPA's 0–99 scaled score.</p>
+  <div class="note">The real FAR section is 4 hours: 50 MCQs and 7 TBS in 5 testlets. This mock is a 1-hour cut so it fits your daily hour.</div><div class="row" style="margin-top:12px"><button class="btn" id="go">Start the clock</button></div></div>`;
+  $('#go').onclick = () => {
+    const t0 = Date.now(); const mq = pickMCQ(12); const sims = shuffle(SIMS).slice(0, 2); let mcqRes = null; const simRes = []; let runner;
+    const end = () => { const mPct = mcqRes ? mcqRes.filter(r => r.ok).length / mcqRes.length : 0; const sPct = simRes.length ? simRes.reduce((a, g) => a + g.pts / g.max, 0) / 2 : 0; const total = Math.round((mPct * 0.5 + sPct * 0.5) * 100);
+      S.sessions.push({ d: today(), kind: 'mock', score: total, max: 100, ms: Date.now() - t0 }); save(); stopTimer(); busy = false; $('#calc').hidden = true;
+      $('#app').innerHTML = `<div class="card"><h2>Mock result: ${total}%</h2><table><tr><td>MCQ testlet</td><td>${mcqRes ? mcqRes.filter(r => r.ok).length + '/' + mcqRes.length : 'not finished'}</td></tr>${sims.map((s, k) => `<tr><td>${esc(s.title)}</td><td>${simRes[k] ? +simRes[k].pts.toFixed(1) + '/' + simRes[k].max : 'not finished'}</td></tr>`).join('')}</table>
+      <p class="mute small">Raw percent only. Use it to compare yourself week to week, not to predict a 75.</p><div class="row"><button class="btn ghost" data-go="home">Home</button><button class="btn ghost" data-go="errors">See the error log</button></div></div>` + (mcqRes ? '<h3>MCQ review</h3>' + mcqReview(mcqRes) : '');
+      wire(); };
+    startTimer(60, () => { tell('Time is up. Unfinished work scores zero, like the real exam.'); if (!mcqRes && runner) { runner.finish(); } else end(); });
+    const runSim = k => { if (k >= sims.length) return end(); openSim(sims[k], { testlet: 'Testlet 2, task ' + (k + 1) + ' of 2', onDone: g => { simRes[k] = g; busy = true; runSim(k + 1); } }); };
+    runner = mcqRunner(mq, { title: 'Mock · Testlet 1 of 2 (MCQ)', submitLabel: 'testlet', onDone: res => { mcqRes = res; res.forEach(({ m, pick, ok }) => record(m.id, m.gap, ok ? 1 : 0, 'mock: ' + (pick == null ? 'unanswered' : 'picked ' + 'ABCD'[pick]))); save(); busy = true; if (tHandle) runSim(0); else end(); } });
+  };
+};
+
+R.errors = () => {
+  const t = today();
+  $('#app').innerHTML = `<div class="card"><h2>Error log</h2><p class="mute small" style="margin-top:0">Every miss, newest first, with when it comes back. Retries are pulled into your daily review automatically.</p>
+  ${S.errors.length ? `<table><tr><th>Date</th><th>Item</th><th>Gap</th><th>What happened</th><th>Retry</th></tr>${S.errors.map(e => { const m = MCQ.find(x => x.id === e.id); const s = SIMS.find(x => x.id === e.id);
+    return `<tr><td>${e.d}</td><td>${esc(e.id)}${m ? '<div class="mute small">' + esc(m.q.slice(0, 90)) + '…</div>' : s ? '<div class="mute small">' + esc(s.title) + '</div>' : ''}</td><td>${esc(e.gap.replace('FAR-', ''))}</td><td class="small">${esc(e.detail || '')}</td><td>${e.retry <= t ? '<b>due</b>' : e.retry}</td></tr>`; }).join('')}</table>` : '<p>No errors logged yet. Do a daily review first.</p>'}</div>`;
+};
+
+R.data = () => {
+  const bySess = S.sessions.slice(-30).reverse();
+  $('#app').innerHTML = `<div class="card"><h2>Progress data</h2><p class="mute small" style="margin-top:0">Saved in this browser only. Export to move between GitHub Pages, the NucBox copy and the Claude artifact.</p>
+  <div class="row"><button class="btn" id="exp">Export progress (.json)</button><label class="btn ghost" style="cursor:pointer">Import progress<input type="file" id="imp" accept=".json" hidden></label><button class="btn ghost" id="wipe">Reset all progress</button></div>
+  <div id="expBox" hidden style="margin-top:12px"><p class="small mute">If no file downloaded (the Claude artifact blocks downloads), copy this text and save it, or paste it into another copy's import box.</p><textarea id="expTxt" rows="4" style="width:100%;font-family:var(--mono);font-size:12px" readonly></textarea><button class="btn ghost" id="copy">Copy</button></div>
+  <details style="margin-top:12px"><summary class="small">Import by pasting text instead</summary><textarea id="pasteTxt" rows="4" style="width:100%;font-family:var(--mono);font-size:12px"></textarea><button class="btn ghost" id="pasteGo">Import pasted progress</button></details></div>
+  <div class="card"><h3>Recent sessions</h3>${bySess.length ? `<table><tr><th>Date</th><th>Type</th><th>Score</th><th>Minutes</th></tr>${bySess.map(s => `<tr><td>${s.d}</td><td>${esc(s.kind)}${s.id ? ' · ' + esc(s.id) : ''}</td><td>${+(+s.score).toFixed(1)}/${s.max}</td><td>${Math.round((s.ms || 0) / 60000)}</td></tr>`).join('')}</table>` : '<p>Nothing yet.</p>'}</div>`;
+  $('#exp').onclick = () => { const txt = JSON.stringify(S); try { const b = new Blob([txt], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'canon-far-progress-' + today() + '.json'; a.click(); } catch (x) {}
+    $('#expBox').hidden = false; $('#expTxt').value = txt; };
+  $('#copy').onclick = () => { try { navigator.clipboard.writeText($('#expTxt').value).then(() => tell('Copied.'), () => $('#expTxt').select()); } catch (x) { $('#expTxt').select(); } };
+  $('#pasteGo').onclick = () => doImport($('#pasteTxt').value);
+  const doImport = t => { try { const d = JSON.parse(t); if (!d.items || !d.sessions) throw 0; S = d; save(); tell('Imported.'); go('home'); } catch (x) { tell('That is not a Canon FAR progress export.'); } };
+  $('#imp').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(doImport); };
+  $('#wipe').onclick = async () => { if (await ask('Erase all progress in this browser? Export first if you want a backup.')) { S = { items: {}, sessions: [], errors: [] }; save(); go('home'); } };
+};
+
+// calculator (digits and + - * / ( ) . only)
+$('#calcIn').oninput = e => { const v = e.target.value; if (!/^[\d+\-*/().\s,]*$/.test(v)) { $('#calcOut').textContent = 'digits and + - * / only'; return; }
+  try { const r = Function('return (' + (v.replace(/,/g, '') || 0) + ')')(); $('#calcOut').textContent = isFinite(r) ? (+r.toFixed(6)).toLocaleString() : ''; } catch (x) { $('#calcOut').textContent = ''; } };
+
+window.FARAPP = { get S() { return S; }, set S(v) { S = v; }, get CTX() { return CTX; }, GAPS, SIMS, MCQ, gapStatus, today, daysBetween, record, save, mcqRunner, mcqReview, go, esc, $, shuffle, wire: () => wire(), parseNum, rerender: () => (R[view])() };
+window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+renderNav(); R.home();
+})();
+</script>
+<script>
+/*__TUTOR__*/
+</script>
+</body>
+</html>
