@@ -2,7 +2,7 @@
 // Run: node tests/verify.js   (exit 1 on any mismatch)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['sims.js', 'mcq.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
+for (const f of ['sims.js', 'sims2.js', 'mcq.js', 'mcq2.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
 const SIMS = ctx.window.FAR_SIMS, MCQ = ctx.window.FAR_MCQ;
 let fails = 0, checks = 0;
 const R = Math.round;
@@ -57,6 +57,28 @@ function eq(simId, cellId, expected) {
   eq('TBS-G01-PPE', 'eqad', 240000 + eqDep - (soldAD0 + deprSold)); eq('TBS-G01-PPE', 'bldad', 450000 + 1500000 / 50);
   eq('TBS-G01-PPE', 'totcost', land + 1500000 + (600000 + newEq - 80000));
 }
+// Debt modification
+{ const af = (1 - Math.pow(1.08, -4)) / 0.08, pv1 = Math.pow(1.08, -4);
+  const pvNew = R(50000 * af + 1000000 * pv1 + 20000), pct = +((1000000 - pvNew) / 10000).toFixed(1);
+  eq('TBS-G06-DEBTMOD', 'pvnew', pvNew); eq('TBS-G06-DEBTMOD', 'pct', pct); eq('TBS-G06-DEBTMOD', 'carry', 1000000 - 20000);
+  const alt = (1000000 - (40000 * af + 1000000 * pv1 + 20000)) / 1000000; checks++; if (!(pct < 10 && alt >= 0.10)) { fails++; console.log('FAIL debt mod 10% logic'); } }
+// Consolidation
+{ const tot = 640000 + 160000, fvna = 600000 + 50000, dep = 50000 / 5, nciInc = 0.2 * (100000 - dep);
+  eq('TBS-G18-CONSOL', 'gw', tot - fvna); eq('TBS-G18-CONSOL', 'dep', dep); eq('TBS-G18-CONSOL', 'upi', (80000 - 60000) * 0.25);
+  eq('TBS-G18-CONSOL', 'nciinc', nciInc); eq('TBS-G18-CONSOL', 'nciend', 160000 + nciInc - 0.2 * 20000); }
+// Investments
+{ const price = R(6000 * (1 - Math.pow(1.07, -5)) / 0.07 + 100000 * Math.pow(1.07, -5));
+  checks++; if (price !== 95900) { fails++; console.log('FAIL HTM price ' + price); }
+  const int = R(price * 0.07), am = price + int - 6000;
+  eq('TBS-G16-INVEST', 'again', 58000 - 50000); eq('TBS-G16-INVEST', 'boci', 194000 - 200000); eq('TBS-G16-INVEST', 'cint', int);
+  eq('TBS-G16-INVEST', 'camort', am); eq('TBS-G16-INVEST', 'cnet', am - 1200); }
+// Subsequent events
+eq('TBS-G21-SUBSEQ', 'adj', -(40000 + (90000 - 60000) + (120000 - 100000)));
+// Equity statement
+{ const cs = 100000 + 10000, apic = 900000 + 10000 * 14 + 2000 * 2, sh = 100000 + 10000 - 5000 + 2000, div = sh * 0.5;
+  const re = 1500000 + 400000 - div, aoci = 20000 - 12000, ts = 3000 * 18;
+  eq('TBS-G11-EQUITY', 'cs', cs); eq('TBS-G11-EQUITY', 'apic', apic); eq('TBS-G11-EQUITY', 'div', div); eq('TBS-G11-EQUITY', 're', re);
+  eq('TBS-G11-EQUITY', 'aoci', aoci); eq('TBS-G11-EQUITY', 'ts', ts); eq('TBS-G11-EQUITY', 'tot', cs + apic + re + aoci - ts); eq('TBS-G11-EQUITY', 'ci', 400000 - 12000); }
 // Structural checks
 for (const s of SIMS) for (const c of s.cells) { if (c.type === 'select') { checks++; if (!c.options.includes(c.answer)) { fails++; console.log(`FAIL ${s.id}.${c.id} answer not in options`); } } }
 const ids = new Set();
