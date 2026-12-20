@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Canon Logic OS</title>
+  <meta name="claude:search" content="A personal home screen and app launcher. Opens on a daily routine strip, a this-week panel of time spent in Claude threads, an inbox of items needing attention, quick capture notes and app tiles by group, with a scrolling sports-style ticker along the bottom. Can be installed as a desktop app with a hotkey." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -20,7 +21,7 @@
       --live-rgb: 139, 196, 138; --live-text: #B5DDB3;
       --danger-rgb: 224, 122, 106; --danger-text: #F0AFA4;
       --accent2-rgb: 138, 160, 224;
-      --g-tools: #7FB2E5; --g-life: #8BC48A; --g-play: #E39A6B;
+      --g-tools: #7FB2E5; --g-life: #8BC48A; --g-play: #E39A6B; --g-school: #C9A6F0; --g-web: #9AA4B2;
       --glass: 0.88;
     }
     html[data-theme="blueprint"] {
@@ -33,7 +34,7 @@
       --live-rgb: 110, 231, 183; --live-text: #A7F3D0;
       --danger-rgb: 255, 138, 128; --danger-text: #FFB4AC;
       --accent2-rgb: 190, 160, 255;
-      --g-tools: #7CC4FF; --g-life: #6EE7B7; --g-play: #FFB86B;
+      --g-tools: #7CC4FF; --g-life: #6EE7B7; --g-play: #FFB86B; --g-school: #C4B5FD; --g-web: #A5B4C8;
       --glass: 0.84;
     }
     html[data-theme="paper"] {
@@ -46,7 +47,7 @@
       --live-rgb: 46, 125, 79; --live-text: #1F6B3F;
       --danger-rgb: 179, 65, 47; --danger-text: #8F3222;
       --accent2-rgb: 92, 84, 170;
-      --g-tools: #2F6F9F; --g-life: #2E7D4F; --g-play: #B5562A;
+      --g-tools: #2F6F9F; --g-life: #2E7D4F; --g-play: #B5562A; --g-school: #6B4FA0; --g-web: #5B6573;
       --glass: 0.92;
     }
     :root {
@@ -1085,6 +1086,7 @@
       font: 600 0.88rem var(--font-body); text-decoration: none; cursor: pointer;
     }
     .r-open:hover { background: color-mix(in srgb, var(--slot) 26%, transparent); }
+    .r-open.r-also { flex: 0 1 auto; padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .r-open.is-soon { border-style: dashed; background: transparent; color: var(--text-muted); cursor: default; }
     .r-check {
       min-width: 40px; min-height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border);
@@ -1102,7 +1104,63 @@
     .theme-opt[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
     .theme-opt svg { width: 100%; height: auto; border-radius: 6px; display: block; }
     .theme-opt small { color: var(--text-muted); font-size: 0.74rem; }
+
+    /* v0.9: This week panel */
+    .week-panel { margin: 0 0 24px; }
+    .week-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 960px) { .week-grid { grid-template-columns: 1fr 1.35fr; align-items: start; } }
+    .week-sub { margin: 2px 0 0; color: var(--text-muted); font-size: 0.8rem; }
+    .week-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .week-big b { font: 700 2.3rem var(--font-display); letter-spacing: -0.02em; color: var(--text-primary); }
+    .week-big span { color: var(--text-secondary); font-size: 0.88rem; }
+    .week-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+    .week-kpi { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
+    .week-kpi b { display: block; font: 600 1.1rem var(--font-mono); color: var(--text-primary); }
+    .week-kpi span { font-size: 0.72rem; color: var(--text-muted); }
+    .week-days { width: 100%; height: 86px; display: block; }
+    .week-days text { fill: var(--text-muted); font: 10px var(--font-body); }
+    .week-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .week-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) 90px 62px; gap: 10px; align-items: center; padding: 7px 8px; border-radius: var(--radius-sm); color: var(--text-primary); text-decoration: none; }
+    a.week-row:hover { background: var(--accent-soft); }
+    .week-row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+    .week-row .dot.blocked, .week-row .dot.review_ready { background: var(--warm); }
+    .week-row .dot.working { background: var(--accent); }
+    .week-row .nm { font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .week-row .nm small { display: block; color: var(--text-muted); font-size: 0.72rem; }
+    .week-row .bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+    .week-row .bar i { display: block; height: 100%; background: var(--accent); }
+    .week-row .h { font: 500 0.8rem var(--font-mono); text-align: right; color: var(--text-secondary); }
+    .week-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .week-note { color: var(--text-muted); font-size: 0.74rem; }
+    .btn-accent { border-color: var(--accent); color: var(--accent-text); text-decoration: none; white-space: nowrap; }
+    @media (max-width: 560px) { .week-row { grid-template-columns: 10px minmax(0, 1fr) 56px; } .week-row .bar { display: none; } }
+
+    /* v0.9: ESPN-style ticker */
+    body.has-ticker .shell { padding-bottom: 96px; }
+    .ticker { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: stretch; height: 40px;
+      background: rgb(var(--panel-rgb)); border-top: 2px solid var(--accent); box-shadow: 0 -8px 24px rgba(var(--shadow-rgb), 0.35); }
+    .ticker[hidden] { display: none; }
+    .ticker-label { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: var(--accent); color: var(--on-accent);
+      font: 700 0.78rem var(--font-display); letter-spacing: 0.08em; }
+    .ticker-label .live-dot { background: var(--on-accent); }
+    .ticker-viewport { flex: 1; overflow: hidden; position: relative; mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+    .ticker-track { display: inline-flex; white-space: nowrap; height: 100%; align-items: center; animation: tickerMove var(--ticker-dur, 60s) linear infinite; }
+    .ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+    .tick { display: inline-flex; align-items: center; gap: 8px; padding: 0 22px; font-size: 0.86rem; color: var(--text-primary); border-right: 1px solid var(--border); text-decoration: none; }
+    .tick b { font: 700 0.72rem var(--font-mono); letter-spacing: 0.06em; color: var(--accent-text); }
+    .tick.warn b { color: var(--warm-text); }
+    a.tick:hover { color: var(--accent-text); }
+    @keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none; }
+      .ticker-viewport { overflow-x: auto; mask-image: none; }
+    }
+
+    /* v0.9: desktop mode */
+    .btn-desk[hidden] { display: none; }
+    .btn-desk { border-color: var(--accent); }
   </style>
+  <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["shortcuts", "menu-bar"]}</script>
 </head>
 <body>
   <div id="wallpaperLayer" class="wallpaper-layer wp-graph" aria-hidden="true"></div>
@@ -1136,6 +1194,7 @@
           <span class="label" id="registrySource">Snapshot</span>
           <span id="registryUpdated">—</span>
         </div>
+        <button type="button" class="btn-ghost btn-desk" id="deskBtn" hidden></button>
         <button type="button" class="btn-ghost" id="openWallpaperBtn" aria-haspopup="dialog">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="2"></rect>
@@ -1159,6 +1218,29 @@
         </div>
         <svg class="day-route" id="dayRoute" viewBox="0 0 1000 140" role="group" aria-label="Today's routine, tap a step to mark it done"></svg>
         <div class="routine-grid" id="routineGrid"></div>
+      </section>
+
+      <section class="panel week-panel" aria-labelledby="weekHeading" id="weekPanel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="weekHeading">This week in Claude</h2>
+            <p class="week-sub" id="weekRange">Monday to now</p>
+          </div>
+          <a class="btn-ghost btn-accent" id="weekReview" href="https://claude.ai/artifact/Hqc6yaXkFZqHvL6hueeHzt" target="_blank" rel="noopener">Deep review →</a>
+        </div>
+        <div class="week-grid">
+          <div>
+            <div class="week-big"><b id="weekHours">—</b><span id="weekHoursSub"></span></div>
+            <div class="week-kpis" id="weekKpis"></div>
+            <svg class="week-days" id="weekDays" viewBox="0 0 420 86" role="img" aria-label="Your time per day this week"></svg>
+          </div>
+          <div>
+            <ul class="week-list" id="weekList"></ul>
+            <div class="week-foot">
+              <span class="week-note" id="weekNote"></span>
+            </div>
+          </div>
+        </div>
       </section>
 
       <div class="group-header"><span class="group-dot" style="background:var(--warm)"></span><h2 class="group-title">Inbox</h2></div>
@@ -1253,11 +1335,13 @@
     (function () {
       "use strict";
 
-      const GROUP_ORDER = ["Tools", "Life", "Play"];
+      const GROUP_ORDER = ["School", "Tools", "Life", "Play", "Website"];
       const GROUP_COLORS = {
+        School: "var(--g-school)",
         Tools: "var(--g-tools)",
         Life: "var(--g-life)",
-        Play: "var(--g-play)"
+        Play: "var(--g-play)",
+        Website: "var(--g-web)"
       };
       const openFolders = new Set();
       try { JSON.parse(localStorage.getItem("canon_os_open_folders") || "[]").forEach(function (f) { openFolders.add(String(f)); }); } catch (e) {}
@@ -1297,6 +1381,14 @@
         if (words.length === 0) return "?";
         if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
         return (words[0][0] + words[1][0]).toUpperCase();
+      }
+
+      /* v0.10: badge says where the tile actually opens, not who built it */
+      function runsOnLabel(app) {
+        const l = String(app.link || "");
+        if (l.indexOf("https://claude.ai/") === 0) return "Claude";
+        if (/^https:\/\/[^/]*github\.io\//.test(l)) return "Web";
+        return "";
       }
 
       function formatPlatform(platform) {
@@ -1620,10 +1712,12 @@
             stBadge.textContent = status;
             badges.appendChild(stBadge);
 
-            if (app.platform === "claude" || app.platform === "gpt") {
+            const runsOn = runsOnLabel(app);
+            if (runsOn) {
               const platBadge = document.createElement("span");
               platBadge.className = "badge badge-platform";
-              platBadge.textContent = formatPlatform(app.platform);
+              platBadge.textContent = runsOn;
+              platBadge.title = runsOn === "Claude" ? "Opens the Claude-native app" : runsOn === "Web" ? "Opens the public GitHub Pages site" : "";
               badges.appendChild(platBadge);
             }
 
@@ -2253,6 +2347,10 @@
             soon: String(r.soon || "Coming soon"),
             app: app,
             link: live ? app.link.trim() : null,
+            also: (function () {
+              const a2 = r.also ? findApp(String(r.also)) : null;
+              return a2 && String(a2.status || "").toLowerCase() === "active" && isSafeHttps(a2.link) ? a2 : null;
+            })(),
             color: SLOT_COLORS[r.slot] || "var(--accent)"
           };
         });
@@ -2373,7 +2471,7 @@
 
           const verb = document.createElement("p"); verb.className = "r-verb"; verb.textContent = it.verb; card.appendChild(verb);
           const appLine = document.createElement("p"); appLine.className = "r-app";
-          appLine.textContent = it.link ? it.app.name : it.soon;
+          appLine.textContent = it.link ? it.app.name + (it.also ? " + " + it.also.name : "") : it.soon;
           card.appendChild(appLine);
           card.appendChild(weekStrip(it.slot, it.color));
 
@@ -2388,6 +2486,14 @@
             open = document.createElement("span");
             open.className = "r-open is-soon"; open.textContent = "Coming soon";
           }
+          let also = null;
+          if (it.link && it.also) {
+            also = document.createElement("a");
+            also.href = it.also.link.trim(); also.target = "_blank"; also.rel = "noopener noreferrer";
+            also.className = "r-open r-also"; also.textContent = it.also.name.replace(/^Canon /, "");
+            also.title = "Open " + it.also.name;
+            also.addEventListener("click", function () { recordRecent(it.also); });
+          }
           const chk = document.createElement("button");
           chk.type = "button"; chk.className = "r-check";
           chk.setAttribute("aria-pressed", done ? "true" : "false");
@@ -2395,7 +2501,7 @@
           chk.title = done ? "Done today" : "Mark done";
           chk.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"></polyline></svg>';
           chk.addEventListener("click", function () { toggleDone(it.slot); });
-          actions.appendChild(open); actions.appendChild(chk);
+          actions.appendChild(open); if (also) actions.appendChild(also); actions.appendChild(chk);
           card.appendChild(actions);
           grid.appendChild(card);
         });
@@ -2435,5 +2541,314 @@
       renderDay.lastKey = dayKey();
     })();
   </script>
+  <!-- v0.9: ticker -->
+  <div class="ticker" id="ticker" role="region" aria-label="Canon ticker" hidden>
+    <div class="ticker-label"><span class="live-dot" aria-hidden="true"></span>CANON</div>
+    <div class="ticker-viewport" tabindex="0"><div class="ticker-track" id="tickerTrack"></div></div>
+  </div>
+
+  <script type="application/json" id="sessionsSnapshot">{"schema":"canon-sessions/1","generated":"2026-12-10T04:02:33Z","last_scan":"2026-12-10T04:00:00Z","method":{"gap_minutes":30,"pad_minutes":3,"note":"Estimated from message times, not screen time. Messages under 30 min apart count as one sitting, plus 3 min to read the last reply. Sittings with no message from you (scheduled runs) count as Claude solo time."},"threads":[{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwHf2x8qNmJSYiyRTpJSuTFw","title":"Set up Canon daily brief","state":"working","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwHf2x8qNmJSYiyRTpJSuTFw","review":{"score":8.5,"done":["Daily brief runs every morning at 6:42 AM and emails you","Bills (Canon Money) and Planner folded in"],"started":["AI tools watch section (started tonight)"],"likely":["The most reliable thing in the project: 3 for 3 runs"],"unlikely":["Google Calendar still not connected, so the calendar part is thin"],"next":"Connect Google Calendar."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwAewS1QrLgHhBURaJgGy15t","title":"Build pattern-watch data dashboard","state":"done","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwAewS1QrLgHhBURaJgGy15t","review":{"score":7,"done":["Pattern Watch v1: 6 patterns from free government data"],"started":["Weekly auto-refresh"],"likely":["Tuition jump fits your tax content"],"unlikely":["It's a one-time snapshot until the refresh is built"],"next":"Say go on the weekly refresh."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwR42KMuoauy1wPkSUiZJaq5","title":"Rebuild home screen around my day","state":"blocked","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwR42KMuoauy1wPkSUiZJaq5","review":{"score":7,"done":["My Day home screen + 3 themes (PR 4)","Code copy + Claude/GPT mailbox on the NucBox","Nightly Claude report job"],"started":["GPT side of the nightly report"],"likely":["Mailbox works both ways"],"unlikely":["GPT nightly report: missed Dec 8, so the 2-AI review loop is shaky"],"next":"Check whether GPT's scheduled task can really reach the PC."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5Bw7bgCfdVeLPrY2KrBWV8dvJ","title":"Speed up home tablet and network","state":"blocked","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5Bw7bgCfdVeLPrY2KrBWV8dvJ","review":{"score":8,"done":["Fire tablet fixed (Alexa hog off, cache cleared)","Home network checked: 614 down, healthy","Net Monitor dashboard on the NucBox","Fire TV diagnosed"],"started":["Fire TV fixes (card unanswered)","Custom TV home screen / ad blocking"],"likely":["Tablet fix: measured before and after"],"unlikely":["Fire TV fixes: waiting on you since Dec 9"],"next":"Tap an option on the Fire TV card."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwMpEaVxc2PDHBGzWs4TSKDM","title":"Build free tax forms helper app","state":"done","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwMpEaVxc2PDHBGzWs4TSKDM","review":{"score":7.5,"done":["Canon Tax Guide v0.1 to v0.3 in one evening","Document reader + Form library","Schedule C / SE / QBI"],"started":["Child care, education, Marketplace credits","Real-user test"],"likely":["The core math is solid (thousands of IRS table rows matched)"],"unlikely":["The 'crushes TurboTax' pitch: coverage is too thin for that claim"],"next":"Have 2 people do a fake return in it."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwGKFeQRriX8mihsvxErz8NA","title":"Improve Masterclass using latest GPT updates","state":"blocked","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwGKFeQRriX8mihsvxErz8NA","review":{"score":6,"done":["GPT vs Claude Masterclass compared","GPT MCP classroom wired into your Claude desktop app","Facelift on both classrooms (themes, pictures, story flow)"],"started":["Real Topic 7 lesson run","Stricter grading port"],"likely":["The MCP classroom connection works (verified)"],"unlikely":["Neither classroom has run a real lesson yet: 3/10 proven, and it's been 2 days"],"next":"Teach 7.1 and 7.2 for real (15 min)."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5Bw6v4bsQdY2HcQ3UoRSfSLWL","title":"Build calendar app with Gmail reminders","state":"done","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5Bw6v4bsQdY2HcQ3UoRSfSLWL","review":{"score":6.5,"done":["Canon Planner live and on the home screen","Reminders handed to the morning email"],"started":["Google Calendar overlay"],"likely":[],"unlikely":["Planner is still empty and Google isn't connected, so it isn't used yet"],"next":"Add your real Masterclass and workout times (5 min)."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwD4WaGVFqXDEDMtVYfJXa6X","title":"Find my niche to make money with AI","state":"done","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwD4WaGVFqXDEDMtVYfJXa6X","review":{"score":8,"done":["3 videos analyzed, your video scored 4.5/10","Niche ranking: TEKS helper channel first"],"started":["Fix your video description placeholders","60-sec TEKS Short"],"likely":["Its direction carried into the income and YouTube threads"],"unlikely":[],"next":"Fix the description placeholders (5 min)."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwR3bwy3tfCmj2GaxAw46ZjM","title":"Finish YouTube descriptions for tutor app videos","state":"review_ready","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwR3bwy3tfCmj2GaxAw46ZjM","review":{"score":5,"done":["Found the Part 2 video and pulled its audio"],"started":["Transcript, title, description, timestamps"],"likely":[],"unlikely":["No final reply was ever posted: the thread stopped mid-transcription on Dec 8"],"next":"Ask that thread for the finished description."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5Bw7xmRXZJ3Ts4Lp26kNtzMYa","title":"Track bills and savings reminders","state":"blocked","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5Bw7xmRXZJ3Ts4Lp26kNtzMYa","review":{"score":6.5,"done":["Canon Money live with 8 bills from Gmail"],"started":["Savings goals","Bank sync decision"],"likely":["Bills keep showing in the brief"],"unlikely":["Bills repeat daily because nothing gets marked paid","No savings goals set"],"next":"Mark paid bills in Canon Money (2 min)."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwF6Ecnh7wNV9eJnStWy9fee","title":"Compare TEKS science to 3rd-4th YAGs","state":"done","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwF6Ecnh7wNV9eJnStWy9fee","review":{"score":8,"done":["TEKS vs YAG compared: same 22 standards, different job"],"started":["TEKS + pacing template (offered)"],"likely":[],"unlikely":["4th grade science YAG missing on the PC"],"next":"Ask the 4th grade teacher for the YAG."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwKhH4H9NQZLL66BqtbwZRZp","title":"Transcribe Peter Yang AI system video","state":"done","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwKhH4H9NQZLL66BqtbwZRZp","review":{"score":7,"done":["Peter Yang video notes + ideas scored"],"started":["Reply-by-number for the brief","One-page plan doc + monthly advisor"],"likely":[],"unlikely":["Reply-by-number and the plan doc: never picked up since Dec 7"],"next":"Say 'add reply-by-number' or drop it."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5Bw6SxcgdnfNG4doh8m8FpVzm","title":"Calibrate Verba Suite AI-writing scan","state":"done","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5Bw6SxcgdnfNG4doh8m8FpVzm","review":{"score":7,"done":["Verba scan recalibrated: AI 60-93, human 13-35 (PR 3)"],"started":["Real-text check by you"],"likely":["Became the base for Verba Detect"],"unlikely":["Tested mostly on samples Claude wrote, not your real drafts"],"next":"Scan 2 of your real posts."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwLZo16Aqg91bsmFAWKPP2wb","title":"Add Canon pill and quick capture","state":"done","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwLZo16Aqg91bsmFAWKPP2wb","review":{"score":7,"done":["Canon pill (Ctrl+K) and Quick Capture shipped (PR 2)"],"started":[],"likely":["Quick Capture feeds the morning brief (it caught your MD Anderson trip)"],"unlikely":[],"next":"Done."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5Bw1yVXTeN8e28Y3vpKoNT8uZ","title":"Review Canon Logic OS vision and plan","state":"done","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5Bw1yVXTeN8e28Y3vpKoNT8uZ","review":{"score":8.5,"done":["Read your Canon Logic docs (3 eras)","Keep / trim / cut verdict on every Canon","Sidecar vs projects comparison"],"started":[],"likely":["The plan it set (projects = sidecar, artifacts = apps) is what you're running now"],"unlikely":["Retiring the 2025 white paper: no sign it happened"],"next":"Nothing open. Archive or rewrite the 2025 white paper."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwKXJPhdf5Q7FC9kNPeAnmX6","title":"Build Canon Logic OS and its apps","state":"blocked","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwKXJPhdf5Q7FC9kNPeAnmX6","review":{"score":7.5,"done":["Registry + Command Deck home screen (PR 1)","Verba Studio, Canon Mail, Food Space rebuilt as Claude apps","Masterclass Classroom built on your v1.2.1 protocol"],"started":["Messaging route (Gmail now, Inkbox / iMessage later)","Real Masterclass test run"],"likely":["Home screen + registry: used daily, other threads build on it"],"unlikely":["Messaging: stalled on the Mac / iPhone question since Dec 6","PRs 1 to 4 never merged, so main is still empty"],"next":"Answer the Mac/iPhone question or drop messaging; merge or close PR 1."}},{"id":"cmsg_01C9TchHHEamrTtkGuQPB5BwQMikGWqAJLpF2qUSubFCLn","title":"Brainstorm small recurring income ideas","state":"blocked","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw?thread=cmsg_01C9TchHHEamrTtkGuQPB5BwQMikGWqAJLpF2qUSubFCLn","review":{"score":7,"done":["Verba Detect v1 built (free, no API)","Verba Studio + 'build your own Verba' video scripts","Manager-and-workers money setup reviewed"],"started":["Verba Detect going public (repo still private)","$5 checklist / Ko-fi product"],"likely":["Verba Detect: built and tested, only needs the repo made public"],"unlikely":["The $5 product: the script mentions it but it doesn't exist yet"],"next":"Decide: make verba-detect public so Pages can host it."}},{"id":"chat","title":"Project chat (coordinator)","state":"chat","link":"https://claude.ai/code/project/chan_01C9TchHHEamrTtkGuQPB5Bw","review":{"score":7,"done":["Where most of your asks start before they become threads"],"started":[],"likely":[],"unlikely":["A lot of open threads waiting on you at once (6+), which spreads your attention thin"],"next":"Clear 2 waiting threads before starting new ones."}}],"blocks":[{"t":"chat","s":1796496775,"e":1796497569,"in":4,"dup":0,"out":6},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5Bw1yVXTeN8e28Y3vpKoNT8uZ","s":1796517287,"e":1796517968,"in":3,"dup":3,"out":4},{"t":"chat","s":1796517287,"e":1796519565,"in":7,"dup":0,"out":13},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwKXJPhdf5Q7FC9kNPeAnmX6","s":1796518092,"e":1796520184,"in":5,"dup":2,"out":8},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwKXJPhdf5Q7FC9kNPeAnmX6","s":1796529351,"e":1796534491,"in":7,"dup":0,"out":14},{"t":"chat","s":1796611287,"e":1796615895,"in":6,"dup":0,"out":13},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwLZo16Aqg91bsmFAWKPP2wb","s":1796611701,"e":1796611881,"in":0,"dup":0,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5Bw6SxcgdnfNG4doh8m8FpVzm","s":1796611972,"e":1796612152,"in":0,"dup":0,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwHf2x8qNmJSYiyRTpJSuTFw","s":1796614022,"e":1796615893,"in":1,"dup":0,"out":3},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwKhH4H9NQZLL66BqtbwZRZp","s":1796614130,"e":1796614310,"in":0,"dup":0,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5Bw6v4bsQdY2HcQ3UoRSfSLWL","s":1796615359,"e":1796615539,"in":0,"dup":0,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5Bw7xmRXZJ3Ts4Lp26kNtzMYa","s":1796615566,"e":1796615746,"in":0,"dup":0,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwR42KMuoauy1wPkSUiZJaq5","s":1796615672,"e":1796615852,"in":0,"dup":0,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwR42KMuoauy1wPkSUiZJaq5","s":1796619929,"e":1796621129,"in":3,"dup":0,"out":5},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwR42KMuoauy1wPkSUiZJaq5","s":1796623507,"e":1796623687,"in":0,"dup":0,"out":1},{"t":"chat","s":1796624542,"e":1796624722,"in":0,"dup":0,"out":1},{"t":"chat","s":1796647025,"e":1796647583,"in":1,"dup":0,"out":2},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwHf2x8qNmJSYiyRTpJSuTFw","s":1796647398,"e":1796647578,"in":0,"dup":0,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwR42KMuoauy1wPkSUiZJaq5","s":1796658207,"e":1796658395,"in":1,"dup":0,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5Bw6v4bsQdY2HcQ3UoRSfSLWL","s":1796658212,"e":1796658446,"in":1,"dup":1,"out":1},{"t":"chat","s":1796658269,"e":1796658545,"in":1,"dup":0,"out":2},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwD4WaGVFqXDEDMtVYfJXa6X","s":1796685986,"e":1796686430,"in":2,"dup":2,"out":3},{"t":"chat","s":1796685986,"e":1796686434,"in":2,"dup":0,"out":4},{"t":"chat","s":1796691819,"e":1796692938,"in":4,"dup":0,"out":6},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwD4WaGVFqXDEDMtVYfJXa6X","s":1796691823,"e":1796692154,"in":1,"dup":1,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwQMikGWqAJLpF2qUSubFCLn","s":1796692290,"e":1796697618,"in":11,"dup":3,"out":15},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwGKFeQRriX8mihsvxErz8NA","s":1796696701,"e":1796697038,"in":1,"dup":1,"out":2},{"t":"chat","s":1796696701,"e":1796697626,"in":2,"dup":0,"out":4},{"t":"chat","s":1796700226,"e":1796700472,"in":1,"dup":0,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwGKFeQRriX8mihsvxErz8NA","s":1796700232,"e":1796700464,"in":1,"dup":1,"out":1},{"t":"chat","s":1796702141,"e":1796704019,"in":5,"dup":0,"out":9},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwGKFeQRriX8mihsvxErz8NA","s":1796702447,"e":1796704015,"in":4,"dup":3,"out":4},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwR42KMuoauy1wPkSUiZJaq5","s":1796710086,"e":1796710266,"in":0,"dup":0,"out":1},{"t":"chat","s":1796710093,"e":1796710273,"in":0,"dup":0,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwHf2x8qNmJSYiyRTpJSuTFw","s":1796733776,"e":1796733956,"in":0,"dup":0,"out":1},{"t":"chat","s":1796733782,"e":1796733962,"in":0,"dup":0,"out":1},{"t":"chat","s":1796746919,"e":1796747803,"in":3,"dup":0,"out":5},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwGKFeQRriX8mihsvxErz8NA","s":1796746923,"e":1796747795,"in":3,"dup":3,"out":2},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwF6Ecnh7wNV9eJnStWy9fee","s":1796751695,"e":1796751999,"in":1,"dup":1,"out":2},{"t":"chat","s":1796751695,"e":1796752007,"in":1,"dup":0,"out":2},{"t":"chat","s":1796756298,"e":1796756488,"in":1,"dup":0,"out":1},{"t":"chat","s":1796761796,"e":1796762871,"in":2,"dup":0,"out":3},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwR3bwy3tfCmj2GaxAw46ZjM","s":1796762588,"e":1796763471,"in":1,"dup":1,"out":2},{"t":"chat","s":1796770187,"e":1796770816,"in":2,"dup":0,"out":3},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwMpEaVxc2PDHBGzWs4TSKDM","s":1796770549,"e":1796774174,"in":6,"dup":1,"out":5},{"t":"chat","s":1796776812,"e":1796778490,"in":7,"dup":0,"out":9},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5Bw7bgCfdVeLPrY2KrBWV8dvJ","s":1796777701,"e":1796777942,"in":1,"dup":1,"out":2},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwQMikGWqAJLpF2qUSubFCLn","s":1796778007,"e":1796778231,"in":1,"dup":1,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwMpEaVxc2PDHBGzWs4TSKDM","s":1796779883,"e":1796781017,"in":3,"dup":0,"out":6},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5Bw7bgCfdVeLPrY2KrBWV8dvJ","s":1796786675,"e":1796789403,"in":11,"dup":0,"out":14},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwR42KMuoauy1wPkSUiZJaq5","s":1796796477,"e":1796796657,"in":0,"dup":0,"out":1},{"t":"chat","s":1796796482,"e":1796796662,"in":0,"dup":0,"out":1},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwHf2x8qNmJSYiyRTpJSuTFw","s":1796820177,"e":1796820357,"in":0,"dup":0,"out":1},{"t":"chat","s":1796820183,"e":1796820363,"in":0,"dup":0,"out":1},{"t":"chat","s":1796836735,"e":1796837337,"in":3,"dup":0,"out":3},{"t":"chat","s":1796860375,"e":1796861003,"in":2,"dup":0,"out":2},{"t":"chat","s":1796869618,"e":1796869806,"in":1,"dup":0,"out":1},{"t":"chat","s":1796872970,"e":1796875131,"in":4,"dup":0,"out":7},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwAewS1QrLgHhBURaJgGy15t","s":1796873241,"e":1796873987,"in":1,"dup":1,"out":2},{"t":"cmsg_01C9TchHHEamrTtkGuQPB5BwHf2x8qNmJSYiyRTpJSuTFw","s":1796874875,"e":1796875055,"in":1,"dup":1,"out":0}]}</script>
+  <script>
+/* Canon sessions stats: shared by the Command Deck and Canon Sessions.
+   Input: sessions.json (schema canon-sessions/1). Pure functions, no DOM. */
+var CanonSessions = (function () {
+  "use strict";
+  var DAY = 86400;
+
+  function weekStart(nowMs) {
+    var d = new Date(nowMs);
+    var dow = (d.getDay() + 6) % 7; // Monday = 0
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - dow);
+    return Math.floor(d.getTime() / 1000);
+  }
+
+  function dayStart(sec) {
+    var d = new Date(sec * 1000);
+    d.setHours(0, 0, 0, 0);
+    return Math.floor(d.getTime() / 1000);
+  }
+
+  function unionSeconds(spans) {
+    var s = spans.slice().sort(function (a, b) { return a[0] - b[0]; });
+    var total = 0, cs = null, ce = null;
+    s.forEach(function (x) {
+      if (cs === null || x[0] > ce) { if (cs !== null) total += ce - cs; cs = x[0]; ce = x[1]; }
+      else if (x[1] > ce) ce = x[1];
+    });
+    if (cs !== null) total += ce - cs;
+    return total;
+  }
+
+  /* Stats for [from, to) in unix seconds. */
+  function stats(data, from, to) {
+    var byId = {};
+    (data.threads || []).forEach(function (t) { byId[t.id] = t; });
+    var rows = {}, spans = [], solo = 0, inputs = 0, outputs = 0, sittings = 0;
+    var days = {};
+    (data.blocks || []).forEach(function (b) {
+      if (b.s < from || b.s >= to) return;
+      var t = byId[b.t] || { id: b.t, title: b.t };
+      var r = rows[b.t] || (rows[b.t] = { id: b.t, title: t.title, state: t.state, link: t.link, review: t.review,
+        hours: 0, solo: 0, sittings: 0, inputs: 0, outputs: 0, last: 0 });
+      var dur = Math.max(0, b.e - b.s);
+      if (b.in > 0) {
+        r.hours += dur / 3600; r.sittings += 1; sittings += 1;
+        spans.push([b.s, b.e]);
+        var dk = dayStart(b.s);
+        (days[dk] || (days[dk] = [])).push([b.s, b.e]);
+      } else {
+        r.solo += dur / 3600; solo += dur / 3600;
+      }
+      r.inputs += b.in; r.outputs += b.out;
+      inputs += b.in - (b.dup || 0); outputs += b.out;
+      if (b.e > r.last) r.last = b.e;
+    });
+    var list = Object.keys(rows).map(function (k) { return rows[k]; });
+    list.sort(function (a, b) { return (b.hours - a.hours) || (b.inputs - a.inputs); });
+    var dayList = [];
+    for (var d = dayStart(from); d < to; d += DAY) {
+      var key = dayStart(d + 3 * 3600); // DST-safe step
+      dayList.push({ day: key, hours: days[key] ? unionSeconds(days[key]) / 3600 : 0 });
+      d = key;
+    }
+    return {
+      from: from, to: to,
+      hours: unionSeconds(spans) / 3600,
+      threadHours: list.reduce(function (a, r) { return a + r.hours; }, 0),
+      solo: solo, inputs: inputs, outputs: outputs, sittings: sittings,
+      threads: list.filter(function (r) { return r.hours > 0 || r.inputs > 0; }),
+      soloThreads: list.filter(function (r) { return r.hours === 0 && r.inputs === 0; }),
+      days: dayList
+    };
+  }
+
+  function fmtHours(h) {
+    if (h < 1) return Math.round(h * 60) + "m";
+    var hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+    if (mm === 60) { hh += 1; mm = 0; }
+    return hh + "h" + (mm ? " " + mm + "m" : "");
+  }
+
+  var STATE_LABEL = { working: "Working", blocked: "Waiting on you", review_ready: "Ready to review",
+    done: "Done", failed: "Failed", stopped: "Stopped", chat: "Chat", unknown: "—" };
+
+  function waiting(data) {
+    return (data.threads || []).filter(function (t) { return t.state === "blocked" || t.state === "review_ready"; });
+  }
+
+  /* Ticker lines: plain strings, caller sets them with textContent. */
+  function tickerItems(data, aiWatch, nowMs) {
+    var w = stats(data, weekStart(nowMs), Math.floor(nowMs / 1000) + 60);
+    var items = [];
+    items.push({ tag: "THIS WEEK", text: fmtHours(w.hours) + " in Claude across " + w.sittings + " sittings" });
+    items.push({ tag: "YOU / CLAUDE", text: w.inputs + " messages from you · " + w.outputs + " replies from Claude" });
+    if (w.inputs > 0) items.push({ tag: "RATIO", text: (w.outputs / w.inputs).toFixed(1) + " Claude replies per message you send" });
+    var top = w.threads.filter(function (r) { return r.id !== "chat"; }).slice(0, 3);
+    top.forEach(function (r, i) { items.push({ tag: "TOP " + (i + 1), text: r.title + " · " + fmtHours(r.hours) }); });
+    var wait = waiting(data);
+    if (wait.length) items.push({ tag: "WAITING ON YOU", text: wait.length + " threads: " + wait.slice(0, 4).map(function (t) { return t.title; }).join(" · ") });
+    (data.threads || []).forEach(function (t) {
+      var rv = t.review;
+      if (rv && rv.unlikely && rv.unlikely.length && (t.state === "blocked" || t.state === "review_ready")) {
+        items.push({ tag: "AT RISK", text: t.title + ": " + rv.unlikely[0] });
+      }
+    });
+    if (w.solo > 0) items.push({ tag: "CLAUDE SOLO", text: fmtHours(w.solo) + " of scheduled runs while you were away" });
+    if (aiWatch && aiWatch.days && aiWatch.days[0]) {
+      (aiWatch.days[0].picks || []).slice(0, 4).forEach(function (p) {
+        items.push({ tag: "AI WATCH " + (p.score != null ? p.score : ""), text: p.name + ": " + (p.why || "") , url: p.url });
+      });
+    }
+    return items;
+  }
+
+  return { weekStart: weekStart, dayStart: dayStart, stats: stats, fmtHours: fmtHours,
+    STATE_LABEL: STATE_LABEL, waiting: waiting, tickerItems: tickerItems };
+})();
+
+  </script>
+  <script>
+/* Command Deck v0.9: This week panel, ticker, desktop mode. Needs CanonSessions (sessions-lib.js). */
+(function () {
+  "use strict";
+  var HOTKEY = "Alt+Shift+C";
+  var sessions = null, aiWatch = null;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function safe(u) { return typeof u === "string" && u.indexOf("https://") === 0 ? u : null; }
+
+  function renderWeek() {
+    var panel = document.getElementById("weekPanel");
+    if (!sessions || !panel) return;
+    var now = Date.now(), ws = CanonSessions.weekStart(now), F = CanonSessions.fmtHours;
+    var s = CanonSessions.stats(sessions, ws, ws + 7 * 86400);
+    panel.hidden = false;
+    document.getElementById("weekHours").textContent = F(s.hours);
+    document.getElementById("weekHoursSub").textContent = "your time across " + s.threads.length + " threads · " + s.sittings + " sittings";
+    var gen = sessions.generated ? new Date(sessions.generated) : null;
+    document.getElementById("weekRange").textContent = "Monday to now · data from " +
+      (gen ? gen.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "—");
+    var k = document.getElementById("weekKpis"); k.textContent = "";
+    [[String(s.inputs), "from you"], [String(s.outputs), "from Claude"], [s.inputs ? (s.outputs / s.inputs).toFixed(1) : "—", "replies per msg"]]
+      .forEach(function (x) { var d = el("div", "week-kpi"); d.appendChild(el("b", null, x[0])); d.appendChild(el("span", null, x[1])); k.appendChild(d); });
+    // day bars
+    var svg = document.getElementById("weekDays"), NS = "http://www.w3.org/2000/svg";
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var max = s.days.reduce(function (a, d) { return Math.max(a, d.hours); }, 0.5), slot = 420 / 7;
+    var today = CanonSessions.dayStart(Math.floor(now / 1000));
+    s.days.forEach(function (d, i) {
+      var h = 58 * d.hours / max, x = i * slot + 12, w = slot - 24;
+      var r = document.createElementNS(NS, "rect");
+      r.setAttribute("x", x); r.setAttribute("y", 66 - h); r.setAttribute("width", w); r.setAttribute("height", Math.max(h, 2)); r.setAttribute("rx", 3);
+      r.setAttribute("fill", d.hours ? "var(--accent)" : "var(--border)");
+      if (d.day === today) r.setAttribute("stroke", "var(--warm)");
+      var tt = document.createElementNS(NS, "title"); tt.textContent = F(d.hours); r.appendChild(tt);
+      svg.appendChild(r);
+      var t = document.createElementNS(NS, "text"); t.setAttribute("x", x + w / 2); t.setAttribute("y", 82); t.setAttribute("text-anchor", "middle");
+      t.textContent = new Date(d.day * 1000).toLocaleDateString([], { weekday: "short" }); svg.appendChild(t);
+    });
+    // top threads
+    var list = document.getElementById("weekList"); list.textContent = "";
+    var rows = s.threads.slice(0, 6), mx = rows.reduce(function (a, r) { return Math.max(a, r.hours); }, 0.01);
+    rows.forEach(function (r) {
+      var li = el("li"), u = safe(r.link), a = el(u ? "a" : "div", "week-row");
+      if (u) { a.href = u; a.target = "_blank"; a.rel = "noopener"; }
+      a.appendChild(el("span", "dot " + (r.state || "")));
+      var nm = el("span", "nm", r.title); nm.appendChild(el("small", null, (CanonSessions.STATE_LABEL[r.state] || "") + " · " + r.inputs + " in / " + r.outputs + " out")); a.appendChild(nm);
+      var bar = el("span", "bar"), fill = el("i"); fill.style.width = Math.round(100 * r.hours / mx) + "%"; bar.appendChild(fill); a.appendChild(bar);
+      a.appendChild(el("span", "h", F(r.hours)));
+      li.appendChild(a); list.appendChild(li);
+    });
+    if (!rows.length) list.appendChild(el("li", "week-note", "No sittings yet this week."));
+    document.getElementById("weekNote").textContent = "Estimated from message times (30 min gap = new sitting). Not screen time.";
+  }
+
+  function renderTicker() {
+    var bar = document.getElementById("ticker"), track = document.getElementById("tickerTrack");
+    if (!bar || !sessions) return;
+    var items = (window.__healthTicks || []).concat(CanonSessions.tickerItems(sessions, aiWatch, Date.now()));
+    if (!items.length) { bar.hidden = true; return; }
+    track.textContent = "";
+    var len = 0;
+    for (var pass = 0; pass < 2; pass++) {
+      items.forEach(function (it) {
+        var u = safe(it.url), n = el(u ? "a" : "span", "tick" + (/WAITING|AT RISK/.test(it.tag) || it.warn ? " warn" : ""));
+        if (u) { n.href = u; n.target = "_blank"; n.rel = "noopener"; }
+        if (pass) { n.setAttribute("aria-hidden", "true"); n.tabIndex = -1; }
+        n.appendChild(el("b", null, it.tag)); n.appendChild(document.createTextNode(it.text));
+        track.appendChild(n);
+        if (!pass) len += it.tag.length + it.text.length;
+      });
+    }
+    track.style.setProperty("--ticker-dur", Math.max(40, Math.round(len / 9)) + "s");
+    bar.hidden = false;
+    document.body.classList.add("has-ticker");
+  }
+
+  function setSessions(d) { if (d && Array.isArray(d.blocks)) { sessions = d; renderWeek(); renderTicker(); } }
+
+  try { setSessions(JSON.parse(document.getElementById("sessionsSnapshot").textContent)); } catch (e) {}
+
+  (async function loadLive() {
+    var files = null;
+    try { files = window.claude && claude.use ? await claude.use("files") : null; } catch (e) {}
+    if (!files) return;
+    async function read(name) {
+      for (var p of ["canon-os/" + name, "/canon-os/" + name]) {
+        try { var r = await files.read(p); return JSON.parse(new TextDecoder().decode(r.bytes)); }
+        catch (e) { if (e && e.code === "not_granted") return null; }
+      }
+      return null;
+    }
+    var w = await read("ai-watch.json"); if (w) aiWatch = w;
+    var hl = await read("health-alerts.json");
+    if (hl && Array.isArray(hl.items)) window.__healthTicks = hl.items.slice(0, 6).map(function (x) { return { tag: "HEALTH", text: String(x.label || x.t || ""), url: "https://claude.ai/artifact/3196adV9PyGHHvFhXtojt6", warn: x.k === "due" }; }).filter(function (x) { return x.text; });
+    var s = await read("sessions.json"); if (s) setSessions(s); else renderTicker();
+  })();
+  setInterval(function () { renderWeek(); }, 5 * 60000);
+
+  /* ---------- Desktop mode (installed app on the NucBox) ---------- */
+  function drawIcon() {
+    var c = document.createElement("canvas"); c.width = c.height = 256;
+    var g = c.getContext("2d");
+    g.fillStyle = "#131517"; g.beginPath(); g.roundRect ? g.roundRect(0, 0, 256, 256, 48) : g.rect(0, 0, 256, 256); g.fill();
+    g.strokeStyle = "#6FC2A8"; g.lineWidth = 18; g.lineJoin = "round"; g.beginPath();
+    for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i - Math.PI / 2, x = 128 + 82 * Math.cos(a), y = 128 + 82 * Math.sin(a); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.closePath(); g.stroke();
+    g.fillStyle = "#E3A857"; g.beginPath(); g.arc(128, 128, 26, 0, Math.PI * 2); g.fill();
+    return c.toDataURL("image/png");
+  }
+  function drawTray() {
+    var c = document.createElement("canvas"); c.width = c.height = 64;
+    var g = c.getContext("2d"); g.strokeStyle = "#6FC2A8"; g.lineWidth = 7; g.lineJoin = "round"; g.beginPath();
+    for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i - Math.PI / 2, x = 32 + 24 * Math.cos(a), y = 32 + 24 * Math.sin(a); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.closePath(); g.stroke(); g.fillStyle = "#E3A857"; g.beginPath(); g.arc(32, 32, 8, 0, Math.PI * 2); g.fill();
+    return c.toDataURL("image/png");
+  }
+
+  (async function desktopMode() {
+    var btn = document.getElementById("deskBtn");
+    var desktop = null;
+    try { desktop = window.claude && claude.use ? await claude.use("desktop") : null; } catch (e) { desktop = null; }
+    if (!desktop || !btn) return;
+
+    if (!desktop.window || !desktop.globalShortcut) {
+      // Browser / Claude panel: offer install or open.
+      var st = "unavailable";
+      try { st = await desktop.install.state(); } catch (e) {}
+      if (st === "available" || (st === "installed" && desktop.install.open)) {
+        btn.textContent = st === "installed" ? "Open desktop app" : "Install as desktop app";
+        btn.title = "Gives the Command Deck its own window, a tray icon and the " + HOTKEY + " hotkey";
+        btn.hidden = false;
+        btn.onclick = function () {
+          var call = st === "installed" ? desktop.install.open() : desktop.install.request();
+          call.then(function (r) { if (r === "installed") { btn.textContent = "Installed: open it from Start"; } }).catch(function () {});
+        };
+      }
+      return;
+    }
+
+    // Inside the installed app.
+    desktop.app.dock.setIcon(drawIcon()).catch(function () {});
+    var hidden = false;
+    async function show() { hidden = false; try { await desktop.window.show(); } catch (e) {} }
+    async function hide() { hidden = true; try { await desktop.window.hide(); } catch (e) {} }
+    async function toggle() { if (hidden || !document.hasFocus()) await show(); else await hide(); }
+
+    btn.textContent = "⤓ Back to desktop";
+    btn.title = "Hide the deck. Bring it back with " + HOTKEY + " or the tray icon.";
+    btn.hidden = false;
+    btn.onclick = hide;
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") hidden = false; });
+
+    var armed = false;
+    async function arm() {
+      if (armed) return true;
+      var ok = false;
+      try { ok = await desktop.globalShortcut.register(HOTKEY, toggle); } catch (e) { ok = false; }
+      try { await desktop.tray.set({ icon: drawTray(), iconIsTemplate: false, title: "Canon", toolTip: "Command Deck · " + HOTKEY + " to show or hide", click: toggle }); } catch (e) {}
+      armed = ok;
+      return ok;
+    }
+    var states = {};
+    try { states = await desktop.permissions.state(); } catch (e) {}
+    if (states.shortcuts === "granted") {
+      await arm();
+    } else if (states.shortcuts === "prompt") {
+      // Permission prompts must come from a click.
+      var setup = el("button", "btn-ghost btn-desk", "Turn on " + HOTKEY);
+      setup.type = "button";
+      btn.parentNode.insertBefore(setup, btn);
+      setup.onclick = async function () {
+        try { await desktop.permissions.request(["shortcuts", "menu-bar"]); } catch (e) {}
+        if (await arm()) setup.remove(); else setup.textContent = "Hotkey not allowed";
+      };
+    }
+  })();
+})();
+
+  </script>
+
 </body>
 </html>

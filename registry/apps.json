@@ -1,7 +1,7 @@
 {
   "schema": "canon-os.registry/0.2",
-  "updated": "2026-12-07",
-  "updated_by": "Track bills and savings reminders thread",
+  "updated": "2026-12-20T21:59:07Z",
+  "updated_by": "claude (home screen thread, Claude-native relink)",
   "notes": "Live registry for Canon Logic OS. The home screen reads this file. Claude threads edit it directly; a snapshot is committed to github.com/canonlogic365/Canon-Logic-OS (registry/apps.json) with each release. Fields marked guess:true were inferred by Claude and need Jonathon to confirm.",
   "apps": [
     {
@@ -55,7 +55,7 @@
     {
       "id": "classroom",
       "name": "Masterclass Classroom",
-      "group": "Tools",
+      "group": "School",
       "purpose": "Virtual classroom that runs Canon Masterclass Protocol v1.2.1: source brief, one section at a time, controlled rep or mini test graded /10, Clean Notes, ledger, CI-Lock capstone, protocol-coloured diagrams.",
       "status": "active",
       "link": "https://claude.ai/artifact/W6gev6DnELFqc1ckS93m2Y",
@@ -68,14 +68,25 @@
       "id": "canon-fitness",
       "name": "Canon Fitness Pro",
       "group": "Life",
-      "purpose": "Training, habit and nutrition coach for your phone: lift targets, readiness check, habit streaks, calorie and protein tracking.",
+      "purpose": "Training, habit and nutrition coach with Ask Coach on Claude: lift targets, readiness check, records-aware coaching, calorie and protein tracking.",
       "status": "active",
-      "link": "https://canonlogic365.github.io/Canon-fitness/",
-      "data": "In the browser on each device (Settings, Copy backup)",
+      "link": "https://claude.ai/artifact/MiUGXGFHWGSMSCVnG9zdU1",
+      "data": "Your Claude account (synced across devices). GitHub backup copy keeps its own browser data.",
       "repo": "canonlogic365/Canon-fitness",
       "platform": "claude",
       "guess": false,
-      "alt_link": "https://claude.ai/artifact/NF95fYS5TWRFitRdWTS6EQ"
+      "alt_link": "https://canonlogic365.github.io/Canon-fitness/"
+    },
+    {
+      "id": "canon-health",
+      "name": "Canon Health",
+      "group": "Life",
+      "purpose": "Your labs and trends, rolling health alerts, visit-prep questions for your doctor, food and water log, research watch.",
+      "status": "active",
+      "link": "https://claude.ai/artifact/3196adV9PyGHHvFhXtojt6",
+      "data": "Private to you: your Claude account (artifact db, owner-only) + NucBox. Not in the shared Drive hub.",
+      "platform": "claude-artifact",
+      "guess": false
     },
     {
       "id": "learning-library",
@@ -248,6 +259,122 @@
       "platform": "claude",
       "guess": false,
       "folder": "Arcade"
+    },
+    {
+      "id": "planner",
+      "name": "Canon Planner",
+      "group": "Life",
+      "purpose": "Your calendar and organizer: school, workouts, bills and savings in one week view, with Gmail reminders through the morning brief.",
+      "status": "active",
+      "link": "https://claude.ai/artifact/TBvcPLz2f7wXEyJbDmMvAJ",
+      "data": "Your Claude account (artifact db, owner-only). Google Calendar shown read-only when connected.",
+      "repo": null,
+      "platform": "claude-artifact",
+      "source": "canon-os/apps/planner/index.html (project files)",
+      "guess": false
+    },
+    {
+      "id": "canon-sessions",
+      "name": "Canon Sessions",
+      "group": "Tools",
+      "purpose": "Hours per thread this week, messages in and out, and a deep review of each thread (done, started, likely, at risk).",
+      "status": "active",
+      "link": "https://claude.ai/artifact/Hqc6yaXkFZqHvL6hueeHzt",
+      "data": "Reads canon-os/sessions.json from project files (refreshed nightly by Claude)",
+      "repo": "canonlogic365/Canon-Logic-OS",
+      "platform": "claude",
+      "guess": false
+    },
+    {
+      "id": "taco-map",
+      "name": "Taco Truck Map",
+      "group": "Life",
+      "purpose": "San Antonio map of taco trucks, smash burgers, food trucks and truck parks. Drop 'truck here tonight' pins, score spots out of 10, keep a food log, sort by near me.",
+      "status": "active",
+      "link": "https://claude.ai/artifact/PULYCEWnnNLwXk4hyLZ2c9",
+      "data": "Private artifact db (owner-only). Seed spots from Overture Maps (free, may be incomplete); no review APIs",
+      "repo": "canonlogic365/Canon-Logic-OS",
+      "platform": "claude",
+      "guess": false
+    },
+    {
+      "id": "far-review",
+      "name": "Canon FAR Review",
+      "group": "School",
+      "purpose": "CPA FAR practice: task-based sims, MCQ bank, daily cold review, mock testlet, error log, and a built-in Claude tutor (hints only during sims).",
+      "status": "active",
+      "link": "https://claude.ai/artifact/NrY8A6J4SobcRVCLK687o2",
+      "data": "Your Claude account (artifact db, synced progress). NucBox copy: Canon\\far-review\\index.html.",
+      "platform": "claude-artifact",
+      "source": "PR 7 (apps/far-review)",
+      "guess": false
+    },
+    {
+      "id": "tax-guide",
+      "name": "Canon Tax Guide",
+      "group": "Tools",
+      "purpose": "Your private 1040 walkthrough (Claude edition): Claude reads your forms, line tutor, 'might apply to you' credits, 2025 + 2026.",
+      "status": "active",
+      "link": "https://claude.ai/artifact/1HJPtC8SanD6vj4ck47ycS",
+      "data": "Your Claude account (artifact db, owner-only).",
+      "platform": "claude-artifact",
+      "source": "canon-os/apps/tax-guide-claude/ (project files)",
+      "guess": false
+    },
+    {
+      "id": "web-site",
+      "name": "Canon Logic website",
+      "group": "Website",
+      "purpose": "The public company site: products, Canon Lab, contact and booking.",
+      "status": "active",
+      "link": "https://canonlogic365.github.io/",
+      "data": "Public, GitHub Pages. No personal data.",
+      "platform": "github-pages",
+      "guess": false
+    },
+    {
+      "id": "web-lab",
+      "name": "Canon Lab (public apps)",
+      "group": "Website",
+      "purpose": "Public list of the free GitHub Pages apps, including the phone versions of Fitness Pro and FoodSpace.",
+      "status": "active",
+      "link": "https://canonlogic365.github.io/apps/",
+      "data": "Public, GitHub Pages. No personal data.",
+      "platform": "github-pages",
+      "guess": false
+    },
+    {
+      "id": "web-tax",
+      "name": "Tax Guide (public tester)",
+      "group": "Website",
+      "purpose": "Grok's public Tax Guide for testers. Kept separate from your private Claude edition.",
+      "status": "active",
+      "link": "https://canonlogic365.github.io/canon-tax-guide/",
+      "data": "Public, GitHub Pages. No personal data.",
+      "platform": "github-pages",
+      "guess": false
+    },
+    {
+      "id": "web-spark",
+      "name": "Canon Spark",
+      "group": "Website",
+      "purpose": "Kid-safe grades 3-5 learning playground, public and offline.",
+      "status": "active",
+      "link": "https://canonlogic365.github.io/spark/",
+      "data": "Public, GitHub Pages. No personal data.",
+      "platform": "github-pages",
+      "guess": false
+    },
+    {
+      "id": "web-verba",
+      "name": "Verba Detect (preview page)",
+      "group": "Website",
+      "purpose": "Public product page for the free Verba Detect. The app itself isn't public yet.",
+      "status": "active",
+      "link": "https://canonlogic365.github.io/products/verba-detect/",
+      "data": "Public, GitHub Pages. No personal data.",
+      "platform": "github-pages",
+      "guess": false
     }
   ],
   "running": [],
@@ -269,14 +396,20 @@
       "title": "Move your Food Space recipes over",
       "detail": "Old phone app: Settings, Export backup. New Food Space: Settings, Import a backup. Photos come too.",
       "link": "https://claude.ai/artifact/TfPmbfMppKXRpzPwxgeRBd"
+    },
+    {
+      "title": "Connect Google Calendar",
+      "detail": "So Canon Planner and the morning brief can show your Google events. claude.ai Settings, Connectors.",
+      "since": "2026-12-07"
     }
   ],
   "routine": [
     {
       "slot": "school",
       "label": "School",
-      "verb": "Do today's Masterclass set",
-      "app": "classroom"
+      "verb": "Masterclass set, then FAR review",
+      "app": "classroom",
+      "also": "far-review"
     },
     {
       "slot": "fitness",
@@ -288,22 +421,19 @@
       "slot": "calendar",
       "label": "Calendar",
       "verb": "Check what's on today",
-      "app": null,
-      "soon": "Calendar app is being built"
+      "app": "planner"
     },
     {
       "slot": "bills",
       "label": "Bills",
       "verb": "See what's due this week",
-      "app": "money",
-      "soon": "Bills tracker is being built"
+      "app": "money"
     },
     {
       "slot": "savings",
       "label": "Savings",
       "verb": "Move something to savings",
-      "app": "money",
-      "soon": "Savings reminder is being built"
+      "app": "money"
     }
   ]
 }

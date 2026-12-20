@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.10 (2026-12-20): Claude-native relink
+
+- New **School** zone (Masterclass Classroom + Canon FAR Review) and **Website** zone (public site, Canon Lab, public Tax Guide tester, Canon Spark, Verba Detect page).
+- Canon Tax Guide (Claude edition) added under Tools.
+- My Day "School" step gets a second button (`also` in the routine) that opens FAR Review.
+- Tile badge now says where the tile opens: **Claude** (claude.ai artifact) or **Web** (GitHub Pages).
+- Template synced with the live page, which had drifted (v0.9 tracker panel and health ticker were live but not in this branch).
+
 ## v0.8 (2026-12-07)
 - Home screen: **My Day** at the top, built around the daily routine: School (Masterclass Classroom), Fitness (Canon Fitness Pro), Calendar, Bills, Savings. An SVG route diagram shows the steps; tap a step to mark it done. Each step has a card with a line-diagram glyph, an Open button, a 7-day strip and a streak. Done state is kept per day in this browser.
 - Routine comes from a new top-level `routine` array in the registry (slot, label, verb, app id). Steps whose app isn't active yet show "Coming soon".
