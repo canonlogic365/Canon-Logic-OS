@@ -2,7 +2,7 @@
 // Run: node tests/verify.js   (exit 1 on any mismatch)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['blueprint.js', 'lessons.js', 'sims.js', 'sims2.js', 'sims3.js', 'sims4.js', 'mcq.js', 'mcq2.js', 'mcq3.js', 'mcq4.js', 'reg_lessons.js', 'reg_sims.js', 'reg_mcq.js', 'tcp_lessons.js', 'tcp_sims.js', 'tcp_mcq.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
+for (const f of ['blueprint.js', 'lessons.js', 'sims.js', 'sims2.js', 'sims3.js', 'sims4.js', 'mcq.js', 'mcq2.js', 'mcq3.js', 'mcq4.js', 'reg_lessons.js', 'reg_sims.js', 'reg_mcq.js', 'tcp_lessons.js', 'tcp_sims.js', 'tcp_mcq.js', 'aud_lessons.js', 'aud_sims.js', 'aud_mcq.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
 const SIMS = ctx.window.FAR_SIMS, MCQ = ctx.window.FAR_MCQ;
 let fails = 0, checks = 0;
 const R = Math.round;
@@ -140,10 +140,15 @@ function req(simId, cellId, expected) { const cell = RS.find(s => s.id === simId
   req('TBS-REG-PASSIVE', 'net', net); req('TBS-REG-PASSIVE', 'allow', allow); req('TBS-REG-PASSIVE', 'susp', net - allow); req('TBS-REG-PASSIVE', 'basis', Math.min(9000, 8000)); req('TBS-REG-PASSIVE', 'atrisk', Math.min(9000, 8000 - 3000));
   const aotc = Math.min(4600, 2000) + 0.25 * Math.min(Math.max(4600 - 2000, 0), 2000);
   req('TBS-REG-FILING', 'ctc', [17, 20].filter(a => a < 17).length); req('TBS-REG-FILING', 'odc', 3 * 500); req('TBS-REG-FILING', 'aotc', aotc); req('TBS-REG-FILING', 'ref', 0.4 * aotc); req('TBS-REG-FILING', 'nonref', 1500 + 0.6 * aotc); }
+{ const r = (cid, v) => req('TBS-REG-CAPGAIN', cid, v);
+  const gift = (donor, fmv, price) => price > donor ? price - donor : (price < Math.min(donor, fmv) ? price - Math.min(donor, fmv) : 0);
+  const a = 14000 - 10000, b = gift(20000, 15000, 17000), c = gift(6000, 9000, 11000), land = 85000 - 90000, btc = 8000 - 3000;
+  const st = a - 15000, lt = c + btc + land, net = st + lt, ded = net < 0 ? Math.min(3000, -net) : 0;
+  r('b', b); r('c', c); r('land', -land); r('btc', btc); r('dbasis', 19000 + (30000 - 18000)); r('st', -st); r('lt', lt); r('ded', ded); r('cf', -net - ded); }
 { const reg = ctx.window.CPA.sections.find(s => s.id === 'REG'), ids = new Set(reg.areas.flatMap(a => a.groups.map(g => g.id)));
   for (const g of ids) { checks++; if (!RL.find(l => l.grp === g)) { fails++; console.log('FAIL no REG lesson for ' + g); } }
   for (const x of [...RS, ...RM]) { checks++; if (!ids.has(x.grp) || x.gap !== 'REG-' + x.grp) { fails++; console.log('FAIL REG group/gap ' + x.id); } }
-  const all = [...SIMS, ...MCQ, ...RS, ...RM].map(x => x.id); checks++; if (new Set(all).size !== all.length) { fails++; console.log('FAIL duplicate ids'); }
+  const all = [...SIMS, ...MCQ, ...RS, ...RM, ...(ctx.window.TCP_SIMS || []), ...(ctx.window.TCP_MCQ || []), ...(ctx.window.AUD_SIMS || []), ...(ctx.window.AUD_MCQ || [])].map(x => x.id); checks++; if (new Set(all).size !== all.length) { fails++; console.log('FAIL duplicate ids'); }
   for (const s of RS) for (const c of s.cells) if (c.type === 'select') { checks++; if (!c.options.includes(c.answer)) { fails++; console.log(`FAIL ${s.id}.${c.id} answer not in options`); } }
   for (const m of RM) { checks++; if (!(m.c.length === 4 && m.a >= 0 && m.a < 4 && new Set(m.c).size === 4)) { fails++; console.log('FAIL REG MCQ shape ' + m.id); }
     if (m.calc) { checks++; const v = Function('return ' + m.calc)(); const n = Number((m.c[m.a].match(/-?[\d,]+(?:\.\d+)?/) || ['NaN'])[0].replace(/,/g, '')); if (Math.abs(n - v) > 0.01) { fails++; console.log(`FAIL ${m.id}: choice ${m.c[m.a]} vs calc ${v}`); } } } }
@@ -157,6 +162,16 @@ function req(simId, cellId, expected) { const cell = RS.find(s => s.id === simId
   t('TBS-TCP-FORMLIQ', 'again', rec); t('TBS-TCP-FORMLIQ', 'abasis', 60000 + rec - 10000); t('TBS-TCP-FORMLIQ', 'land', 60000 + rec); t('TBS-TCP-FORMLIQ', 'cal', 15000); t('TBS-TCP-FORMLIQ', 'ocorp', 260000 - 200000); t('TBS-TCP-FORMLIQ', 'osh', 260000 - 150000); t('TBS-TCP-FORMLIQ', 'obld', 260000);
   const gA = 45000 - (80000 - 50000), gB = 52000 - (40000 - 10000), oA = Math.min(gA, 50000), oB = Math.min(gB, 10000), bldg = 330000 - (300000 - 60000), net = (gA - oA) + (gB - oB) + bldg + (20000 - 27000), look = Math.min(net, 8000);
   t('TBS-TCP-DISPOSE', 'a1245', oA); t('TBS-TCP-DISPOSE', 'b1245', oB); t('TBS-TCP-DISPOSE', 'u1250', Math.min(bldg, 60000)); t('TBS-TCP-DISPOSE', 'net1231', net); t('TBS-TCP-DISPOSE', 'look', look); t('TBS-TCP-DISPOSE', 'ltcg', net - look); t('TBS-TCP-DISPOSE', 'ord', oA + oB + look);
+  const rq = Math.min(0.9 * 52000, (180000 > 150000 ? 1.1 : 1) * 40000), rqLow = Math.min(0.9 * 52000, 40000);
+  t('TBS-TCP-ESTTAX', 'req', rq); t('TBS-TCP-ESTTAX', 'inst', rq / 4); t('TBS-TCP-ESTTAX', 'est', rq - 30000); t('TBS-TCP-ESTTAX', 'low', rqLow);
+  { let d = 70000, b = 45000; const aaa = Math.min(d, 30000); d -= aaa; b -= aaa; const div = Math.min(d, 20000); d -= div; const rob = Math.min(d, b); d -= rob; b -= rob;
+    t('TBS-TCP-SDIST', 'aaa', aaa); t('TBS-TCP-SDIST', 'div', div); t('TBS-TCP-SDIST', 'rob', rob); t('TBS-TCP-SDIST', 'gain', d); t('TBS-TCP-SDIST', 'end', b); }
+  { const after = 40000 - 15000, inv = Math.min(10000, after), land = Math.min(30000, after - inv);
+    t('TBS-TCP-PDIST', 'g', Math.max(0, 15000 - 40000)); t('TBS-TCP-PDIST', 'inv', inv); t('TBS-TCP-PDIST', 'land', land); t('TBS-TCP-PDIST', 'out', after - inv - land); }
+  { const ar = 420000 + 20000 + 100000 - 40000, real = ar - 300000, boot = Math.max(0, 100000 - 40000) + 20000, rec = Math.min(real, boot);
+    const fr = 260000 - 150000, frec = Math.min(fr, 260000 - 230000);
+    t('TBS-TCP-1031', 'real', real); t('TBS-TCP-1031', 'boot', boot); t('TBS-TCP-1031', 'rec', rec); t('TBS-TCP-1031', 'nb', 420000 - (real - rec)); t('TBS-TCP-1031', 'frec', frec); t('TBS-TCP-1031', 'fnb', 230000 - (fr - frec));
+    checks++; if (Math.abs((300000 + 40000 + rec - 20000 - 100000) - (420000 - (real - rec))) > 0) { fails++; console.log('FAIL 1031 basis cross-check'); } }
   const tcp = ctx.window.CPA.sections.find(s => s.id === 'TCP'), ids = new Set(tcp.areas.flatMap(a => a.groups.map(g => g.id)));
   for (const g of ids) { checks++; if (!TL.find(l => l.grp === g)) { fails++; console.log('FAIL no TCP lesson for ' + g); } }
   for (const x of [...TS, ...TM]) { checks++; if (!ids.has(x.grp) || x.gap !== 'TCP-' + x.grp) { fails++; console.log('FAIL TCP group/gap ' + x.id); } }
@@ -181,5 +196,19 @@ for (const m of MCQ) {
     const first = parseFloat(m.c[m.a].replace(/[$,]/g, ''));
     if (Math.abs(first - v) > 0.01) { fails++; console.log(`FAIL ${m.id}: choice ${m.c[m.a]} vs calc ${v}`); } }
 }
+// ---------- AUD ----------
+{ const AS = ctx.window.AUD_SIMS, AM = ctx.window.AUD_MCQ, AL = ctx.window.AUD_LESSONS;
+  const t = (sid, cid, v) => { const cell = AS.find(s => s.id === sid).cells.find(c => c.id === cid); checks++; if (Math.abs(cell.answer - v) > (cell.tol || 0) + 1e-9) { fails++; console.log(`FAIL ${sid}.${cid}: key ${cell.answer} vs derived ${v}`); } };
+  const mat = 0.05 * 3600000; t('TBS-AUD-MAT', 'mat', mat); t('TBS-AUD-MAT', 'pm', 0.5 * mat); t('TBS-AUD-MAT', 'triv', 0.05 * mat); t('TBS-AUD-MAT', 'rev', 0.005 * 48000000);
+  const sdr = 2 / 80 * 100; t('TBS-AUD-SAMPLE', 'sdr', sdr); t('TBS-AUD-SAMPLE', 'allow', 7.6 - sdr); t('TBS-AUD-SAMPLE', 'proj', 3000 / 150000 * 4500000);
+  checks++; if (!(7.6 > 5)) { fails++; console.log('FAIL sample rely'); }
+  const items = [85000, 70000, 60000, 6000, -15000].filter(x => Math.abs(x) >= 10000); t('TBS-AUD-MISSTATE', 'acc', items.length); t('TBS-AUD-MISSTATE', 'tot', items.reduce((a, b) => a + b, 0)); t('TBS-AUD-MISSTATE', 'fact', 85000 - 15000);
+  const aud = ctx.window.CPA.sections.find(s => s.id === 'AUD'), ids = new Set(aud.areas.flatMap(a => a.groups.map(g => g.id)));
+  checks++; if (ids.size !== 27) { fails++; console.log('FAIL AUD should have 27 groups, has ' + ids.size); }
+  for (const g of ids) { checks++; if (!AL.find(l => l.grp === g)) { fails++; console.log('FAIL no AUD lesson for ' + g); } }
+  for (const x of [...AS, ...AM]) { checks++; if (!ids.has(x.grp) || x.gap !== 'AUD-' + x.grp) { fails++; console.log('FAIL AUD group/gap ' + x.id); } }
+  for (const s of AS) for (const c of s.cells) if (c.type === 'select') { checks++; if (!c.options.includes(c.answer)) { fails++; console.log(`FAIL ${s.id}.${c.id} answer not in options`); } }
+  for (const m of AM) { checks++; if (!(m.c.length === 4 && m.a >= 0 && m.a < 4 && new Set(m.c).size === 4)) { fails++; console.log('FAIL AUD MCQ shape ' + m.id); }
+    if (m.calc) { checks++; const v = Function('return ' + m.calc)(); const n = Number((m.c[m.a].match(/-?[\d,]+(?:\.\d+)?/) || ['NaN'])[0].replace(/,/g, '')); if (Math.abs(n - v) > 0.01) { fails++; console.log(`FAIL ${m.id}: choice ${m.c[m.a]} vs calc ${v}`); } } } }
 console.log(`${checks} checks, ${fails} failures. Sims: ${SIMS.length}, MCQs: ${MCQ.length}`);
 process.exit(fails ? 1 : 0);

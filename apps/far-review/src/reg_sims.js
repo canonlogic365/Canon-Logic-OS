@@ -148,5 +148,27 @@ window.REG_SIMS = [
     { id: "ref", type: "num", label: "Refundable part of the American Opportunity credit", answer: 1000, tol: 0, explain: "40% × $2,500 = $1,000." },
     { id: "nonref", type: "num", label: "Total nonrefundable credits from these items", answer: 3000, tol: 0, explain: "Other dependents $1,500 + nonrefundable AOTC $1,500 = $3,000." }
   ]
+},
+{
+  id: "TBS-REG-CAPGAIN", gap: "REG-IV.A", grp: "IV.A", area: "IV Individuals", minutes: 20,
+  title: "Capital gains and losses: gifts, inheritance, digital assets, wash sale",
+  task: "Jordan Pike is single. Using the 2026 sales below, compute Jordan's capital gain amounts. Enter losses as positive numbers where the label says loss.",
+  exhibits: [
+    { name: "2026 sales", body: `<table class="ex"><tr><th>Item</th><th>Facts</th></tr><tr><td>1. Stock A</td><td>Bought March 1, 2025 for $10,000; sold February 15, 2026 for $14,000</td></tr><tr><td>2. Stock B (gift)</td><td>Gifted in 2024. Donor's basis $20,000; value at the gift $15,000. Sold for $17,000</td></tr><tr><td>3. Stock C (gift)</td><td>Donor bought it in 2015 for $6,000; value at the gift (January 2026) $9,000. Sold June 2026 for $11,000. No gift tax was paid</td></tr><tr><td>4. Land (inherited)</td><td>Decedent's basis $40,000; value at death (April 2026) $90,000. Sold October 2026 for $85,000</td></tr><tr><td>5. Bitcoin</td><td>Bought in 2023 for $3,000. Used in August 2026 to buy a personal laptop worth $8,000</td></tr><tr><td>6. Stock D</td><td>Bought January 10, 2026 for $30,000; sold September 1, 2026 for $18,000. Bought the same stock again on September 20, 2026 for $19,000</td></tr><tr><td>7. Personal car</td><td>Bought for $25,000; sold for $18,000</td></tr></table>` },
+    { name: "Carryover", body: `<p>Short-term capital loss carryover from 2025: $15,000.</p>` }
+  ],
+  cells: [
+    { id: "b", type: "num", label: "Gain or loss recognized on Stock B (enter 0 if none)", answer: 0, tol: 0, explain: "Gain basis $20,000 gives a loss; loss basis $15,000 gives a gain. $17,000 sits between them, so neither." },
+    { id: "c", type: "num", label: "Gain on Stock C", answer: 5000, tol: 0, explain: "Gain basis = donor's $6,000: $11,000 − $6,000 = $5,000. Long-term: the donor's holding period since 2015 tacks on." },
+    { id: "land", type: "num", label: "Loss on the inherited land", answer: 5000, tol: 0, explain: "Basis is the value at death, $90,000: $85,000 − $90,000 = $5,000 loss." },
+    { id: "landc", type: "select", label: "Character of the land loss", options: ["Long-term", "Short-term", "Ordinary", "Not deductible"], answer: "Long-term", explain: "Inherited property is treated as held more than 1 year, even though Jordan held it 6 months." },
+    { id: "btc", type: "num", label: "Gain on the bitcoin", answer: 5000, tol: 0, explain: "Spending a digital asset is a disposition: $8,000 − $3,000 = $5,000 long-term gain." },
+    { id: "dbasis", type: "num", label: "Basis of the Stock D shares bought September 20", answer: 31000, tol: 0, explain: "Wash sale: the $12,000 loss is disallowed and added to the $19,000 cost." },
+    { id: "car", type: "select", label: "The $7,000 loss on the personal car", options: ["Not deductible", "Short-term capital loss", "Long-term capital loss", "Ordinary loss"], answer: "Not deductible", explain: "Losses on personal-use property aren't deductible." },
+    { id: "st", type: "num", label: "Net short-term capital loss, after the carryover", answer: 11000, tol: 0, explain: "Stock A gain $4,000 (held under a year) − carryover $15,000 = $11,000 loss. Stock D's loss is disallowed." },
+    { id: "lt", type: "num", label: "Net long-term capital gain", answer: 5000, tol: 0, explain: "Stock C $5,000 + bitcoin $5,000 − land $5,000 = $5,000." },
+    { id: "ded", type: "num", label: "Capital loss deducted against ordinary income", answer: 3000, tol: 0, explain: "Net loss $11,000 − $5,000 = $6,000; the limit is $3,000." },
+    { id: "cf", type: "num", label: "Capital loss carried to 2027", answer: 3000, tol: 0, explain: "$6,000 − $3,000 = $3,000, carried forward as short-term." }
+  ]
 }
 ];

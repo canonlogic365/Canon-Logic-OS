@@ -54,5 +54,70 @@ window.TCP_SIMS = [
     { id: "ltcg", type: "num", label: "Net Section 1231 gain treated as long-term capital gain", answer: 87000, tol: 0, explain: "$95,000 − $8,000 = $87,000." },
     { id: "ord", type: "num", label: "Total ordinary income from these sales", answer: 33000, tol: 0, explain: "$15,000 + $10,000 + $8,000 = $33,000." }
   ]
+},
+{
+  id: "TBS-TCP-ESTTAX", gap: "TCP-I.A", grp: "I.A", area: "I Individuals", minutes: 14,
+  title: "Estimated tax safe harbor",
+  task: "Priya Shah wants to avoid any 2026 underpayment penalty while paying as little as possible during the year. Compute the amounts.",
+  exhibits: [
+    { name: "Facts", body: `<table class="ex"><tr><td>2025 total tax (full 12-month year, return filed)</td><td>$40,000</td></tr><tr><td>2025 AGI</td><td>$180,000</td></tr><tr><td>Projected 2026 total tax</td><td>$52,000</td></tr><tr><td>2026 federal withholding from wages (treated as paid evenly through the year)</td><td>$30,000</td></tr></table>` }
+  ],
+  cells: [
+    { id: "req", type: "num", label: "Required annual payment (smallest safe harbor)", answer: 44000, tol: 0, explain: "Lesser of 90% × $52,000 = $46,800 or 110% × $40,000 = $44,000 (110% because 2025 AGI was over $150,000)." },
+    { id: "inst", type: "num", label: "Required amount per quarterly installment", answer: 11000, tol: 0, explain: "$44,000 ÷ 4 = $11,000." },
+    { id: "est", type: "num", label: "Total estimated payments needed beyond withholding", answer: 14000, tol: 0, explain: "$44,000 − $30,000 = $14,000 ($3,500 a quarter, since withholding counts as $7,500 a quarter)." },
+    { id: "low", type: "num", label: "Required annual payment if 2025 AGI had been $140,000 instead", answer: 40000, tol: 0, explain: "Then the prior-year test is 100%: lesser of $46,800 or $40,000." },
+    { id: "q4", type: "select", label: "The fourth 2026 installment is due", options: ["January 15, 2027", "December 15, 2026", "April 15, 2027", "September 15, 2026"], answer: "January 15, 2027", explain: "Individual installments: April 15, June 15, September 15 and January 15 of the next year." },
+    { id: "small", type: "select", label: "No penalty applies at all if the tax shown on the return, less withholding, is", options: ["Under $1,000", "Under $5,000", "Under 10% of the tax", "Paid by April 15"], answer: "Under $1,000", explain: "IRC 6654(e)(1): the $1,000 exception." }
+  ]
+},
+{
+  id: "TBS-TCP-SDIST", gap: "TCP-II.B", grp: "II.B", area: "II Entities", minutes: 15,
+  title: "S corporation distribution with accumulated E&P",
+  task: "Orbit Inc. was a C corporation before electing S status. Its sole shareholder, Lena, receives a $70,000 cash distribution at year-end, after this year's income has been added to AAA and to her basis. No elections are made to change the ordering.",
+  exhibits: [
+    { name: "Balances before the distribution", body: `<table class="ex"><tr><td>Accumulated adjustments account (AAA)</td><td>$30,000</td></tr><tr><td>Accumulated E&P from C years</td><td>$20,000</td></tr><tr><td>Lena's stock basis</td><td>$45,000</td></tr></table>` }
+  ],
+  cells: [
+    { id: "aaa", type: "num", label: "Tax-free return of basis from AAA", answer: 30000, tol: 0, explain: "First tier: up to AAA, $30,000, reduces basis tax-free." },
+    { id: "div", type: "num", label: "Dividend income", answer: 20000, tol: 0, explain: "Second tier: accumulated E&P, $20,000, is a taxable dividend and doesn't reduce basis." },
+    { id: "rob", type: "num", label: "Further tax-free return of basis", answer: 15000, tol: 0, explain: "Remaining distribution $20,000; remaining basis $45,000 − $30,000 = $15,000." },
+    { id: "gain", type: "num", label: "Capital gain", answer: 5000, tol: 0, explain: "$20,000 − $15,000 = $5,000 in excess of basis." },
+    { id: "end", type: "num", label: "Lena's ending stock basis", answer: 0, tol: 0, explain: "$45,000 − $30,000 − $15,000 = $0." },
+    { id: "big", type: "select", label: "If Orbit sells an asset it held on the conversion date, at a built-in gain, within the recognition period, the corporation", options: ["Pays tax on the built-in gain at the top corporate rate", "Pays nothing; S corporations never pay tax", "Passes the tax to Lena as a credit", "Must revoke its S election"], answer: "Pays tax on the built-in gain at the top corporate rate", explain: "IRC 1374: built-in gains tax during the 5-year recognition period." }
+  ]
+},
+{
+  id: "TBS-TCP-PDIST", gap: "TCP-II.C", grp: "II.C", area: "II Entities", minutes: 14,
+  title: "Partnership current distribution",
+  task: "Sam's outside basis in the Cedar partnership is $40,000 before a current (non-liquidating) distribution. The partnership has no hot-asset issues and makes no Section 754 election.",
+  exhibits: [
+    { name: "Distribution to Sam", body: `<table class="ex"><tr><th>Item</th><th>Partnership basis</th><th>Fair value</th></tr><tr><td>Cash</td><td>$15,000</td><td>$15,000</td></tr><tr><td>Inventory</td><td>$10,000</td><td>$12,000</td></tr><tr><td>Land</td><td>$30,000</td><td>$50,000</td></tr></table>` }
+  ],
+  cells: [
+    { id: "g", type: "num", label: "Gain Sam recognizes", answer: 0, tol: 0, explain: "Gain arises only if cash exceeds outside basis: $15,000 < $40,000." },
+    { id: "inv", type: "num", label: "Sam's basis in the inventory", answer: 10000, tol: 0, explain: "Basis after cash $25,000. Inventory takes its partnership basis first, $10,000." },
+    { id: "land", type: "num", label: "Sam's basis in the land", answer: 15000, tol: 0, explain: "Capped at remaining outside basis: $25,000 − $10,000 = $15,000." },
+    { id: "out", type: "num", label: "Sam's outside basis after the distribution", answer: 0, tol: 0, explain: "$40,000 − $15,000 − $10,000 − $15,000 = $0." },
+    { id: "char", type: "select", label: "If Sam sells the land later, the $15,000 basis means", options: ["More gain is taxed later; the step-down defers, not removes, gain", "The $15,000 basis cut is a deductible loss now", "The partnership recognizes $15,000 now", "Nothing; land basis is always the partnership's"], answer: "More gain is taxed later; the step-down defers, not removes, gain", explain: "No loss is recognized on a current distribution; the lower basis carries the gain forward." }
+  ]
+},
+{
+  id: "TBS-TCP-1031", gap: "TCP-IV.A", grp: "IV.A", area: "IV Property", minutes: 18,
+  title: "Like-kind exchange with boot, and an involuntary conversion",
+  task: "Ridge LLC (a disregarded entity owned by Maya) completes two transactions this year. Compute Maya's results.",
+  exhibits: [
+    { name: "1. Exchange of office buildings", body: `<table class="ex"><tr><td>Building given up: fair value $500,000, adjusted basis $300,000, mortgage $100,000 (assumed by the other party)</td></tr><tr><td>Received: building worth $420,000, subject to a $40,000 mortgage Maya assumes, plus $20,000 cash</td></tr><tr><td>Both buildings are held for investment. The replacement was identified within 45 days and received within 180 days</td></tr></table>` },
+    { name: "2. Warehouse fire", body: `<table class="ex"><tr><td>Warehouse (business property) adjusted basis $150,000</td></tr><tr><td>Insurance proceeds $260,000</td></tr><tr><td>A replacement warehouse bought within the replacement period for $230,000; Maya elects to defer</td></tr></table>` }
+  ],
+  cells: [
+    { id: "real", type: "num", label: "Realized gain on the exchange", answer: 200000, tol: 0, explain: "Amount realized: $420,000 + $20,000 cash + $100,000 relief − $40,000 assumed = $500,000. Less basis $300,000." },
+    { id: "boot", type: "num", label: "Boot received on the exchange", answer: 80000, tol: 0, explain: "Net liability relief $100,000 − $40,000 = $60,000, plus $20,000 cash. Liabilities assumed offset liabilities relieved, not cash received." },
+    { id: "rec", type: "num", label: "Recognized gain on the exchange", answer: 80000, tol: 0, explain: "Lesser of realized gain $200,000 or boot $80,000." },
+    { id: "nb", type: "num", label: "Basis of the new building", answer: 300000, tol: 0, explain: "Fair value $420,000 − deferred gain $120,000 = $300,000." },
+    { id: "frec", type: "num", label: "Recognized gain on the fire", answer: 30000, tol: 0, explain: "Realized $110,000; proceeds not reinvested $260,000 − $230,000 = $30,000." },
+    { id: "fnb", type: "num", label: "Basis of the replacement warehouse", answer: 150000, tol: 0, explain: "$230,000 − deferred gain $80,000 = $150,000." },
+    { id: "per", type: "select", label: "Replacement period if the warehouse had been condemned instead of burned", options: ["3 years after the end of the first tax year with gain", "2 years after the end of the first tax year with gain", "180 days", "1 year"], answer: "3 years after the end of the first tax year with gain", explain: "IRC 1033(g)(4): 3 years for condemned business or investment real property (2 years for a fire)." }
+  ]
 }
 ];

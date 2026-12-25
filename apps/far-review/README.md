@@ -1,10 +1,13 @@
-# Canon CPA Review (v0.5, FAR, REG and TCP live)
+# Canon CPA Review (v0.6, all four sections live)
 
-Jonathon's own CPA review system. One app, four sections: FAR, REG and TCP (his discipline) are live; AUD shows its 2027 blueprint and course coverage and is built next.
+Jonathon's own CPA review system. One app, four sections: FAR, REG, TCP (his discipline) and AUD, all built on the 2027 AICPA blueprints. Every lesson lists which rules were checked against a cited source and which weren't, so nothing unverified reads as settled.
 
-**REG:** 23 lessons (one per 2027 REG blueprint group; Area III has only A and B in 2027), 52 MCQs, 8 sims. Each lesson lists which rules were checked against a primary source and which weren't.
+**REG:** 23 lessons (one per 2027 REG blueprint group; Area III has only A and B in 2027, but Area IV still tests capital gains on stocks, digital assets, gifted and inherited property, netting and wash sales), 60 MCQs, 9 sims. Content: `src/reg_*.js`. Indexed dollar amounts are given as facts in each item, because they change yearly.
 
-**TCP:** 16 lessons, 36 MCQs, 3 sims (gift tax, Section 351 formation and liquidation, Section 1231 netting). Content: `src/tcp_*.js`. Indexed dollar amounts are given as facts in each item, because they change yearly. Content: `src/reg_lessons.js`, `src/reg_mcq.js`, `src/reg_sims.js`.
+**TCP:** 16 lessons, 36 MCQs, 7 sims (gift tax, estimated tax, S corp and partnership distributions, Section 351 and liquidation, like-kind exchange and involuntary conversion, Section 1231 netting). Content: `src/tcp_*.js`.
+
+**AUD:** 27 lessons (one per 2027 AUD blueprint group), 50 MCQs, 4 sims (materiality, sampling, uncorrected misstatements, report choice). Content: `src/aud_*.js`. AICPA standards text is paywalled, so most AUD rules are marked "not yet checked".
+
 FAR content is organized by the 22 groups of the AICPA 2027 FAR blueprint and his FAR 2027 gap queue (FAR-G01 to G22).
 One engine, three shells: GitHub Pages, a NucBox copy, and a Claude artifact all run the same `index.html`.
 

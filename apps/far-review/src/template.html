@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canon CPA Review</title>
-<meta name="claude:search" content="A personal CPA exam review app (FAR, REG and TCP) with daily cold multiple-choice sets, task-based simulations with exhibits and response grids, a timed mock testlet, an error log and spaced retries. Looks like a clean exam workstation with split exhibit and answer panes. Also called a CPA review course, FAR practice exam or TBS simulator.">
+<meta name="claude:search" content="A personal CPA exam review app (FAR, REG, TCP and AUD) with daily cold multiple-choice sets, task-based simulations with exhibits and response grids, a timed mock testlet, an error log and spaced retries. Looks like a clean exam workstation with split exhibit and answer panes. Also called a CPA review course, FAR practice exam or TBS simulator.">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--ink:#1d2330;--mute:#5d6576;--line:#dcdfe6;--accent:#1f4e8c;--accent2:#e8eef8;--ok:#1d7a46;--okbg:#e5f4ea;--bad:#b3261e;--badbg:#fbe9e7;--warn:#8a5a00;--warnbg:#fff4d6;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 @media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1c2029;--ink:#e6e8ee;--mute:#9aa2b2;--line:#2e3441;--accent:#7fb0ff;--accent2:#22304a;--ok:#5fd394;--okbg:#173126;--bad:#ff8a80;--badbg:#3a1d1b;--warn:#ffcf66;--warnbg:#3a2f12}}
@@ -62,7 +62,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 18px 30px;color:var(--mute);fo
 </head>
 <body>
 <header>
-  <h1>Canon <span>CPA</span> Review</h1><select id="secSel" aria-label="Exam section" style="font:inherit;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="FAR">FAR</option><option value="REG">REG</option><option value="TCP">TCP</option><option value="AUD">AUD (soon)</option></select>
+  <h1>Canon <span>CPA</span> Review</h1><select id="secSel" aria-label="Exam section" style="font:inherit;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="FAR">FAR</option><option value="REG">REG</option><option value="TCP">TCP</option><option value="AUD">AUD</option></select>
   <nav id="nav"></nav>
   <div class="timer" id="timer"></div><span class="sync" id="sync"></span><button class="btn tbtn" id="tutBtn" hidden>Ask Claude</button>
 </header>
@@ -86,7 +86,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 18px 30px;color:var(--mute);fo
 (() => {
 const CPA = window.CPA;
 // Each live section brings its own content; the views read whichever section is active.
-const CONTENT = { FAR: { sims: window.FAR_SIMS, mcq: window.FAR_MCQ, lessons: window.FAR_LESSONS }, REG: { sims: window.REG_SIMS || [], mcq: window.REG_MCQ || [], lessons: window.REG_LESSONS || [] }, TCP: { sims: window.TCP_SIMS || [], mcq: window.TCP_MCQ || [], lessons: window.TCP_LESSONS || [] } };
+const CONTENT = { FAR: { sims: window.FAR_SIMS, mcq: window.FAR_MCQ, lessons: window.FAR_LESSONS }, REG: { sims: window.REG_SIMS || [], mcq: window.REG_MCQ || [], lessons: window.REG_LESSONS || [] }, TCP: { sims: window.TCP_SIMS || [], mcq: window.TCP_MCQ || [], lessons: window.TCP_LESSONS || [] }, AUD: { sims: window.AUD_SIMS || [], mcq: window.AUD_MCQ || [], lessons: window.AUD_LESSONS || [] } };
 const LIVE = s => !!CONTENT[s];
 let SIMS, MCQ, LESSONS, SECDEF, GROUPS, GAPS;
 const GRP_FIX = { M37: 'III.C', M38: 'I.A', M39: 'I.A', M40: 'I.C' };
@@ -384,7 +384,7 @@ function openLesson(g) {
     $('#app').innerHTML = `<div class="card lesson"><div class="row"><div style="flex:1"><span class="mute small">${secId()} ${g} · ${esc(G.name)} · ~${L.mins} min</span><h2 style="margin:4px 0">${esc(L.title)}</h2></div><span class="pill p-${G.status}">course: ${G.status}</span></div>
       <p><b>${esc(L.big)}</b></p><h3>Rules to know</h3><ul>${L.rules.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       ${G.note ? `<p class="note">${esc('Your files: ' + (G.src === '—' ? 'none found' : G.src) + '. ' + G.note)}</p>` : `<p class="mute small">Your files: ${esc(G.src === '—' ? 'none found' : G.src)}</p>`}
-      ${L.checked || L.unchecked ? `<div class="small" style="margin-top:8px">${L.checked ? `<div><b>Checked against a primary source:</b> ${esc(L.checked)}</div>` : ''}${L.unchecked ? `<div class="note" style="margin-top:6px"><b>Not yet checked against a primary source</b> (written from Claude's knowledge, so verify before you rely on it): ${esc(L.unchecked)}</div>` : ''}</div>` : ''}</div>
+      ${L.checked || L.unchecked ? `<div class="small" style="margin-top:8px">${L.checked ? `<div><b>Checked against a cited source:</b> ${esc(L.checked)}</div>` : ''}${L.unchecked ? `<div class="note" style="margin-top:6px"><b>Not yet checked against a source</b> (written from Claude's knowledge, so verify before you rely on it): ${esc(L.unchecked)}</div>` : ''}</div>` : ''}</div>
     <div class="card"><h3>Worked example · ${esc(L.example.title)}</h3><p>${esc(L.example.facts)}</p>${L.example.steps.slice(0, shown).map((x, i) => `<div class="step"><b>Step ${i + 1}.</b> ${esc(x)}</div>`).join('')}
       ${shown < L.example.steps.length ? `<p class="mute small">Try the next step yourself, then reveal it.</p><button class="btn ghost" id="nextStep">Reveal step ${shown + 1} of ${L.example.steps.length}</button>` : `<div class="fb ok"><b>Answer:</b> ${esc(L.example.answer)}</div>`}</div>
     <div class="card"><h3>Traps</h3><ul>${L.traps.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -410,7 +410,7 @@ R.section = id => {
   const sec = CPA.sections.find(x => x.id === id), f = CPA.format[id];
   const cnt = st => sec.areas.reduce((n, a) => n + a.groups.filter(g => g.status === st).length, 0);
   $('#app').innerHTML = `<div class="card"><h2>${id} · ${esc(sec.name)}</h2><p>${sec.core ? 'Core section.' : 'Discipline section (your pick).'} ${f[0]} MCQs + ${f[1]} TBS in 4 hours, testlets ${f[2]}, scored ${f[3]}.</p>
-    <p class="note">Not built yet. Order: FAR, REG and TCP (live) → <b>AUD</b>. This page shows the 2027 blueprint areas and what your course files cover, so the build starts from your gaps.</p>
+    <p class="note">Not built yet. This page shows the 2027 blueprint areas and what your course files cover, so the build starts from your gaps.</p>
     <p>${cnt('covered')} covered · ${cnt('thin')} thin · ${cnt('missing')} missing</p><div class="row"><button class="btn ghost" id="toFar">Back to FAR</button></div></div>
     <div class="card"><table><tr><th>Area</th><th>Weight</th><th>Content</th><th>Your course source</th><th>Courses</th></tr>${sec.areas.map(a => a.groups.map(g => `<tr><td><b>${a.id}</b> ${esc(a.name)}</td><td>${a.w}</td><td>${esc(g.name)}${g.note ? '<div class="mute small">' + esc(g.note) + '</div>' : ''}</td><td class="small">${esc(g.src)}</td><td><span class="pill p-${g.status}">${g.status}</span></td></tr>`).join('')).join('')}</table></div>`;
   $('#toFar').onclick = () => { S.section = 'FAR'; save(); useSection('FAR'); go('home'); };
