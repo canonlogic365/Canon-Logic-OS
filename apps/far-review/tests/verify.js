@@ -2,7 +2,7 @@
 // Run: node tests/verify.js   (exit 1 on any mismatch)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['blueprint.js', 'lessons.js', 'sims.js', 'sims2.js', 'sims3.js', 'sims4.js', 'mcq.js', 'mcq2.js', 'mcq3.js', 'mcq4.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
+for (const f of ['blueprint.js', 'lessons.js', 'sims.js', 'sims2.js', 'sims3.js', 'sims4.js', 'mcq.js', 'mcq2.js', 'mcq3.js', 'mcq4.js', 'reg_lessons.js', 'reg_sims.js', 'reg_mcq.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
 const SIMS = ctx.window.FAR_SIMS, MCQ = ctx.window.FAR_MCQ;
 let fails = 0, checks = 0;
 const R = Math.round;
@@ -117,6 +117,29 @@ eq('TBS-G21-SUBSEQ', 'adj', -(40000 + (90000 - 60000) + (120000 - 100000)));
 { const coll = 5000000 * .98, avail = 4600000 + 150000, adj = 600000 - 60000 - 2000000 + 300000 + (coll - avail);
   eq('TBS-IC-GOV', 'gfrev', avail); eq('TBS-IC-GOV', 'dio', coll - avail); eq('TBS-IC-GOV', 'gwrev', coll); eq('TBS-IC-GOV', 'dsf', 420000);
   eq('TBS-IC-GOV', 'adj', adj); eq('TBS-IC-GOV', 'cnp', 1850000 + adj); }
+// ---------- REG ----------
+const RS = ctx.window.REG_SIMS, RM = ctx.window.REG_MCQ, RL = ctx.window.REG_LESSONS;
+function req(simId, cellId, expected) { const cell = RS.find(s => s.id === simId).cells.find(c => c.id === cellId); checks++;
+  if (Math.abs(cell.answer - expected) > (cell.tol || 0) + 1e-9) { fails++; console.log(`FAIL ${simId}.${cellId}: key ${cell.answer} vs derived ${expected}`); } }
+{ const gi = 78000 + 1200 + 2000 + 20000, se = 20000 * 0.9235 * 0.153, adj = se / 2 + 2500 + 4000, agi = gi - adj;
+  const item = Math.min(4000 + 2500, 40000) + 6000 + 1500 + Math.max(0, 5000 - 0.075 * agi), ded = Math.max(item, 16100);
+  const qbi = Math.min(0.2 * (20000 - se / 2), 0.2 * (agi - ded - 2000));
+  req('TBS-REG-1040', 'gi', gi); req('TBS-REG-1040', 'se', se); req('TBS-REG-1040', 'adj', adj); req('TBS-REG-1040', 'agi', agi);
+  req('TBS-REG-1040', 'item', item); req('TBS-REG-1040', 'qbi', qbi); req('TBS-REG-1040', 'ti', agi - ded - qbi);
+  checks++; if (RS[0].cells.find(c => c.id === 'ded').answer.indexOf('standard') < 0 || item > 16100) { fails++; console.log('FAIL 1040 deduction choice'); } }
+{ const relief = 36000 - 36000 / 3, init = 50000 - relief, end = init + 20000 + 1000 + 3000 + (45000 - 36000) / 3 - 15000 - 2000;
+  req('TBS-REG-PSHIP', 'relief', relief); req('TBS-REG-PSHIP', 'gain', Math.max(0, relief - 50000)); req('TBS-REG-PSHIP', 'init', init); req('TBS-REG-PSHIP', 'inside', 50000); req('TBS-REG-PSHIP', 'end', end); }
+{ const pre = 15000 + 2000 - 4000, ded = Math.min(32000, pre + 10000), cf = 32000 - ded, y2debt = Math.min(10000, 12000), y2stock = 12000 - y2debt;
+  req('TBS-REG-SCORP', 'pre', pre); req('TBS-REG-SCORP', 'ded', ded); req('TBS-REG-SCORP', 'cf', cf); req('TBS-REG-SCORP', 'y2debt', y2debt); req('TBS-REG-SCORP', 'y2stock', y2stock); req('TBS-REG-SCORP', 'y2ded', Math.min(cf, y2debt + y2stock)); }
+{ const pre = 410000 + 90000 - 12000 + 8000 * 0.5 + 3000 - 25000 + 7000 + 2000 + 45000, lim = 0.1 * pre, ch = Math.min(45000, lim), drd = 0.5 * 40000, ti = pre - ch - drd;
+  req('TBS-REG-CCORP', 'pre', pre); req('TBS-REG-CCORP', 'lim', lim); req('TBS-REG-CCORP', 'char', ch); req('TBS-REG-CCORP', 'drd', drd); req('TBS-REG-CCORP', 'ti', ti); req('TBS-REG-CCORP', 'tax', ti * 0.21); }
+{ const reg = ctx.window.CPA.sections.find(s => s.id === 'REG'), ids = new Set(reg.areas.flatMap(a => a.groups.map(g => g.id)));
+  for (const g of ids) { checks++; if (!RL.find(l => l.grp === g)) { fails++; console.log('FAIL no REG lesson for ' + g); } }
+  for (const x of [...RS, ...RM]) { checks++; if (!ids.has(x.grp) || x.gap !== 'REG-' + x.grp) { fails++; console.log('FAIL REG group/gap ' + x.id); } }
+  const all = [...SIMS, ...MCQ, ...RS, ...RM].map(x => x.id); checks++; if (new Set(all).size !== all.length) { fails++; console.log('FAIL duplicate ids'); }
+  for (const s of RS) for (const c of s.cells) if (c.type === 'select') { checks++; if (!c.options.includes(c.answer)) { fails++; console.log(`FAIL ${s.id}.${c.id} answer not in options`); } }
+  for (const m of RM) { checks++; if (!(m.c.length === 4 && m.a >= 0 && m.a < 4 && new Set(m.c).size === 4)) { fails++; console.log('FAIL REG MCQ shape ' + m.id); }
+    if (m.calc) { checks++; const v = Function('return ' + m.calc)(); const n = Number((m.c[m.a].match(/-?[\d,]+(?:\.\d+)?/) || ['NaN'])[0].replace(/,/g, '')); if (Math.abs(n - v) > 0.01) { fails++; console.log(`FAIL ${m.id}: choice ${m.c[m.a]} vs calc ${v}`); } } } }
 // Blueprint + lessons: every FAR group has a lesson, every item maps to a real group
 { const CPA = ctx.window.CPA, L = ctx.window.FAR_LESSONS, far = CPA.sections.find(s => s.id === 'FAR');
   const ids = new Set(far.areas.flatMap(a => a.groups.map(g => g.id)));

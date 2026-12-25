@@ -31,13 +31,38 @@ window.CPA = {
       { id: 'III.E', name: 'Fair value measurement (hierarchy, approaches, highest and best use)', src: '—', status: 'missing', note: 'Not evidenced in any course (G10).' },
       { id: 'III.F', name: 'Lessee accounting (classification, ROU/liability, lease cost)', src: 'ACC423 T4–5', status: 'covered', note: 'CCK has the "lower of rates" error (G14).' },
       { id: 'III.G', name: 'Subsequent events', src: '—', status: 'missing', note: 'Not in ACC421/422 (G21).' } ] } ] },
-  { id: 'REG', name: 'Taxation and Regulation', core: true, live: false, skills: 'Remembering 25–35% · Application 35–45% · Analysis 25–35%',
+  { id: 'REG', name: 'Taxation and Regulation', core: true, live: true, skills: 'Remembering 25–35% · Application 35–45% · Analysis 25–35%',
     areas: [
-    { id: 'I', name: 'Ethics, Professional Responsibilities and Federal Tax Procedures', w: '10–20%', groups: [{ id: 'I', name: 'Circular 230, licensing and discipline, federal tax procedures, legal duties', src: 'ETH321 (general ethics only)', status: 'thin', note: 'No tax-practice ethics course.' }] },
-    { id: 'II', name: 'Business Law', w: '15–25%', groups: [{ id: 'II', name: 'Agency, contracts, debtor-creditor, business structures', src: '—', status: 'missing', note: 'No business law course found in your files.' }] },
-    { id: 'III', name: 'Federal Taxation of Property Transactions', w: '5–15%', groups: [{ id: 'III', name: 'Basis, cost recovery, gains and losses', src: 'ACC455, ACC456', status: 'covered', note: '' }] },
-    { id: 'IV', name: 'Federal Taxation of Individuals', w: '22–32%', groups: [{ id: 'IV', name: 'Gross income, deductions, loss limits, filing status, tax and credits', src: 'ACC456, Tax Guide work, Intuit training', status: 'covered', note: '' }] },
-    { id: 'V', name: 'Federal Taxation of Entities', w: '23–33%', groups: [{ id: 'V', name: 'Book-tax differences, C corps, S corps, partnerships, LLCs, tax-exempt', src: 'ACC455', status: 'covered', note: '' }] } ] },
+    { id: 'I', name: 'Ethics, Professional Responsibilities and Federal Tax Procedures', w: '10–20%', groups: [
+      { id: 'I.A', name: 'Ethics and responsibilities in tax practice (Circular 230, AICPA SSTS)', src: 'ETH321 (general ethics only)', status: 'thin', note: 'No tax-practice ethics course.' },
+      { id: 'I.B', name: 'Licensing and disciplinary systems', src: '—', status: 'missing' },
+      { id: 'I.C', name: 'Federal tax procedures: audits, appeals, substantiation, penalties, authority', src: 'ACC456 Wk1-2', status: 'thin' },
+      { id: 'I.D', name: 'Legal duties and responsibilities (privilege, liability)', src: '—', status: 'missing' }] },
+    { id: 'II', name: 'Business Law', w: '15–25%', groups: [
+      { id: 'II.A', name: 'Agency', src: '—', status: 'missing', note: 'No business law course found in your files.' },
+      { id: 'II.B', name: 'Contracts: formation, performance, breach and remedies', src: '—', status: 'missing' },
+      { id: 'II.C', name: 'Debtor-creditor relationships and bankruptcy', src: '—', status: 'missing' },
+      { id: 'II.D', name: 'Federal laws: employment tax, worker classification, health plans', src: '—', status: 'missing', note: 'Group taken from the 2025 blueprint; the 2027 PDF header did not extract cleanly.' },
+      { id: 'II.E', name: 'Business structure: selection, formation, rights and duties', src: 'ACC455 Ch15 (tax side only)', status: 'thin' }] },
+    { id: 'III', name: 'Federal Taxation of Property Transactions', w: '5–15%', groups: [
+      { id: 'III.A', name: 'Basis of assets', src: 'ACC455, ACC456', status: 'covered' },
+      { id: 'III.B', name: 'Cost recovery: MACRS, Section 179, bonus, amortization', src: 'ACC455', status: 'thin' },
+      { id: 'III.C', name: 'Sales and exchanges: gain character, like-kind, installment, related parties', src: 'ACC455 Ch11', status: 'thin', note: 'Group taken from the 2025 blueprint; the 2027 PDF header did not extract cleanly.' }] },
+    { id: 'IV', name: 'Federal Taxation of Individuals', w: '22–32%', groups: [
+      { id: 'IV.A', name: 'Gross income: inclusions and exclusions', src: 'ACC455 Ch11-13, ACC456', status: 'covered' },
+      { id: 'IV.B', name: 'Reporting items from pass-through entities (K-1s)', src: '—', status: 'thin' },
+      { id: 'IV.C', name: 'Adjustments and deductions to AGI and taxable income', src: 'ACC455 Ch13-14, ACC456, Tax Guide', status: 'covered' },
+      { id: 'IV.D', name: 'Loss limitations: basis, at-risk, passive, excess business loss', src: '—', status: 'thin' },
+      { id: 'IV.E', name: 'Filing status and dependents', src: 'ACC456, Intuit training', status: 'covered' },
+      { id: 'IV.F', name: 'Computation of tax and credits', src: 'ACC456, Tax Guide', status: 'covered' }] },
+    { id: 'V', name: 'Federal Taxation of Entities (including tax preparation)', w: '23–33%', groups: [
+      { id: 'V.A', name: 'Book-tax differences, Schedule M-1/M-3', src: 'ACC455 Ch16-17', status: 'covered' },
+      { id: 'V.B', name: 'C corporations: taxable income, distributions, state nexus', src: 'ACC455 Ch16, Ch18', status: 'covered' },
+      { id: 'V.C', name: 'S corporations: eligibility, income, shareholder basis', src: '—', status: 'thin' },
+      { id: 'V.D', name: 'Partnerships: ordinary income, partner basis', src: '—', status: 'thin' },
+      { id: 'V.E', name: 'Limited liability companies: classification', src: 'ACC455 Ch15', status: 'thin' },
+      { id: 'V.F', name: 'Tax-exempt organizations', src: '—', status: 'missing' }] }
+    ] },
   { id: 'TCP', name: 'Tax Compliance and Planning (discipline)', core: false, live: false, skills: 'Remembering 5–15% · Application 55–65% · Analysis 25–35%',
     areas: [
     { id: 'I', name: 'Individuals and personal financial planning', w: '30–40%', groups: [{ id: 'I', name: 'Individual compliance and planning, passive/at-risk limits, gift tax', src: 'ACC456', status: 'covered', note: '' }] },

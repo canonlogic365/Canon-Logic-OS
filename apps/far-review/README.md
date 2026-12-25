@@ -1,6 +1,8 @@
-# Canon CPA Review (v0.3, FAR live)
+# Canon CPA Review (v0.4, FAR and REG live)
 
-Jonathon's own CPA review system. One app, four sections: FAR is live; REG, TCP (his discipline) and AUD show their 2027 blueprint and course coverage and are built next, in that order.
+Jonathon's own CPA review system. One app, four sections: FAR and REG are live; TCP (his discipline) and AUD show their 2027 blueprint and course coverage and are built next, in that order.
+
+**REG (v0.4):** 24 lessons (one per 2027 REG blueprint group), 54 MCQs, 4 sims (Form 1040 to taxable income, partner basis, S corp basis ordering, C corp M-1 to tax). Indexed dollar amounts are given as facts in each item, because they change yearly. Content: `src/reg_lessons.js`, `src/reg_mcq.js`, `src/reg_sims.js`.
 FAR content is organized by the 22 groups of the AICPA 2027 FAR blueprint and his FAR 2027 gap queue (FAR-G01 to G22).
 One engine, three shells: GitHub Pages, a NucBox copy, and a Claude artifact all run the same `index.html`.
 
