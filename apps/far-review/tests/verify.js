@@ -2,7 +2,7 @@
 // Run: node tests/verify.js   (exit 1 on any mismatch)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['blueprint.js', 'lessons.js', 'sims.js', 'sims2.js', 'sims3.js', 'mcq.js', 'mcq2.js', 'mcq3.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
+for (const f of ['blueprint.js', 'lessons.js', 'sims.js', 'sims2.js', 'sims3.js', 'sims4.js', 'mcq.js', 'mcq2.js', 'mcq3.js', 'mcq4.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
 const SIMS = ctx.window.FAR_SIMS, MCQ = ctx.window.FAR_MCQ;
 let fails = 0, checks = 0;
 const R = Math.round;
@@ -96,6 +96,27 @@ eq('TBS-G21-SUBSEQ', 'adj', -(40000 + (90000 - 60000) + (120000 - 100000)));
 { const rel = 90000, prog = rel + 180000, mg = 60000 + 12000;
   eq('TBS-IB-NFP', 'rel', rel); eq('TBS-IB-NFP', 'prog', prog); eq('TBS-IB-NFP', 'mg', mg);
   eq('TBS-IB-NFP', 'wo', 300000 + 50000 + 8000 + 12000 + rel - (prog + mg + 40000)); eq('TBS-IB-NFP', 'wr', 120000 + 200000 - rel); }
+// CECL
+{ const req = 400000 * .01 + 120000 * .04 + 60000 * .10 + 25000 * .25 + 15000 * .50, unadj = 22000 - 18500 + 2300;
+  eq('TBS-IIB-CECL', 'req', R(req)); eq('TBS-IIB-CECL', 'unadj', unadj); eq('TBS-IIB-CECL', 'exp', R(req - unadj)); eq('TBS-IIB-CECL', 'net', R(620000 - req));
+  eq('TBS-IIB-CECL', 'cash', 50000 * (1 - .03 - .05)); eq('TBS-IIB-CECL', 'loss', 50000 * .03); }
+// Intangibles
+{ eq('TBS-IIF-INTANG', 'pat', 180000 / Math.min(15, 9)); eq('TBS-IIF-INTANG', 'swcap', 300000); eq('TBS-IIF-INTANG', 'swam', 300000 / 5 * 6 / 12);
+  eq('TBS-IIF-INTANG', 'expd', 250000 + 40000 + 15000 + 10000); eq('TBS-IIF-INTANG', 'cca', 60000 / 36 * 3); eq('TBS-IIF-INTANG', 'gw', Math.min(400000, Math.max(0, 2250000 - 2100000))); }
+// ARO + warranty
+{ const ecf = .6 * 500000 + .4 * 700000, pvf = Math.pow(1.06, -10); checks++; if (Math.abs(pvf - 0.558395) > 1e-6) { fails++; console.log('FAIL ARO PV factor'); }
+  const aro0 = ecf * pvf, acc = aro0 * .06;
+  eq('TBS-IIG-ARO', 'ecf', ecf); eq('TBS-IIG-ARO', 'aro0', aro0); eq('TBS-IIG-ARO', 'acc', acc); eq('TBS-IIG-ARO', 'aro27', aro0 + acc); eq('TBS-IIG-ARO', 'arcdep', aro0 / 10);
+  eq('TBS-IIG-ARO', 'wexp', 2000 * .05 * 300); eq('TBS-IIG-ARO', 'wliab', 8000 + 2000 * .05 * 300 - 12000); }
+// Ratios
+{ const ca = 60000 + 140000 + 200000 + 20000, art = 1300000 / ((120000 + 140000) / 2);
+  eq('TBS-IF-RATIOS', 'cur', ca / 250000); eq('TBS-IF-RATIOS', 'quick', (60000 + 140000) / 250000); eq('TBS-IF-RATIOS', 'art', art); eq('TBS-IF-RATIOS', 'dso', 365 / art);
+  eq('TBS-IF-RATIOS', 'invt', 760000 / ((180000 + 200000) / 2)); eq('TBS-IF-RATIOS', 'tie', (95000 + 25000 + 20000) / 20000); eq('TBS-IF-RATIOS', 'de', 400000 / 600000);
+  eq('TBS-IF-RATIOS', 'roe', 95000 / ((560000 + 600000) / 2) * 100); checks++; if (!((ca - 50000) / 200000 > ca / 250000)) { fails++; console.log('FAIL ratio effect'); } }
+// Government
+{ const coll = 5000000 * .98, avail = 4600000 + 150000, adj = 600000 - 60000 - 2000000 + 300000 + (coll - avail);
+  eq('TBS-IC-GOV', 'gfrev', avail); eq('TBS-IC-GOV', 'dio', coll - avail); eq('TBS-IC-GOV', 'gwrev', coll); eq('TBS-IC-GOV', 'dsf', 420000);
+  eq('TBS-IC-GOV', 'adj', adj); eq('TBS-IC-GOV', 'cnp', 1850000 + adj); }
 // Blueprint + lessons: every FAR group has a lesson, every item maps to a real group
 { const CPA = ctx.window.CPA, L = ctx.window.FAR_LESSONS, far = CPA.sections.find(s => s.id === 'FAR');
   const ids = new Set(far.areas.flatMap(a => a.groups.map(g => g.id)));
