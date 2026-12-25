@@ -42,12 +42,11 @@ window.CPA = {
       { id: 'II.A', name: 'Agency', src: '—', status: 'missing', note: 'No business law course found in your files.' },
       { id: 'II.B', name: 'Contracts: formation, performance, breach and remedies', src: '—', status: 'missing' },
       { id: 'II.C', name: 'Debtor-creditor relationships and bankruptcy', src: '—', status: 'missing' },
-      { id: 'II.D', name: 'Federal laws: employment tax, worker classification, health plans', src: '—', status: 'missing', note: 'Group taken from the 2025 blueprint; the 2027 PDF header did not extract cleanly.' },
+      { id: 'II.D', name: 'Federal laws and regulations: employment tax, qualified health plans, bankruptcy, worker classification, anti-bribery', src: '—', status: 'missing' },
       { id: 'II.E', name: 'Business structure: selection, formation, rights and duties', src: 'ACC455 Ch15 (tax side only)', status: 'thin' }] },
     { id: 'III', name: 'Federal Taxation of Property Transactions', w: '5–15%', groups: [
       { id: 'III.A', name: 'Basis of assets', src: 'ACC455, ACC456', status: 'covered' },
-      { id: 'III.B', name: 'Cost recovery: MACRS, Section 179, bonus, amortization', src: 'ACC455', status: 'thin' },
-      { id: 'III.C', name: 'Sales and exchanges: gain character, like-kind, installment, related parties', src: 'ACC455 Ch11', status: 'thin', note: 'Group taken from the 2025 blueprint; the 2027 PDF header did not extract cleanly.' }] },
+      { id: 'III.B', name: 'Cost recovery: MACRS, Section 179, bonus, amortization', src: 'ACC455', status: 'thin' }] },
     { id: 'IV', name: 'Federal Taxation of Individuals', w: '22–32%', groups: [
       { id: 'IV.A', name: 'Gross income: inclusions and exclusions', src: 'ACC455 Ch11-13, ACC456', status: 'covered' },
       { id: 'IV.B', name: 'Reporting items from pass-through entities (K-1s)', src: '—', status: 'thin' },
@@ -63,12 +62,29 @@ window.CPA = {
       { id: 'V.E', name: 'Limited liability companies: classification', src: 'ACC455 Ch15', status: 'thin' },
       { id: 'V.F', name: 'Tax-exempt organizations', src: '—', status: 'missing' }] }
     ] },
-  { id: 'TCP', name: 'Tax Compliance and Planning (discipline)', core: false, live: false, skills: 'Remembering 5–15% · Application 55–65% · Analysis 25–35%',
+  { id: 'TCP', name: 'Tax Compliance and Planning (discipline)', core: false, live: true, skills: 'Remembering 5–15% · Application 55–65% · Analysis 25–35%',
     areas: [
-    { id: 'I', name: 'Individuals and personal financial planning', w: '30–40%', groups: [{ id: 'I', name: 'Individual compliance and planning, passive/at-risk limits, gift tax', src: 'ACC456', status: 'covered', note: '' }] },
-    { id: 'II', name: 'Entity tax compliance', w: '30–40%', groups: [{ id: 'II', name: 'C corps (NOLs, consolidated returns, international), S corps, partnerships, trusts, tax-exempt', src: 'ACC455, ACC456 (trusts)', status: 'thin', note: 'International and consolidated returns not covered.' }] },
-    { id: 'III', name: 'Entity tax planning', w: '10–20%', groups: [{ id: 'III', name: 'Entity choice and planning for C corps, S corps, partnerships', src: 'ACC455', status: 'thin', note: '' }] },
-    { id: 'IV', name: 'Property transactions', w: '10–20%', groups: [{ id: 'IV', name: 'Nontaxable dispositions, character and netting, related parties', src: 'ACC455/456', status: 'thin', note: '' }] } ] },
+    { id: 'I', name: 'Tax Compliance and Planning for Individuals and Personal Financial Planning', w: '30–40%', groups: [
+      { id: 'I.A', name: 'Individual compliance and planning: gross income, AGI, taxable income, estimated tax', src: 'ACC455 Ch11-14, ACC456', status: 'covered' },
+      { id: 'I.B', name: 'Passive activity and at-risk compliance', src: '—', status: 'thin' },
+      { id: 'I.C', name: 'Gift taxation compliance and planning', src: 'ACC456 Wk3-4', status: 'covered' },
+      { id: 'I.D', name: 'Personal financial planning', src: 'ACC455 Ch13, ACC456 Wk5', status: 'covered' }] },
+    { id: 'II', name: 'Entity Tax Compliance', w: '30–40%', groups: [
+      { id: 'II.A', name: 'C corporations', src: 'ACC455 Ch16-18', status: 'covered' },
+      { id: 'II.B', name: 'S corporations', src: '—', status: 'thin' },
+      { id: 'II.C', name: 'Partnerships', src: '—', status: 'thin' },
+      { id: 'II.D', name: 'Trusts', src: 'ACC456 Wk3-4', status: 'covered' },
+      { id: 'II.E', name: 'Tax-exempt organizations', src: '—', status: 'missing' }] },
+    { id: 'III', name: 'Entity Tax Planning', w: '10–20%', groups: [
+      { id: 'III.A', name: 'Formation and liquidation of business entities', src: 'ACC455 Ch15', status: 'thin' },
+      { id: 'III.B', name: 'Tax planning for C corporations', src: 'ACC455 Ch16, Ch18', status: 'covered' },
+      { id: 'III.C', name: 'Tax planning for S corporations', src: '—', status: 'thin' },
+      { id: 'III.D', name: 'Tax planning for partnerships', src: '—', status: 'thin' }] },
+    { id: 'IV', name: 'Property Transactions (disposition of assets)', w: '10–20%', groups: [
+      { id: 'IV.A', name: 'Nontaxable disposition of assets', src: 'ACC455 Ch11', status: 'thin' },
+      { id: 'IV.B', name: 'Amount and character of gains and losses, and netting', src: 'ACC455 Ch11', status: 'thin' },
+      { id: 'IV.C', name: 'Related party transactions, including imputed interest', src: '—', status: 'missing' }] }
+    ] },
   { id: 'AUD', name: 'Auditing and Attestation', core: true, live: false, skills: 'Remembering 30–40% · Application 30–40% · Analysis 15–25% · Evaluation 5–15%',
     areas: [
     { id: 'I', name: 'Ethics, professional responsibilities and general principles', w: '15–25%', groups: [{ id: 'I', name: 'AICPA Code, independence, skepticism, engagement terms, communications', src: 'ETH321 (general only)', status: 'missing', note: 'Auditing courses not taken yet.' }] },

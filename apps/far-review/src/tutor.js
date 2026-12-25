@@ -6,7 +6,7 @@ const A = window.FARAPP, $ = A.$, esc = A.esc;
 const strip = h => String(h).replace(/<\/(td|th)>/g, ' | ').replace(/<\/tr>|<br\s*\/?>|<\/p>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
 let sample = null, chat = [], busyAI = false, ctrl = null;
 
-const RULES = `You are the built-in tutor of "Canon CPA Review", Jonathon's personal CPA exam study app (2027 blueprints). FAR covers US GAAP and governmental/NFP reporting; REG covers federal taxation, tax procedure and ethics, and business law. get_screen tells you which section he's in. For REG, say when a dollar amount is indexed yearly and use the amounts given in the question.
+const RULES = `You are the built-in tutor of "Canon CPA Review", Jonathon's personal CPA exam study app (2027 blueprints). FAR covers US GAAP and governmental/NFP reporting; REG covers federal taxation, tax procedure and ethics, and business law. TCP (his discipline) covers tax compliance and planning: individuals, gift tax, entities, trusts, property dispositions. get_screen tells you which section he's in. For REG, say when a dollar amount is indexed yearly and use the amounts given in the question.
 How to work:
 - Call get_screen first to see what he is looking at. Call get_progress for study-plan questions. Call get_answer_key only after he has submitted.
 - PRACTICE mode (an untimed sim he has not submitted): hints only, one rung at a time: 1) name the concept/rule, 2) point to the exhibit that matters, 3) give the setup or formula, 4) a partial step. Never state a final answer or the correct option before he submits, even if asked. Say he can submit to see the full explanation.
@@ -103,7 +103,7 @@ async function genMore(gaps) {
   const examples = A.MCQ.filter(m => gaps.includes(m.gap)).slice(0, 2).map(m => ({ q: m.q, c: m.c, a: m.a, why: m.why }));
   A.$('#app').insertAdjacentHTML('afterbegin', '<div class="card note" id="genNote">Claude is writing 3 new questions… (about 20 seconds)</div>'); window.scrollTo(0, 0);
   try {
-    const v = await sample.json(`Write 3 NEW original CPA exam ${A.section} multiple-choice questions (${A.section === 'REG' ? 'federal tax law and business law; state any indexed dollar amounts in the question' : 'US GAAP'}, 2027 blueprint) on: ${names}.
+    const v = await sample.json(`Write 3 NEW original CPA exam ${A.section} multiple-choice questions (${A.section === 'FAR' ? 'US GAAP' : 'federal tax law' + (A.section === 'REG' ? ' and business law' : ' compliance and planning') + '; state any indexed dollar amounts in the question'}, 2027 blueprint) on: ${names}.
 Make them application-level with realistic numbers, one clearly correct answer and three plausible distractors built from common mistakes. Do not copy any review-course question. Check your arithmetic twice.
 Style examples (do not repeat them): ${JSON.stringify(examples)}
 Return ONLY a JSON array of 3 objects: {"gap": one of ${JSON.stringify(gaps)}, "q": string, "c": [4 strings], "a": index 0-3 of the correct choice, "why": 1-3 sentence explanation with the calculation}.`, { modelTier: 'complex' });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canon CPA Review</title>
-<meta name="claude:search" content="A personal CPA exam review app (FAR and REG) with daily cold multiple-choice sets, task-based simulations with exhibits and response grids, a timed mock testlet, an error log and spaced retries. Looks like a clean exam workstation with split exhibit and answer panes. Also called a CPA review course, FAR practice exam or TBS simulator.">
+<meta name="claude:search" content="A personal CPA exam review app (FAR, REG and TCP) with daily cold multiple-choice sets, task-based simulations with exhibits and response grids, a timed mock testlet, an error log and spaced retries. Looks like a clean exam workstation with split exhibit and answer panes. Also called a CPA review course, FAR practice exam or TBS simulator.">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--ink:#1d2330;--mute:#5d6576;--line:#dcdfe6;--accent:#1f4e8c;--accent2:#e8eef8;--ok:#1d7a46;--okbg:#e5f4ea;--bad:#b3261e;--badbg:#fbe9e7;--warn:#8a5a00;--warnbg:#fff4d6;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 @media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1c2029;--ink:#e6e8ee;--mute:#9aa2b2;--line:#2e3441;--accent:#7fb0ff;--accent2:#22304a;--ok:#5fd394;--okbg:#173126;--bad:#ff8a80;--badbg:#3a1d1b;--warn:#ffcf66;--warnbg:#3a2f12}}
@@ -62,7 +62,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 18px 30px;color:var(--mute);fo
 </head>
 <body>
 <header>
-  <h1>Canon <span>CPA</span> Review</h1><select id="secSel" aria-label="Exam section" style="font:inherit;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="FAR">FAR</option><option value="REG">REG</option><option value="TCP">TCP (soon)</option><option value="AUD">AUD (soon)</option></select>
+  <h1>Canon <span>CPA</span> Review</h1><select id="secSel" aria-label="Exam section" style="font:inherit;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="FAR">FAR</option><option value="REG">REG</option><option value="TCP">TCP</option><option value="AUD">AUD (soon)</option></select>
   <nav id="nav"></nav>
   <div class="timer" id="timer"></div><span class="sync" id="sync"></span><button class="btn tbtn" id="tutBtn" hidden>Ask Claude</button>
 </header>
@@ -118,12 +118,11 @@ window.CPA = {
       { id: 'II.A', name: 'Agency', src: '—', status: 'missing', note: 'No business law course found in your files.' },
       { id: 'II.B', name: 'Contracts: formation, performance, breach and remedies', src: '—', status: 'missing' },
       { id: 'II.C', name: 'Debtor-creditor relationships and bankruptcy', src: '—', status: 'missing' },
-      { id: 'II.D', name: 'Federal laws: employment tax, worker classification, health plans', src: '—', status: 'missing', note: 'Group taken from the 2025 blueprint; the 2027 PDF header did not extract cleanly.' },
+      { id: 'II.D', name: 'Federal laws and regulations: employment tax, qualified health plans, bankruptcy, worker classification, anti-bribery', src: '—', status: 'missing' },
       { id: 'II.E', name: 'Business structure: selection, formation, rights and duties', src: 'ACC455 Ch15 (tax side only)', status: 'thin' }] },
     { id: 'III', name: 'Federal Taxation of Property Transactions', w: '5–15%', groups: [
       { id: 'III.A', name: 'Basis of assets', src: 'ACC455, ACC456', status: 'covered' },
-      { id: 'III.B', name: 'Cost recovery: MACRS, Section 179, bonus, amortization', src: 'ACC455', status: 'thin' },
-      { id: 'III.C', name: 'Sales and exchanges: gain character, like-kind, installment, related parties', src: 'ACC455 Ch11', status: 'thin', note: 'Group taken from the 2025 blueprint; the 2027 PDF header did not extract cleanly.' }] },
+      { id: 'III.B', name: 'Cost recovery: MACRS, Section 179, bonus, amortization', src: 'ACC455', status: 'thin' }] },
     { id: 'IV', name: 'Federal Taxation of Individuals', w: '22–32%', groups: [
       { id: 'IV.A', name: 'Gross income: inclusions and exclusions', src: 'ACC455 Ch11-13, ACC456', status: 'covered' },
       { id: 'IV.B', name: 'Reporting items from pass-through entities (K-1s)', src: '—', status: 'thin' },
@@ -139,12 +138,29 @@ window.CPA = {
       { id: 'V.E', name: 'Limited liability companies: classification', src: 'ACC455 Ch15', status: 'thin' },
       { id: 'V.F', name: 'Tax-exempt organizations', src: '—', status: 'missing' }] }
     ] },
-  { id: 'TCP', name: 'Tax Compliance and Planning (discipline)', core: false, live: false, skills: 'Remembering 5–15% · Application 55–65% · Analysis 25–35%',
+  { id: 'TCP', name: 'Tax Compliance and Planning (discipline)', core: false, live: true, skills: 'Remembering 5–15% · Application 55–65% · Analysis 25–35%',
     areas: [
-    { id: 'I', name: 'Individuals and personal financial planning', w: '30–40%', groups: [{ id: 'I', name: 'Individual compliance and planning, passive/at-risk limits, gift tax', src: 'ACC456', status: 'covered', note: '' }] },
-    { id: 'II', name: 'Entity tax compliance', w: '30–40%', groups: [{ id: 'II', name: 'C corps (NOLs, consolidated returns, international), S corps, partnerships, trusts, tax-exempt', src: 'ACC455, ACC456 (trusts)', status: 'thin', note: 'International and consolidated returns not covered.' }] },
-    { id: 'III', name: 'Entity tax planning', w: '10–20%', groups: [{ id: 'III', name: 'Entity choice and planning for C corps, S corps, partnerships', src: 'ACC455', status: 'thin', note: '' }] },
-    { id: 'IV', name: 'Property transactions', w: '10–20%', groups: [{ id: 'IV', name: 'Nontaxable dispositions, character and netting, related parties', src: 'ACC455/456', status: 'thin', note: '' }] } ] },
+    { id: 'I', name: 'Tax Compliance and Planning for Individuals and Personal Financial Planning', w: '30–40%', groups: [
+      { id: 'I.A', name: 'Individual compliance and planning: gross income, AGI, taxable income, estimated tax', src: 'ACC455 Ch11-14, ACC456', status: 'covered' },
+      { id: 'I.B', name: 'Passive activity and at-risk compliance', src: '—', status: 'thin' },
+      { id: 'I.C', name: 'Gift taxation compliance and planning', src: 'ACC456 Wk3-4', status: 'covered' },
+      { id: 'I.D', name: 'Personal financial planning', src: 'ACC455 Ch13, ACC456 Wk5', status: 'covered' }] },
+    { id: 'II', name: 'Entity Tax Compliance', w: '30–40%', groups: [
+      { id: 'II.A', name: 'C corporations', src: 'ACC455 Ch16-18', status: 'covered' },
+      { id: 'II.B', name: 'S corporations', src: '—', status: 'thin' },
+      { id: 'II.C', name: 'Partnerships', src: '—', status: 'thin' },
+      { id: 'II.D', name: 'Trusts', src: 'ACC456 Wk3-4', status: 'covered' },
+      { id: 'II.E', name: 'Tax-exempt organizations', src: '—', status: 'missing' }] },
+    { id: 'III', name: 'Entity Tax Planning', w: '10–20%', groups: [
+      { id: 'III.A', name: 'Formation and liquidation of business entities', src: 'ACC455 Ch15', status: 'thin' },
+      { id: 'III.B', name: 'Tax planning for C corporations', src: 'ACC455 Ch16, Ch18', status: 'covered' },
+      { id: 'III.C', name: 'Tax planning for S corporations', src: '—', status: 'thin' },
+      { id: 'III.D', name: 'Tax planning for partnerships', src: '—', status: 'thin' }] },
+    { id: 'IV', name: 'Property Transactions (disposition of assets)', w: '10–20%', groups: [
+      { id: 'IV.A', name: 'Nontaxable disposition of assets', src: 'ACC455 Ch11', status: 'thin' },
+      { id: 'IV.B', name: 'Amount and character of gains and losses, and netting', src: 'ACC455 Ch11', status: 'thin' },
+      { id: 'IV.C', name: 'Related party transactions, including imputed interest', src: '—', status: 'missing' }] }
+    ] },
   { id: 'AUD', name: 'Auditing and Attestation', core: true, live: false, skills: 'Remembering 30–40% · Application 30–40% · Analysis 15–25% · Evaluation 5–15%',
     areas: [
     { id: 'I', name: 'Ethics, professional responsibilities and general principles', w: '15–25%', groups: [{ id: 'I', name: 'AICPA Code, independence, skepticism, engagement terms, communications', src: 'ETH321 (general only)', status: 'missing', note: 'Auditing courses not taken yet.' }] },
@@ -275,7 +291,7 @@ window.FAR_LESSONS = [
 // Indexed dollar amounts (brackets, standard deduction, wage bases) are given in the facts on purpose:
 // they change every year, and the exam tests law in effect about six months before the test window.
 window.REG_LESSONS = [
-{ grp: 'I.A', title: 'Circular 230 and the AICPA tax standards', mins: 12,
+{ grp: 'I.A', title: 'Circular 230 and the AICPA tax standards', checked: 'IRC 6694 penalty amounts and position standards; Circular 230 §10.27 contingent-fee exceptions (31 CFR 10.27).', unchecked: 'SSTS wording on prior-year errors.', mins: 12,
   big: 'A tax practitioner owes the client diligence and candor, and owes the system honest positions.',
   rules: ['Circular 230 covers anyone who practices before the IRS: due diligence, prompt return of client records on request, no unconscionable fees, written consent for conflicts of interest.',
     'Contingent fees are banned except for: an IRS exam or challenge of an original return, a claim filed within 120 days of an exam notice, interest and penalty relief claims, and judicial proceedings.',
@@ -284,7 +300,7 @@ window.REG_LESSONS = [
     'AICPA SSTS: when you learn of an error in a prior return, tell the client and advise on the consequences. You may not tell the IRS without the client\'s consent.'],
   example: { title: 'Preparer penalty', facts: 'A CPA charges $3,000 to prepare a return that takes an undisclosed position lacking substantial authority. The position is not willful.', steps: ['Undisclosed position without substantial authority = unreasonable position under 6694(a).', 'Penalty = greater of $1,000 or 50% × $3,000 = $1,500.'], answer: '$1,500 preparer penalty.' },
   traps: ['Thinking the CPA must notify the IRS of a client\'s error. The duty is to the client; withdrawal may be needed if the client refuses to fix it.', 'Confusing reasonable basis (disclosed) with substantial authority (undisclosed).'] },
-{ grp: 'I.B', title: 'Licensing and discipline', mins: 8,
+{ grp: 'I.B', title: 'Licensing and discipline', checked: '', unchecked: 'Representation rights of unenrolled preparers (AFSP) and OPR sanctions.', mins: 8,
   big: 'States license CPAs; the IRS disciplines practice before the IRS; professional bodies police their own members.',
   rules: ['State boards of accountancy grant, suspend and revoke CPA licenses.', 'The AICPA and state societies can expel or suspend members but cannot pull a license.',
     'The IRS Office of Professional Responsibility enforces Circular 230: censure, suspension, disbarment, monetary penalties.',
@@ -292,7 +308,7 @@ window.REG_LESSONS = [
     'Every paid preparer needs a PTIN.'],
   example: { title: 'Who can do what', facts: 'A CPA\'s license lapses, but she keeps her AICPA membership and her PTIN.', steps: ['Representation rights as a CPA depend on an active license.', 'AICPA membership and a PTIN do not give unlimited representation rights.'], answer: 'She can still prepare returns for pay with a PTIN, but she cannot represent clients as a CPA until the license is active.' },
   traps: ['Believing the AICPA can revoke a CPA license.', 'Treating a PTIN as a credential.'] },
-{ grp: 'I.C', title: 'Federal tax procedures', mins: 14,
+{ grp: 'I.C', title: 'Federal tax procedures', checked: '', unchecked: 'Penalty rates (IRC 6651, 6662, 6663) and statute-of-limitation periods (IRC 6501, 6511).', mins: 14,
   big: 'Know the clocks (statutes of limitation), the penalties, and which authority wins.',
   rules: ['Assessment statute: 3 years from the later of the due date or the filing date. 6 years if gross income is understated by more than 25%. No limit for fraud or no return.',
     'Refund claims: the later of 3 years from filing or 2 years from payment.',
@@ -302,7 +318,7 @@ window.REG_LESSONS = [
     'Exams: correspondence, office, field. Disputes go to IRS Appeals, then the Tax Court (no prepayment), a district court or the Court of Federal Claims (pay first and sue for a refund).'],
   example: { title: 'Late filing and late payment', facts: 'A return due April 15 is filed July 10 with $10,000 unpaid. No extension.', steps: ['Months or parts late: 3.', 'Failure to pay: 0.5% × 3 × $10,000 = $150.', 'Failure to file: 5% × 3 × $10,000 = $1,500, reduced by $150 = $1,350.', 'Total: $1,500, plus interest.'], answer: '$1,350 failure to file + $150 failure to pay = $1,500.' },
   traps: ['Forgetting partial months count as full months.', 'Using the 6-year rule for overstated deductions. It applies to omitted gross income.'] },
-{ grp: 'I.D', title: 'Legal duties: privilege, confidentiality, liability', mins: 10,
+{ grp: 'I.D', title: 'Legal duties: privilege, confidentiality, liability', checked: '', unchecked: 'IRC 7525 scope, IRC 7216, and the third-party liability rules (they vary by state).', mins: 10,
   big: 'A CPA\'s duties run first to the client, and to third parties only as far as the law extends them.',
   rules: ['IRC 7525 gives a limited privilege for tax advice by federally authorized practitioners in noncriminal federal tax matters. It does not cover written tax shelter promotion or criminal cases.',
     'IRC 7216: disclosing or using tax return information without the client\'s written consent is a crime.',
@@ -311,7 +327,7 @@ window.REG_LESSONS = [
     'Fraud (or gross negligence) exposes the CPA to any third party who relied on the work.'],
   example: { title: 'Who can sue', facts: 'A CPA negligently prepares financial statements. The client told the CPA they were for First Bank\'s loan decision. Second Bank also relies on them.', steps: ['First Bank is a foreseen user: it can recover under the Restatement rule.', 'Second Bank was not identified: under the Restatement rule it usually cannot recover for mere negligence.'], answer: 'First Bank can likely recover; Second Bank likely cannot, unless the court uses the foreseeability rule or the CPA committed fraud.' },
   traps: ['Thinking privilege covers criminal tax matters.', 'Assuming workpapers belong to the client.'] },
-{ grp: 'II.A', title: 'Agency', mins: 12,
+{ grp: 'II.A', title: 'Agency', checked: '', unchecked: 'All agency rules (common law, varies by state).', mins: 12,
   big: 'A principal is bound by an agent acting within actual or apparent authority, and is liable for employee torts within the scope of employment.',
   rules: ['Authority: express, implied (needed to carry out express), apparent (created by the principal\'s conduct toward third parties), and ratification after the fact.',
     'Agent duties: loyalty, obedience, reasonable care, accounting. Principal duties: compensation, reimbursement, indemnification.',
@@ -320,7 +336,7 @@ window.REG_LESSONS = [
     'An undisclosed principal is bound once revealed; the agent is also liable.'],
   example: { title: 'Lingering apparent authority', facts: 'Pam fires her purchasing agent Al but doesn\'t tell suppliers. Al orders $8,000 of goods from a supplier he regularly used for Pam.', steps: ['Actual authority ended when Al was fired.', 'The supplier dealt with Al before and got no notice, so apparent authority remains.'], answer: 'Pam is bound to pay; she can recover from Al.' },
   traps: ['Thinking termination instantly ends all authority.', 'Holding a principal liable for an independent contractor\'s ordinary negligence.'] },
-{ grp: 'II.B', title: 'Contracts', mins: 15,
+{ grp: 'II.B', title: 'Contracts', checked: 'UCC 2-205 firm offer: no more than three months.', unchecked: 'Mailbox rule, UCC 2-207, statute of frauds list, remedies.', mins: 15,
   big: 'Common law governs services and real estate; UCC Article 2 governs sales of goods and relaxes several rules.',
   rules: ['Elements: offer, acceptance, consideration, capacity, legality.',
     'Common law: acceptance must mirror the offer. UCC 2-207: between merchants, added terms in an acceptance become part of the contract unless material, objected to, or barred by the offer.',
@@ -330,7 +346,7 @@ window.REG_LESSONS = [
     'Remedies: compensatory damages; consequential if foreseeable; reasonable liquidated damages; specific performance for land or unique goods. The injured party must mitigate.'],
   example: { title: 'Firm offer', facts: 'On May 1 a lumber dealer signs a letter offering 500 boards at $9 each, "open until June 15." On May 20 the dealer revokes. On June 1 the buyer accepts.', steps: ['Merchant + signed writing + assurance it stays open = firm offer.', 'Irrevocable for the stated period (under 3 months).'], answer: 'The revocation is ineffective; a contract was formed June 1.' },
   traps: ['Applying UCC rules to a services contract.', 'Thinking a rejection is effective when mailed.'] },
-{ grp: 'II.C', title: 'Debtor-creditor relationships and bankruptcy', mins: 15,
+{ grp: 'II.C', title: 'Debtor-creditor relationships and bankruptcy', checked: 'Bankruptcy Code §547 preference look-back: 90 days, one year for insiders.', unchecked: 'UCC Article 9 attachment, perfection and priority rules; bankruptcy priority order; surety rights.', mins: 15,
   big: 'Secured creditors get their collateral first; everyone else waits in a fixed priority line.',
   rules: ['A security interest attaches when value is given, the debtor has rights in the collateral, and there is an authenticated security agreement (or the creditor has possession).',
     'Perfection: filing a financing statement, possession, or automatically for a purchase-money security interest in consumer goods.',
@@ -340,16 +356,17 @@ window.REG_LESSONS = [
     'A surety who pays the debt gets reimbursement from the debtor, subrogation to the creditor\'s rights, and contribution from co-sureties.'],
   example: { title: 'Pro rata distribution', facts: 'After secured creditors take their collateral, the estate has $300,000. Administrative expenses $40,000; priority wages $20,000; general unsecured claims $480,000.', steps: ['Pay priority claims first: $60,000.', 'Left for general creditors: $240,000.', 'Pro rata: $240,000 / $480,000 = 50 cents per dollar.'], answer: 'General unsecured creditors get 50% of their claims.' },
   traps: ['Paying general creditors before priority claims.', 'Forgetting the 1-year preference window for insiders.'] },
-{ grp: 'II.D', title: 'Federal employment laws and payroll taxes', mins: 12,
-  big: 'Worker classification drives who pays payroll taxes; self-employed people pay both halves.',
+{ grp: 'II.D', title: 'Federal employment laws and payroll taxes', checked: '2027 blueprint group title (read from the AICPA PDF).', unchecked: 'FICA, FUTA and SE tax rates; ACA threshold; FCPA facilitating-payment exception.', mins: 12,
+  big: 'Worker classification drives who pays payroll taxes; self-employed people pay both halves. (The 2027 blueprint also puts bankruptcy and anti-bribery in this group; bankruptcy is taught in II.C.)',
   rules: ['Classification looks at behavioral control, financial control and the relationship. Labels in a contract don\'t decide it.',
     'FICA: 6.2% Social Security up to the annual wage base, plus 1.45% Medicare on all wages, each paid by employer and employee. Employees also pay 0.9% additional Medicare above $200,000 of wages; the employer does not match it.',
     'FUTA: 6.0% on the first $7,000 of wages per employee, with up to a 5.4% credit for state unemployment tax, so usually 0.6%.',
     'Self-employment tax: 15.3% on 92.35% of net self-employment earnings (12.4% part capped at the wage base). Half is deductible for AGI.',
-    'ACA: applicable large employers (50 or more full-time equivalents) owe a penalty if they don\'t offer affordable minimum coverage.'],
+    'ACA: applicable large employers (50 or more full-time equivalents) owe a penalty if they don\'t offer affordable minimum coverage.',
+    'Anti-bribery (Foreign Corrupt Practices Act): no payments to foreign officials to win or keep business. Issuers must also keep accurate books and internal controls. Small facilitating payments for routine government actions are an exception.'],
   example: { title: 'Self-employment tax', facts: 'Net Schedule C profit $60,000, no wages.', steps: ['SE earnings: $60,000 × 92.35% = $55,410.', 'SE tax: $55,410 × 15.3% = $8,477.73.', 'Deduction for AGI: half = $4,238.87.'], answer: 'SE tax $8,478; deduction $4,239.' },
   traps: ['Applying 15.3% to the full $60,000.', 'Thinking the employer matches the 0.9% additional Medicare tax.'] },
-{ grp: 'II.E', title: 'Business structures', mins: 12,
+{ grp: 'II.E', title: 'Business structures', checked: '', unchecked: 'Entity liability and director-duty rules (state law).', mins: 12,
   big: 'Pick a structure by liability shield, tax treatment and who manages.',
   rules: ['General partnership: no filing needed; partners are jointly and severally liable for partnership obligations.',
     'Limited partnership: needs a state filing; at least one general partner with unlimited liability; limited partners risk only their investment unless they control the business.',
@@ -358,7 +375,7 @@ window.REG_LESSONS = [
     'Directors owe care and loyalty; the business judgment rule protects informed, good-faith decisions.'],
   example: { title: 'Picking a structure', facts: 'Two founders want limited liability, one level of tax, and the option to admit a foreign investor later.', steps: ['S corp is out: no nonresident alien shareholders.', 'An LLC taxed as a partnership gives limited liability and one level of tax with no shareholder limits.'], answer: 'A multi-member LLC taxed as a partnership.' },
   traps: ['Thinking a general partnership needs a state filing to exist.', 'Assuming limited partners never lose their shield.'] },
-{ grp: 'III.A', title: 'Basis of assets', mins: 12,
+{ grp: 'III.A', title: 'Basis of assets', checked: '', unchecked: 'Gift and inherited basis rules (IRC 1014, 1015).', mins: 12,
   big: 'How you got the asset sets its basis: bought (cost), gifted (carryover, with a loss rule), inherited (fair value at death).',
   rules: ['Purchase: cost plus acquisition costs (commissions, title fees, installation).',
     'Gift: donee takes the donor\'s basis for gain. For loss, basis is the lower of the donor\'s basis or fair value at the gift date. A sale price between the two gives no gain or loss.',
@@ -367,26 +384,16 @@ window.REG_LESSONS = [
     'Gift holding period tacks on to the donor\'s when carryover basis is used.'],
   example: { title: 'Dual basis gift', facts: 'Donor basis $10,000; fair value at the gift $7,000. The donee later sells.', steps: ['Sell for $12,000: use $10,000 basis, gain $2,000.', 'Sell for $6,000: use $7,000 basis, loss $1,000.', 'Sell for $8,000: between the two: no gain, no loss.'], answer: 'Gain $2,000 / loss $1,000 / neither.' },
   traps: ['Using fair value at the gift date for a gain.', 'Giving inherited property a carryover basis.'] },
-{ grp: 'III.B', title: 'Cost recovery: MACRS, Section 179, bonus', mins: 14,
+{ grp: 'III.B', title: 'Cost recovery: MACRS, Section 179, bonus', checked: '100% bonus depreciation after Jan 19, 2025 and the 40% election (IRS newsroom guidance on the 2025 law).', unchecked: 'MACRS rate tables, Section 179 rules, startup-cost amounts.', mins: 14,
   big: 'Tax depreciation is fast and formula-driven; Section 179 and bonus can expense most equipment in year one.',
   rules: ['MACRS classes: 5-year (cars, computers), 7-year (furniture, machinery), 27.5-year residential rental and 39-year nonresidential real property (straight-line, mid-month).',
     'Personal property uses the half-year convention, unless more than 40% of the year\'s basis is placed in service in Q4 (then mid-quarter).',
     'Section 179: elect to expense qualifying property up to an annual limit, reduced dollar-for-dollar above an investment threshold, and limited to business taxable income (excess carries forward).',
-    'Bonus depreciation: under current law, 100% for qualifying property acquired after January 19, 2025. Bonus can create a loss; Section 179 can\'t.',
+    'Bonus depreciation: a permanent 100% for qualifying property acquired after January 19, 2025 (IRS guidance on the 2025 law; a taxpayer can elect 40% for its first tax year ending after that date). Bonus can create a loss; Section 179 can\'t.',
     'Section 197 intangibles (purchased goodwill, customer lists, covenants) amortize over 15 years. Startup costs: up to $5,000 deductible, reduced above $50,000, rest over 180 months.'],
   example: { title: 'Year-one MACRS', facts: 'A $70,000 machine (7-year) is placed in service in June. The company elects out of bonus and takes no Section 179. Year-one 7-year half-year rate: 14.29%.', steps: ['Half-year convention applies (not Q4-heavy).', '$70,000 × 14.29% = $10,003.'], answer: '$10,003 year-one depreciation.' },
   traps: ['Using book straight-line for tax.', 'Letting Section 179 create a loss.'] },
-{ grp: 'III.C', title: 'Sales and exchanges', mins: 15,
-  big: 'Gain = amount realized − adjusted basis. Then sort it: capital, Section 1231 or ordinary, and see if any of it can be deferred.',
-  rules: ['Amount realized includes cash, fair value of property received and debt relief.',
-    'Section 1231: business property held over a year. Net gains are long-term capital gain; net losses are ordinary.',
-    'Recapture: Section 1245 (personal property) makes gain ordinary up to prior depreciation. For individuals, unrecaptured Section 1250 gain on real property is taxed at up to 25%.',
-    'Like-kind (Section 1031): real property only. Recognized gain = the lower of realized gain or boot received. New basis = fair value received − deferred gain.',
-    'Related parties (Section 267): losses are disallowed; the buyer can use the disallowed loss to reduce a later gain. Wash sales: a loss is disallowed if you buy substantially identical stock within 30 days before or after.',
-    'Individuals deduct up to $3,000 of net capital loss a year against ordinary income and carry the rest forward indefinitely.'],
-  example: { title: 'Like-kind with boot', facts: 'Give up land with basis $300,000 and fair value $500,000. Receive land worth $450,000 plus $50,000 cash.', steps: ['Realized gain: $500,000 − $300,000 = $200,000.', 'Recognized: lower of $200,000 or $50,000 boot = $50,000.', 'Deferred: $150,000. New basis: $450,000 − $150,000 = $300,000.'], answer: 'Recognize $50,000; new land basis $300,000.' },
-  traps: ['Applying 1031 to equipment (not allowed since 2018).', 'Forgetting liabilities relieved count as boot.'] },
-{ grp: 'IV.A', title: 'Gross income: inclusions and exclusions', mins: 14,
+{ grp: 'IV.A', title: 'Gross income: inclusions and exclusions', checked: '', unchecked: 'Exclusion rules and the Section 121 amounts.', mins: 14,
   big: 'Everything is income unless a specific rule excludes it.',
   rules: ['Included: wages, tips, interest (including corporate and federal bonds), dividends, prizes, gambling winnings, unemployment, punitive damages, canceled debt (unless an exclusion such as insolvency applies).',
     'Excluded: municipal bond interest, gifts and inheritances, life insurance death benefits, compensatory damages for physical injury, employer health coverage, qualified scholarships for tuition and books.',
@@ -396,7 +403,7 @@ window.REG_LESSONS = [
     'Alimony under divorce agreements after 2018 is neither income nor deductible.'],
   example: { title: 'Sort the items', facts: 'Wages $80,000; municipal bond interest $2,000; corporate bond interest $1,500; gift from a parent $10,000; punitive damages $20,000; scholarship used for room and board $6,000.', steps: ['Include wages, corporate interest, punitive damages, room-and-board scholarship.', 'Exclude muni interest and the gift.', '$80,000 + $1,500 + $20,000 + $6,000.'], answer: 'Gross income $107,500.' },
   traps: ['Excluding punitive damages along with compensatory physical-injury damages.', 'Treating the whole scholarship as excluded.'] },
-{ grp: 'IV.B', title: 'Items from pass-through entities', mins: 10,
+{ grp: 'IV.B', title: 'Items from pass-through entities', checked: '', unchecked: 'Self-employment treatment of K-1 items.', mins: 10,
   big: 'Pass-throughs don\'t pay income tax; owners report their K-1 shares, with some items stated separately.',
   rules: ['Ordinary business income flows to Schedule E. Separately stated items keep their character: capital gains, Section 1231, dividends, interest, charitable contributions, Section 179.',
     'Guaranteed payments to a partner are ordinary income and self-employment income.',
@@ -404,15 +411,16 @@ window.REG_LESSONS = [
     'A single-member LLC is disregarded: its activity goes on the owner\'s Schedule C or E.'],
   example: { title: 'General partner\'s K-1', facts: 'Ordinary income $40,000; guaranteed payments $30,000; long-term capital gain $5,000.', steps: ['Income in AGI: $40,000 + $30,000 + $5,000 = $75,000.', 'Self-employment income: ordinary + guaranteed = $70,000. Capital gain is excluded from SE.'], answer: 'AGI inclusion $75,000; SE income $70,000.' },
   traps: ['Putting capital gains into SE income.', 'Charging SE tax on S corporation K-1 income.'] },
-{ grp: 'IV.C', title: 'Adjustments and deductions', mins: 14,
+{ grp: 'IV.C', title: 'Adjustments and deductions', checked: '2026 standard deduction $16,100 single (IRS); permanence of the $750,000 mortgage limit, the 60% cash limit and 20% QBI; SALT cap amounts; 0.5% floor and $1,000/$2,000 non-itemizer deduction (2025 law, per Iowa State CALT and The Tax Adviser).', unchecked: 'Medical 7.5% floor and the list of above-the-line deductions.', mins: 14,
   big: 'Deductions for AGI help everyone; itemized deductions only help if they beat the standard deduction.',
   rules: ['For AGI: educator expenses, HSA contributions, half of SE tax, self-employed health insurance, deductible IRA contributions, student loan interest, pre-2019 alimony.',
-    'Itemized: medical above 7.5% of AGI; state and local taxes (capped); mortgage interest on up to $750,000 of acquisition debt; charitable gifts (cash to public charities up to 60% of AGI); casualty losses only in federally declared disasters.',
+    'Itemized: medical above 7.5% of AGI; state and local taxes (capped at $40,000 for 2025, $40,400 for 2026, phased down above $500,000 of MAGI); mortgage interest on up to $750,000 of acquisition debt (now permanent); charitable gifts (cash to public charities up to 60% of AGI, now permanent); casualty losses only in federally declared disasters.',
+    'From 2026: itemizers deduct charitable gifts only above 0.5% of AGI. Non-itemizers can deduct up to $1,000 ($2,000 joint) of cash gifts to public charities on top of the standard deduction.',
     'Take the larger of itemized deductions or the standard deduction.',
-    'The qualified business income deduction (generally 20%) is taken below AGI and is available whether or not you itemize.'],
+    'The qualified business income deduction (20%, made permanent by the 2025 law) is taken below AGI and is available whether or not you itemize. QBI is reduced by the deductible half of SE tax. From 2026 there is a $400 minimum deduction for at least $1,000 of active QBI.'],
   example: { title: 'Medical floor', facts: 'AGI $80,000. Unreimbursed medical expenses $9,000.', steps: ['Floor: 7.5% × $80,000 = $6,000.', 'Deductible: $9,000 − $6,000 = $3,000.'], answer: '$3,000 itemized medical deduction.' },
   traps: ['Using a 10% floor (old law).', 'Treating QBI as an itemized deduction.'] },
-{ grp: 'IV.D', title: 'Loss limitations', mins: 14,
+{ grp: 'IV.D', title: 'Loss limitations', checked: '', unchecked: 'Passive loss allowance and phase-out (IRC 469).', mins: 14,
   big: 'Four gates in order: basis, at-risk, passive activity, excess business loss.',
   rules: ['Basis and at-risk limits cap losses at your investment (at-risk excludes most nonrecourse debt).',
     'Passive losses (businesses you don\'t materially participate in, and most rentals) offset only passive income. Suspended losses carry forward and are freed when you dispose of the whole activity.',
@@ -420,7 +428,7 @@ window.REG_LESSONS = [
     'Excess business losses above an annual threshold become an NOL carryforward.'],
   example: { title: 'Rental allowance', facts: 'Modified AGI $120,000. Rental loss $30,000. Active participant, no passive income.', steps: ['Phase-out: 50% × ($120,000 − $100,000) = $10,000.', 'Allowance: $25,000 − $10,000 = $15,000.', 'Suspended: $30,000 − $15,000 = $15,000.'], answer: 'Deduct $15,000; carry $15,000 forward.' },
   traps: ['Applying passive rules before basis and at-risk.', 'Giving a material participant the $25,000 cap (it\'s for active participants in rentals).'] },
-{ grp: 'IV.E', title: 'Filing status and dependents', mins: 12,
+{ grp: 'IV.E', title: 'Filing status and dependents', checked: '', unchecked: 'Filing status and dependent tests.', mins: 12,
   big: 'Marital status is fixed on December 31; head of household needs a qualifying person and a home you pay for.',
   rules: ['If your spouse dies during the year, you can file jointly for that year.',
     'Qualifying surviving spouse: the 2 years after the year of death, with a dependent child living with you.',
@@ -429,7 +437,7 @@ window.REG_LESSONS = [
     'Qualifying relative: not a qualifying child of anyone, gross income below the exemption amount, you provide over half of support.'],
   example: { title: 'Widow with a child', facts: 'Spouse died in 2025. A dependent child lives with the survivor, who doesn\'t remarry.', steps: ['2025: married filing jointly.', '2026 and 2027: qualifying surviving spouse.', '2028: head of household.'], answer: 'MFJ, QSS, QSS, then HOH.' },
   traps: ['Starting the 2 QSS years in the year of death.', 'Requiring a dependent parent to live with an HOH filer.'] },
-{ grp: 'IV.F', title: 'Computing tax and credits', mins: 14,
+{ grp: 'IV.F', title: 'Computing tax and credits', checked: '', unchecked: 'AOTC, lifetime learning and NIIT amounts.', mins: 14,
   big: 'Credits beat deductions dollar for dollar; refundable credits can create a refund.',
   rules: ['Long-term capital gains and qualified dividends are taxed at 0%, 15% or 20%.',
     'Net investment income tax: 3.8% on the lower of net investment income or modified AGI above $200,000 (single) / $250,000 (joint).',
@@ -438,24 +446,24 @@ window.REG_LESSONS = [
     'Lifetime learning credit: 20% of up to $10,000 per return, nonrefundable. Child and dependent care credit: nonrefundable, a percentage of capped expenses.'],
   example: { title: 'American Opportunity credit', facts: 'A first-year student has $3,200 of qualified tuition and books. Income is under the phase-out.', steps: ['100% × $2,000 = $2,000.', '25% × $1,200 = $300.', 'Credit $2,300; refundable 40% = $920.'], answer: '$2,300 credit, of which $920 is refundable.' },
   traps: ['Treating the lifetime learning credit as per student.', 'Applying NIIT to wages.'] },
-{ grp: 'V.A', title: 'Book-tax differences and Schedule M-1', mins: 14,
+{ grp: 'V.A', title: 'Book-tax differences and Schedule M-1', checked: '', unchecked: 'Schedule M-3 $10 million threshold.', mins: 14,
   big: 'Start with book income, add back what tax doesn\'t allow, subtract what tax doesn\'t count.',
   rules: ['Permanent differences never reverse: municipal interest, fines and penalties, federal income tax expense, 50% of business meals, life insurance premiums when the corporation is beneficiary, the dividends-received deduction.',
     'Temporary differences reverse: depreciation, bad-debt allowance vs direct write-off, warranty accruals, prepaid income.',
     'Schedule M-1 reconciles book net income to taxable income; Schedule M-3 replaces it for corporations with $10 million or more of assets.'],
   example: { title: 'M-1 walk', facts: 'Book net income $500,000; federal income tax expense $105,000; municipal interest $10,000; fines $5,000; tax depreciation exceeds book by $40,000.', steps: ['Add back: tax expense $105,000 and fines $5,000.', 'Subtract: muni interest $10,000 and extra tax depreciation $40,000.', '$500,000 + $110,000 − $50,000.'], answer: 'Taxable income $560,000.' },
   traps: ['Forgetting to add back federal income tax expense.', 'Subtracting fines.'] },
-{ grp: 'V.B', title: 'C corporations', mins: 15,
+{ grp: 'V.B', title: 'C corporations', checked: 'Corporate 1% charitable floor for tax years beginning after 2025 (The Tax Adviser, CPA Practice Advisor).', unchecked: 'How floor-disallowed amounts carry forward when gifts exceed 10% (the statute is unclear; no IRS guidance yet). DRD percentages, NOL and capital loss rules, P.L. 86-272.', mins: 15,
   big: 'A 21% flat tax, a dividends-received deduction, a 10% charitable cap, and E&P rules for distributions.',
   rules: ['Dividends-received deduction: 50% if under 20% owned, 65% if 20% to under 80%, 100% if 80% or more.',
-    'Charitable deduction limited to 10% of taxable income figured before the charitable deduction, the DRD, NOL carrybacks and capital loss carrybacks. Excess carries forward 5 years.',
+    'Charitable deduction: for tax years beginning after 2025, only gifts above 1% of taxable income count, and the deduction is capped at 10%. Both use taxable income figured before the charitable deduction, the DRD, NOL carrybacks and capital loss carrybacks. Gifts above the 10% cap carry forward 5 years; gifts under the 1% floor are generally lost.',
     'Corporate capital losses only offset capital gains: carry back 3 years, forward 5, as short-term.',
     'NOLs arising after 2017: carried forward indefinitely, deductible up to 80% of taxable income.',
     'Distributions: dividend to the extent of E&P, then return of basis, then capital gain. A corporation distributing appreciated property recognizes gain (not loss).',
     'State nexus: P.L. 86-272 protects a seller whose only in-state activity is soliciting orders for tangible goods.'],
-  example: { title: 'Charitable limit and DRD', facts: 'Taxable income before charitable deduction and DRD: $300,000, including $50,000 of dividends from a 10%-owned company. Charitable gifts $40,000.', steps: ['Charitable limit: 10% × $300,000 = $30,000 (carry $10,000 forward).', 'DRD: 50% × $50,000 = $25,000.', '$300,000 − $30,000 − $25,000.'], answer: 'Taxable income $245,000; $10,000 charitable carryover.' },
-  traps: ['Taking the DRD before figuring the charitable limit.', 'Letting a corporation deduct net capital losses against ordinary income.'] },
-{ grp: 'V.C', title: 'S corporations', mins: 14,
+  example: { title: 'Charitable floor, cap and DRD (2026)', facts: 'Taxable income before the charitable deduction and DRD: $300,000, including $50,000 of dividends from a 10%-owned company. Charitable gifts $20,000.', steps: ['1% floor: $3,000. 10% cap: $30,000.', 'Deductible: $20,000 − $3,000 = $17,000 (under the cap). The $3,000 under the floor is lost.', 'DRD: 50% × $50,000 = $25,000.', '$300,000 − $17,000 − $25,000.'], answer: 'Taxable income $258,000.' },
+  traps: ['Forgetting the 1% floor for 2026 and later years.', 'Taking the DRD before figuring the charitable limit.', 'Letting a corporation deduct net capital losses against ordinary income.'] },
+{ grp: 'V.C', title: 'S corporations', checked: '', unchecked: 'S corporation eligibility and basis-ordering rules.', mins: 14,
   big: 'Eligibility is strict; once in, income flows through and stock basis tracks it.',
   rules: ['Eligible: domestic corporation, no more than 100 shareholders (family members count as one), only individuals, estates, certain trusts and exempt organizations, no nonresident aliens, one class of stock (voting differences allowed).',
     'Election (Form 2553) by the 15th day of the 3rd month of the tax year to take effect that year.',
@@ -464,7 +472,7 @@ window.REG_LESSONS = [
     'Shareholder-employees must take reasonable wages.'],
   example: { title: 'Shareholder basis', facts: 'Beginning basis $20,000. Share of ordinary income $30,000, municipal interest $2,000, Section 179 $5,000. Distribution $25,000.', steps: ['Add income: $20,000 + $32,000 = $52,000.', 'Subtract distribution: $27,000 (tax-free).', 'Subtract Section 179: $22,000.'], answer: 'Ending basis $22,000.' },
   traps: ['Subtracting losses before distributions.', 'Thinking voting and nonvoting shares are two classes.'] },
-{ grp: 'V.D', title: 'Partnerships', mins: 15,
+{ grp: 'V.D', title: 'Partnerships', checked: '', unchecked: 'Partnership contribution and basis rules.', mins: 15,
   big: 'Contributions are usually tax-free; outside basis rises with income and liabilities and falls with distributions and losses.',
   rules: ['Section 721: no gain or loss on contributing property for a partnership interest (services for an interest are taxable).',
     'Initial basis: cash + adjusted basis of property contributed − liabilities assumed by the other partners. Equivalently, subtract the whole liability and add back your share.',
@@ -473,12 +481,12 @@ window.REG_LESSONS = [
     'Partnership ordinary income excludes separately stated items.'],
   example: { title: 'Contributing mortgaged property', facts: 'A partner contributes land with basis $40,000 (fair value $100,000) subject to a $30,000 mortgage to an equal three-partner partnership. It\'s the partnership\'s only liability.', steps: ['Start with basis $40,000.', 'Subtract the whole $30,000 liability: $10,000.', 'Add back the partner\'s 1/3 share: $10,000. Basis $20,000.'], answer: 'Outside basis $20,000; no gain.' },
   traps: ['Using fair value as basis.', 'Forgetting to add back your share of the liability.'] },
-{ grp: 'V.E', title: 'LLCs and check-the-box', mins: 8,
+{ grp: 'V.E', title: 'LLCs and check-the-box', checked: '', unchecked: 'Check-the-box defaults.', mins: 8,
   big: 'An LLC is a state law entity; for tax it picks its classification.',
   rules: ['Single-member LLC: disregarded by default (Schedule C or E).', 'Multi-member LLC: partnership by default (Form 1065).', 'Either can elect corporation status (Form 8832) or S status (Form 2553) if eligible.', 'Corporations formed under state corporate law can\'t check the box.'],
   example: { title: 'Default classification', facts: 'Two people form an LLC and file nothing with the IRS.', steps: ['Multi-member + no election.'], answer: 'Taxed as a partnership.' },
   traps: ['Thinking an LLC is a tax classification.', 'Defaulting a multi-member LLC to corporation.'] },
-{ grp: 'V.F', title: 'Tax-exempt organizations', mins: 12,
+{ grp: 'V.F', title: 'Tax-exempt organizations', checked: '', unchecked: 'Form 990 filing thresholds and UBIT exclusions.', mins: 12,
   big: 'Exempt organizations pay tax only on unrelated business income.',
   rules: ['Types: 501(c)(3) charities (deductible gifts), (c)(4) social welfare, (c)(6) trade associations.',
     'Apply on Form 1023 (1023-EZ for small charities). Annual return: 990-N if gross receipts are normally $50,000 or less; 990-EZ if receipts under $200,000 and assets under $500,000; otherwise 990.',
@@ -487,6 +495,172 @@ window.REG_LESSONS = [
     'A $1,000 specific deduction applies; the tax is at corporate (or trust) rates.'],
   example: { title: 'UBIT', facts: 'A museum\'s paid-staff online store sells unrelated items, netting $50,000. Corporate rate 21%.', steps: ['Regularly carried on, not related, not volunteer-run: UBI.', '$50,000 − $1,000 = $49,000 × 21%.'], answer: 'UBIT $10,290.' },
   traps: ['Taxing volunteer-run bake sales.', 'Forgetting the $1,000 specific deduction.'] }
+];
+
+// Canon CPA Review — TCP lessons (discipline), one per 2027 TCP blueprint group. Original teaching text.
+// TCP builds on REG: these lessons focus on compliance details and planning choices, not the REG basics.
+window.TCP_LESSONS = [
+{ grp: 'I.A', title: 'Individual planning and estimated tax', mins: 14,
+  checked: '', unchecked: 'Estimated-tax safe harbors and due dates (IRC 6654).',
+  big: 'Plan the timing of income and deductions, and pay enough during the year to avoid the underpayment penalty.',
+  rules: ['No underpayment penalty if withholding plus estimates cover the lower of 90% of this year\'s tax or 100% of last year\'s tax (110% if last year\'s AGI was over $150,000), or if the balance due is under $1,000.',
+    'Individual estimates are due April 15, June 15, September 15 and January 15.',
+    'Bunching: with the 0.5% charitable floor and a large standard deduction, grouping two years of gifts into one year (often through a donor-advised fund) can make itemizing worth it.',
+    'Roth conversions are taxable now but grow tax-free; they fit low-income years.',
+    'Incentive stock options: no regular tax at exercise, but the spread is an AMT adjustment. Nonqualified options: the spread is wage income at exercise.'],
+  example: { title: 'Safe harbor', facts: 'Last year: tax $24,000, AGI $180,000. This year\'s tax is expected to be $30,000.', steps: ['110% of last year (AGI over $150,000): $26,400.', '90% of this year: $27,000.', 'Required: the lower, $26,400, or $6,600 a quarter.'], answer: 'Pay $6,600 each quarter to avoid the penalty.' },
+  traps: ['Using 100% of last year\'s tax when AGI was over $150,000.', 'Thinking ISOs create regular income at exercise.'] },
+{ grp: 'I.B', title: 'Passive activity and at-risk compliance', mins: 12,
+  checked: '', unchecked: 'Material participation tests and real estate professional thresholds (IRC 469, Treas. Reg. 1.469-5T).',
+  big: 'Whether an activity is passive turns on participation; the forms (8582, 6198) track what is suspended.',
+  rules: ['Material participation: e.g., more than 500 hours a year, or more than 100 hours and not less than anyone else, or substantially all the participation.',
+    'Real estate professional: more than 750 hours in real property businesses and more than half of personal services there. Their rentals with material participation are not passive.',
+    'Qualified nonrecourse financing secured by real property counts as at-risk; other nonrecourse debt doesn\'t.',
+    'Suspended passive losses carry forward by activity and are freed on a fully taxable sale to an unrelated party. Passive credits don\'t get freed that way.',
+    'Form 8582 computes allowed passive losses; Form 6198 computes the at-risk limit.'],
+  example: { title: 'Real estate professional', facts: 'A taxpayer works 900 hours in her rental real estate business and 1,400 hours as a W-2 engineer.', steps: ['750 hours test: met.', 'More than half of personal services in real estate: 900 of 2,300 is not more than half.'], answer: 'Not a real estate professional; her rental losses stay passive (subject to the $25,000 allowance).' },
+  traps: ['Counting only the 750-hour test.', 'Treating all nonrecourse debt as not at risk.'] },
+{ grp: 'I.C', title: 'Gift tax compliance and planning', mins: 14,
+  checked: '2026 annual exclusion $19,000 and 2026 basic exclusion $15,000,000 (IRS inflation-adjustment release).', unchecked: 'Form 709 filing triggers and the gift-splitting rules.',
+  big: 'Most gifts use up the annual exclusion or the lifetime exemption; the return is what keeps score.',
+  rules: ['Annual exclusion: $19,000 per donee for 2026, for present-interest gifts only.',
+    'Gift splitting: married donors can treat a gift as half from each, doubling the exclusion. Both must consent on Form 709.',
+    'Unlimited deductions for gifts to a US-citizen spouse and to charity. Tuition and medical bills paid directly to the provider aren\'t gifts.',
+    'Taxable gifts reduce the lifetime basic exclusion ($15,000,000 for 2026) before any gift tax is due.',
+    'Form 709 is due April 15 of the following year. File it for taxable gifts, future-interest gifts and any gift splitting.',
+    'The donee takes the donor\'s basis (carryover), so gifting low-basis assets moves the built-in gain.'],
+  example: { title: 'Split gifts', facts: 'A married couple elects to split gifts. They give their son $60,000 cash and pay their granddaughter\'s $30,000 tuition directly to her college.', steps: ['Tuition paid directly: excluded.', 'Cash split: $30,000 from each spouse.', 'Each: $30,000 − $19,000 = $11,000 taxable gift.'], answer: '$11,000 taxable gift each; both file Form 709; no tax due (lifetime exclusion absorbs it).' },
+  traps: ['Thinking a gift to a trust for future enjoyment gets the annual exclusion.', 'Forgetting that gift splitting requires a return.'] },
+{ grp: 'I.D', title: 'Personal financial planning', mins: 14,
+  checked: '', unchecked: 'RMD starting age (SECURE 2.0), early-withdrawal exceptions, HSA and 529 rules.',
+  big: 'Match accounts to goals: tax now (Roth) or tax later (traditional), and plan how assets pass at death.',
+  rules: ['Traditional IRA/401(k): deductible or pre-tax now, taxed when withdrawn. Roth: after-tax now, qualified withdrawals tax-free.',
+    'Withdrawals before 59½ face a 10% additional tax unless an exception applies (death, disability, certain medical costs, first home up to $10,000 from an IRA, among others).',
+    'Required minimum distributions start at age 73 under current law (scheduled to rise to 75). Roth IRAs have no RMDs for the owner.',
+    'HSAs: deductible contributions, tax-free growth, tax-free withdrawals for medical costs. 529 plans: tax-free growth and withdrawals for qualified education.',
+    'Assets with beneficiary designations or held as joint tenants with right of survivorship pass outside probate.'],
+  example: { title: 'Early withdrawal', facts: 'At age 45, a taxpayer withdraws $20,000 from a traditional IRA (all pre-tax) for a vacation.', steps: ['Ordinary income: $20,000.', 'Additional tax: 10% × $20,000 = $2,000.'], answer: '$20,000 of income plus a $2,000 additional tax.' },
+  traps: ['Applying RMDs to a Roth IRA owner.', 'Thinking a will controls a retirement account with a named beneficiary.'] },
+{ grp: 'II.A', title: 'C corporation compliance', mins: 14,
+  checked: '', unchecked: 'Form 1120 due dates, estimated tax rules for large corporations, E&P adjustments.',
+  big: 'File Form 1120, reconcile on M-1/M-3 and M-2, and track E&P because it decides what a distribution is.',
+  rules: ['Form 1120 is due the 15th day of the 4th month after year-end (April 15 for calendar years), with a 6-month extension.',
+    'Estimated tax: 100% of this year\'s tax, or 100% of last year\'s if last year was a full year with tax. Large corporations ($1 million+ taxable income) can use last year only for the first installment.',
+    'Current E&P starts from taxable income: add back tax-exempt income and the DRD; subtract federal income tax and nondeductible expenses (fines, the disallowed half of meals).',
+    'Schedule M-2 reconciles unappropriated retained earnings.',
+    'Penalty taxes: accumulated earnings tax and personal holding company tax, both 20%.'],
+  example: { title: 'Current E&P', facts: 'Taxable income $500,000; federal income tax $105,000; municipal interest $10,000; DRD $20,000; fines $2,000.', steps: ['Start: $500,000.', 'Add: muni interest $10,000 and DRD $20,000.', 'Subtract: tax $105,000 and fines $2,000.'], answer: 'Current E&P $423,000.' },
+  traps: ['Leaving the DRD in E&P.', 'Forgetting to subtract federal income tax.'] },
+{ grp: 'II.B', title: 'S corporation compliance', mins: 14,
+  checked: '', unchecked: 'AAA ordering with accumulated E&P, built-in gains period, Form 1120-S due date.',
+  big: 'Form 1120-S, the AAA, and a few entity-level taxes that bite former C corporations.',
+  rules: ['Form 1120-S is due the 15th day of the 3rd month (March 15 for calendar years).',
+    'With accumulated E&P from C years, distributions come from: AAA (tax-free to basis), then E&P (dividend), then remaining basis, then gain.',
+    'Built-in gains tax at 21% on built-in gain recognized within 5 years after converting from C to S.',
+    'Excess passive investment income tax applies if there\'s accumulated E&P and passive income exceeds 25% of gross receipts; 3 straight years terminates the election.',
+    'Shareholder-employees need reasonable wages (W-2) before distributions.'],
+  example: { title: 'Distribution ordering', facts: 'AAA $30,000; accumulated E&P $10,000; stock basis $60,000. Distribution $45,000.', steps: ['From AAA: $30,000 tax-free.', 'From E&P: $10,000 dividend.', 'Remaining $5,000: return of basis.'], answer: '$30,000 tax-free, $10,000 dividend, $5,000 basis recovery.' },
+  traps: ['Taxing AAA distributions as dividends.', 'Ignoring E&P left over from C years.'] },
+{ grp: 'II.C', title: 'Partnership compliance and distributions', mins: 15,
+  checked: '', unchecked: 'Distribution basis rules (IRC 731-733) and partnership audit regime details.',
+  big: 'Form 1065 and K-1s; distributions are usually tax-free and just move basis.',
+  rules: ['Form 1065 is due the 15th day of the 3rd month (March 15 for calendar years).',
+    'Current distributions: a partner recognizes gain only if cash (including liability relief) exceeds outside basis.',
+    'Property distributed takes the partnership\'s basis, but not more than the partner\'s remaining outside basis (after cash).',
+    'Outside basis falls by cash and by the basis assigned to property.',
+    'Under the centralized audit regime, the partnership names a partnership representative, and adjustments can be assessed at the partnership level.'],
+  example: { title: 'Current distribution', facts: 'Outside basis $20,000. The partnership distributes $5,000 cash and land with inside basis $18,000 (fair value $25,000).', steps: ['Cash $5,000 < basis: no gain; basis now $15,000.', 'Land basis limited to $15,000.', 'Outside basis: $0.'], answer: 'No gain; land basis $15,000; outside basis $0.' },
+  traps: ['Giving the land its fair value as basis.', 'Recognizing gain on a property distribution.'] },
+{ grp: 'II.D', title: 'Trusts and estates (income tax)', mins: 14,
+  checked: '', unchecked: 'DNI computation details and the trust exemption amounts.',
+  big: 'A trust is taxed on what it keeps; beneficiaries are taxed on what they get, up to DNI.',
+  rules: ['Form 1041. Trust brackets are compressed: the top rate applies at a low income level.',
+    'Simple trust: must distribute all income currently, no charitable gifts, no corpus distributions. Anything else is complex.',
+    'Grantor trust: the grantor is taxed on the income.',
+    'Distributable net income (DNI) caps the distribution deduction and what beneficiaries report; items keep their character. The deduction excludes the tax-exempt part of DNI.',
+    'Exemptions: $300 simple trust, $100 complex trust, $600 estate.'],
+  example: { title: 'Distribution deduction', facts: 'A simple trust\'s DNI is $40,000, including $10,000 of municipal interest. It distributes all $40,000.', steps: ['Distribution deduction is limited to taxable DNI.', '$40,000 − $10,000 = $30,000.'], answer: 'Deduction $30,000; the beneficiary reports $30,000 taxable and $10,000 tax-exempt.' },
+  traps: ['Deducting the tax-exempt part of a distribution.', 'Taxing a grantor trust at trust rates.'] },
+{ grp: 'II.E', title: 'Tax-exempt organization compliance', mins: 10,
+  checked: '', unchecked: 'Form 990-T threshold, private foundation excise rate, intermediate sanctions rules.',
+  big: 'Exempt status comes with annual reporting and limits on politics, private benefit and unrelated income.',
+  rules: ['Form 990, 990-EZ or 990-N each year, based on size. Missing 3 years in a row revokes exemption automatically.',
+    'Form 990-T for $1,000 or more of gross unrelated business income.',
+    'Private foundations pay a 1.39% excise tax on net investment income and face self-dealing and minimum-distribution rules.',
+    '501(c)(3) organizations can\'t campaign for or against candidates; lobbying must be insubstantial.',
+    'Excess benefit transactions with insiders trigger excise taxes on the insider (and managers who approved them).'],
+  example: { title: 'Do they file a 990-T?', facts: 'A charity runs a paid-staff parking lot for the public that grosses $4,500 a year (unrelated).', steps: ['Gross UBI over $1,000.'], answer: 'Yes, it files Form 990-T in addition to its 990.' },
+  traps: ['Thinking exempt status means no filings.', 'Applying the 990-T threshold to net income instead of gross.'] },
+{ grp: 'III.A', title: 'Forming and liquidating entities', mins: 15,
+  checked: '', unchecked: 'IRC 351, 357(c), 331, 332, 336 details.',
+  big: 'Forming is usually tax-free; liquidating a C corporation usually isn\'t.',
+  rules: ['Section 351: no gain or loss when transferors of property together own at least 80% of the corporation right after. Boot triggers gain up to the realized gain.',
+    'Shareholder stock basis = property basis + gain recognized − boot. Corporation\'s asset basis = transferor\'s basis + gain recognized.',
+    'Liabilities assumed above the transferor\'s basis create gain (357(c)). Stock for services is income and doesn\'t count toward 80% for the service provider alone.',
+    'Partnership formation: Section 721, generally tax-free.',
+    'Liquidation: shareholders have capital gain or loss (331); the corporation recognizes gain or loss as if it sold the assets (336). A parent owning 80%+ of a subsidiary recognizes nothing (332).'],
+  example: { title: 'Section 351 with boot', facts: 'Ana transfers land (basis $60,000, fair value $100,000) for $90,000 of stock and $10,000 cash. She then owns 100%.', steps: ['Realized gain $40,000; recognized = boot $10,000.', 'Stock basis: $60,000 + $10,000 − $10,000 = $60,000.', 'Corporation\'s land basis: $60,000 + $10,000 = $70,000.'], answer: 'Gain $10,000; stock basis $60,000; land basis $70,000.' },
+  traps: ['Recognizing the whole realized gain.', 'Letting the corporation take fair value basis.'] },
+{ grp: 'III.B', title: 'Planning for C corporations', mins: 12,
+  checked: '', unchecked: 'Accumulated earnings credit amounts and the 2025 law\'s changes to Section 1202.',
+  big: 'C corporations trade a low flat rate for a second tax on distributions; planning manages that second layer.',
+  rules: ['Reasonable salaries are deductible; dividends aren\'t. Unreasonable compensation can be recast as a dividend.',
+    'Accumulated earnings tax: 20% on earnings kept beyond reasonable business needs (a minimum credit of $250,000, $150,000 for certain service corporations).',
+    'Personal holding company tax: 20% on undistributed income of closely held corporations with mostly passive income.',
+    'Qualified small business stock (Section 1202) can exclude gain for noncorporate holders who meet the holding period and other tests.',
+    'Retaining earnings at 21% can beat passing them through when owners are in high brackets and don\'t need cash.'],
+  example: { title: 'Salary or dividend?', facts: 'An owner-employee wants $100,000 from a C corporation. Corporate rate 21%.', steps: ['Salary: deductible to the corporation; taxed once to the owner (plus payroll tax).', 'Dividend: no deduction (corporate tax applies) and taxed again to the owner.'], answer: 'A reasonable salary avoids the second layer, at the cost of payroll tax.' },
+  traps: ['Paying salaries the IRS would call unreasonable.', 'Forgetting the accumulated earnings tax on idle cash.'] },
+{ grp: 'III.C', title: 'Planning for S corporations', mins: 12,
+  checked: '', unchecked: 'Revocation consent rules and the 5-year re-election wait.',
+  big: 'S corporations save payroll tax on distributions, but only if wages are reasonable and the election stays valid.',
+  rules: ['Distributions aren\'t subject to payroll tax; reasonable wages are. Too-low wages invite reclassification.',
+    'Losses need stock or debt basis; a direct shareholder loan creates debt basis, a guarantee doesn\'t.',
+    'Revoking the election takes consent of shareholders holding more than 50% of the shares. Ineligibility ends it automatically.',
+    'After termination, the corporation generally waits 5 years to re-elect.',
+    'Converting from C to S starts a 5-year built-in gains period.'],
+  example: { title: 'Revocation', facts: 'Three shareholders own 40%, 35% and 25%. The 40% and 25% holders want to revoke.', steps: ['Together they hold 65%, more than 50%.'], answer: 'They can revoke the election.' },
+  traps: ['Requiring unanimous consent to revoke.', 'Counting a guarantee as debt basis.'] },
+{ grp: 'III.D', title: 'Planning for partnerships', mins: 12,
+  checked: '', unchecked: 'Section 704(b) and 704(c) regulations; Section 754 mechanics.',
+  big: 'Partnerships allow flexible allocations, within rules that keep them tied to economics.',
+  rules: ['Special allocations must have substantial economic effect (704(b)).',
+    'Built-in gain or loss on contributed property is allocated to the contributing partner (704(c)).',
+    'Guaranteed payments reward services or capital regardless of income.',
+    'A Section 754 election adjusts inside basis when an interest is bought or inherited, so the new partner isn\'t taxed on gain already paid for.',
+    'A contribution followed by a related distribution can be a disguised sale.'],
+  example: { title: '704(c) gain', facts: 'Partner A contributes land with basis $40,000 and fair value $100,000 to a 50/50 partnership. The partnership later sells it for $100,000.', steps: ['Gain $60,000 is all built-in gain at contribution.'], answer: 'All $60,000 is allocated to A.' },
+  traps: ['Splitting pre-contribution gain 50/50.', 'Ignoring the Section 754 election when buying an interest.'] },
+{ grp: 'IV.A', title: 'Nontaxable dispositions', mins: 14,
+  checked: '', unchecked: 'Section 1031 and 1033 replacement periods.',
+  big: 'Some exchanges defer gain; the deferred gain lives on in the new asset\'s basis.',
+  rules: ['Like-kind exchange (1031): real property held for business or investment only. Recognized gain = lower of realized gain or boot. New basis = fair value received − deferred gain.',
+    'Liabilities relieved count as boot received (netted against liabilities assumed).',
+    'Involuntary conversion (1033): gain deferred if proceeds are reinvested in similar property within 2 years (3 years for condemned business real estate). Gain recognized up to proceeds not reinvested.',
+    'Home sale exclusion (121): up to $250,000 / $500,000.',
+    'Losses in a like-kind exchange are never recognized.'],
+  example: { title: 'Like-kind with boot', facts: 'Give up land with basis $300,000 and fair value $500,000. Receive land worth $450,000 plus $50,000 cash.', steps: ['Realized $200,000; recognized = boot $50,000.', 'Deferred $150,000. New basis: $450,000 − $150,000 = $300,000.'], answer: 'Recognize $50,000; new land basis $300,000.' },
+  traps: ['Applying 1031 to equipment (real property only since 2018).', 'Recognizing a loss on a like-kind exchange.'] },
+{ grp: 'IV.B', title: 'Character of gains and losses, and netting', mins: 15,
+  checked: '', unchecked: 'Section 1231 lookback, 1245 and 1250 recapture rules.',
+  big: 'First figure the gain; then recapture what depreciation created; then net Section 1231; then net capital gains.',
+  rules: ['Section 1245 (personal property): gain is ordinary up to depreciation taken.',
+    'For individuals, gain on real property attributable to straight-line depreciation is unrecaptured 1250 gain, taxed at up to 25%.',
+    'Net Section 1231 gain is long-term capital gain; net 1231 loss is ordinary. Net 1231 gains are ordinary to the extent of net 1231 losses in the prior 5 years.',
+    'Individuals: net capital losses deduct up to $3,000 a year; the rest carries forward indefinitely. Corporations: capital losses offset only capital gains (back 3, forward 5).',
+    'Collectibles gain is taxed at up to 28%.'],
+  example: { title: '1231 netting', facts: 'Sold a machine held 3 years: cost $50,000, accumulated depreciation $20,000, price $60,000. Sold land used in the business at a $4,000 loss. No prior 1231 losses.', steps: ['Machine gain $30,000: $20,000 ordinary (1245), $10,000 Section 1231.', 'Net 1231: $10,000 − $4,000 = $6,000.', 'Net 1231 gain is long-term capital gain.'], answer: '$20,000 ordinary income and $6,000 long-term capital gain.' },
+  traps: ['Treating all machine gain as 1231.', 'Netting 1231 before recapture.'] },
+{ grp: 'IV.C', title: 'Related parties and imputed interest', mins: 12,
+  checked: '', unchecked: 'Section 267 family definition, 1239, and 7872 de minimis rules.',
+  big: 'Deals between related parties lose some tax benefits; low-interest loans get interest imputed.',
+  rules: ['Section 267: losses on sales to related parties are disallowed. Related: spouse, siblings, ancestors, lineal descendants (not in-laws), and entities more than 50% owned.',
+    'The buyer can use the disallowed loss to reduce a later gain on the same property.',
+    'Section 1239: gain on selling depreciable property to a related party is ordinary.',
+    'Below-market loans (7872): interest is imputed at the federal rate. Gift loans of $10,000 or less are exempt. For gift loans of $100,000 or less, imputed interest is limited to the borrower\'s net investment income (zero if $1,000 or less).',
+    'An installment sale to a related party who resells within 2 years accelerates the seller\'s gain.'],
+  example: { title: 'Disallowed loss used later', facts: 'Mia sells stock with basis $10,000 to her brother for $6,000. He later sells it for $9,000.', steps: ['Mia\'s $4,000 loss is disallowed.', 'Brother\'s gain $3,000 is reduced by the disallowed loss, but not below zero.'], answer: 'Mia deducts nothing; her brother recognizes $0; $1,000 of the loss is lost.' },
+  traps: ['Counting in-laws as related.', 'Letting the buyer create a loss from the disallowed amount.'] }
 ];
 
 </script>
@@ -990,21 +1164,22 @@ window.REG_SIMS = [
 {
   id: "TBS-REG-1040", gap: "REG-IV.C", grp: "IV.C", area: "IV Individuals", minutes: 20,
   title: "Form 1040: gross income to taxable income",
-  task: "Dana Ruiz is single, age 34, with no dependents. Compute the amounts below for the current year. Round to the nearest dollar.",
+  task: "Dana Ruiz is single, age 34, with no dependents. Compute her 2026 amounts. Round to the nearest dollar.",
   exhibits: [
     { name: "Income", body: `<table class="ex"><tr><td>Wages (W-2)</td><td>$78,000</td></tr><tr><td>Interest on corporate bonds</td><td>$1,200</td></tr><tr><td>Interest on City of Austin bonds</td><td>$900</td></tr><tr><td>Qualified dividends</td><td>$2,000</td></tr><tr><td>Net profit, freelance design (Schedule C)</td><td>$20,000</td></tr><tr><td>Gift from her aunt</td><td>$5,000</td></tr><tr><td>State income tax refund (she took the standard deduction last year)</td><td>$600</td></tr></table>` },
-    { name: "Payments and expenses", body: `<table class="ex"><tr><td>Student loan interest paid (no phase-out applies)</td><td>$2,500</td></tr><tr><td>Traditional IRA contribution (not covered by a workplace plan)</td><td>$4,000</td></tr><tr><td>State income tax withheld</td><td>$4,000</td></tr><tr><td>Real estate tax on her home</td><td>$2,500</td></tr><tr><td>Home mortgage interest (acquisition debt under $750,000)</td><td>$6,000</td></tr><tr><td>Cash gifts to her church</td><td>$1,500</td></tr><tr><td>Unreimbursed medical expenses</td><td>$5,000</td></tr></table>` },
-    { name: "Given amounts", body: `<table class="ex"><tr><td>Standard deduction, single</td><td>$16,100</td></tr><tr><td>Self-employment tax</td><td>15.3% × 92.35% of net SE earnings (below the wage base)</td></tr><tr><td>QBI deduction</td><td>20% of qualified business income; she is under the threshold, and the taxable-income limit doesn't bind</td></tr></table>` }
+    { name: "Payments and expenses", body: `<table class="ex"><tr><td>Student loan interest paid (no phase-out applies)</td><td>$2,500</td></tr><tr><td>Traditional IRA contribution (not covered by a workplace plan)</td><td>$4,000</td></tr><tr><td>State income tax withheld</td><td>$4,000</td></tr><tr><td>Real estate tax on her home</td><td>$2,500</td></tr><tr><td>Home mortgage interest (acquisition debt under $750,000)</td><td>$6,000</td></tr><tr><td>Cash gifts to her church (a public charity)</td><td>$1,500</td></tr><tr><td>Unreimbursed medical expenses</td><td>$5,000</td></tr></table>` },
+    { name: "Given amounts", body: `<table class="ex"><tr><td>Standard deduction, single (2026)</td><td>$16,100</td></tr><tr><td>Charitable deduction for non-itemizers (2026)</td><td>Up to $1,000 of cash gifts to public charities</td></tr><tr><td>Floor on itemized charitable gifts (2026)</td><td>0.5% of AGI</td></tr><tr><td>Self-employment tax</td><td>15.3% × 92.35% of net SE earnings (below the wage base)</td></tr><tr><td>QBI deduction</td><td>20% of qualified business income; she is under the threshold, and the taxable-income limit doesn't bind</td></tr></table>` }
   ],
   cells: [
     { id: "gi", type: "num", label: "Gross income", answer: 101200, tol: 0, explain: "$78,000 + $1,200 + $2,000 + $20,000 = $101,200. Excluded: muni interest, the gift, and the state refund (no tax benefit last year)." },
     { id: "se", type: "num", label: "Self-employment tax", answer: 2826, tol: 1, explain: "$20,000 × 92.35% = $18,470 × 15.3% = $2,826." },
     { id: "adj", type: "num", label: "Total deductions for AGI (adjustments)", answer: 7913, tol: 1, explain: "Half of SE tax $1,413 + student loan interest $2,500 + IRA $4,000 = $7,913." },
     { id: "agi", type: "num", label: "Adjusted gross income", answer: 93287, tol: 1, explain: "$101,200 − $7,913 = $93,287." },
-    { id: "item", type: "num", label: "Total itemized deductions she could claim", answer: 14000, tol: 0, explain: "Taxes $6,500 (under the cap) + mortgage interest $6,000 + charity $1,500 = $14,000. Medical $5,000 is below the 7.5% floor ($6,997), so $0." },
-    { id: "ded", type: "select", label: "She should deduct", options: ["The standard deduction of $16,100", "Itemized deductions of $14,000", "Both", "Neither; QBI replaces them"], answer: "The standard deduction of $16,100", explain: "Take the larger: $16,100 beats $14,000." },
+    { id: "item", type: "num", label: "Total itemized deductions she could claim", answer: 13534, tol: 1, explain: "Taxes $6,500 (under the cap) + mortgage interest $6,000 + charity above the 0.5% floor ($1,500 − $466 = $1,034) = $13,534. Medical $5,000 is below the 7.5% floor ($6,997), so $0." },
+    { id: "ded", type: "select", label: "She should deduct", options: ["The standard deduction of $16,100", "Itemized deductions of $13,534", "Both", "Neither; QBI replaces them"], answer: "The standard deduction of $16,100", explain: "Take the larger: $16,100 beats $13,534." },
+    { id: "nonitem", type: "num", label: "Charitable deduction she gets on top of the standard deduction", answer: 1000, tol: 0, explain: "From 2026, non-itemizers deduct up to $1,000 of cash gifts to public charities: the lower of $1,500 or $1,000." },
     { id: "qbi", type: "num", label: "Qualified business income deduction", answer: 3717, tol: 2, explain: "QBI is reduced by the deductible half of SE tax: ($20,000 − $1,413) × 20% = $3,717." },
-    { id: "ti", type: "num", label: "Taxable income", answer: 73470, tol: 3, explain: "$93,287 − $16,100 − $3,717 = $73,470." }
+    { id: "ti", type: "num", label: "Taxable income", answer: 72470, tol: 3, explain: "$93,287 − $16,100 − $1,000 − $3,717 = $72,470." }
   ]
 },
 {
@@ -1048,20 +1223,149 @@ window.REG_SIMS = [
 {
   id: "TBS-REG-CCORP", gap: "REG-V.B", grp: "V.B", area: "V Entities", minutes: 20,
   title: "C corporation: book income to taxable income and tax",
-  task: "Halsey Corp., a calendar-year C corporation with $14 million of total assets, reports book net income of $410,000. Compute its federal taxable income and tax. Rate: 21%.",
+  task: "Halsey Corp., a calendar-year C corporation with $14 million of total assets, reports 2026 book net income of $410,000. Compute its federal taxable income and tax. Rate: 21%.",
   exhibits: [
     { name: "Items in book income", body: `<table class="ex"><tr><td>Federal income tax expense</td><td>$90,000</td></tr><tr><td>Municipal bond interest</td><td>$12,000</td></tr><tr><td>Dividends from a 15%-owned domestic corporation</td><td>$40,000</td></tr><tr><td>Business meals (50% deductible)</td><td>$8,000</td></tr><tr><td>Fines paid to a state agency</td><td>$3,000</td></tr><tr><td>Net capital loss</td><td>$7,000</td></tr><tr><td>Premiums on officer life insurance (Halsey is beneficiary)</td><td>$2,000</td></tr><tr><td>Charitable contributions (cash)</td><td>$45,000</td></tr></table>` },
     { name: "Depreciation", body: `<p>Tax depreciation exceeds book depreciation by $25,000.</p>` }
   ],
   cells: [
     { id: "pre", type: "num", label: "Taxable income before the charitable deduction and the DRD", answer: 524000, tol: 0, explain: "$410,000 + tax $90,000 − muni $12,000 + meals $4,000 + fines $3,000 − depreciation $25,000 + capital loss $7,000 + life insurance $2,000 + charity added back $45,000 = $524,000." },
-    { id: "lim", type: "num", label: "Charitable contribution limit", answer: 52400, tol: 0, explain: "10% × $524,000 = $52,400." },
-    { id: "char", type: "num", label: "Charitable deduction allowed", answer: 45000, tol: 0, explain: "$45,000 is under the limit, so it's all deductible." },
+    { id: "floor", type: "num", label: "1% charitable floor (2026 and later)", answer: 5240, tol: 0, explain: "1% × $524,000 = $5,240. Only gifts above this count." },
+    { id: "lim", type: "num", label: "10% charitable ceiling", answer: 52400, tol: 0, explain: "10% × $524,000 = $52,400." },
+    { id: "char", type: "num", label: "Charitable deduction allowed", answer: 39760, tol: 0, explain: "$45,000 − $5,240 floor = $39,760, under the $52,400 ceiling. The $5,240 under the floor is generally lost when gifts stay under the ceiling." },
     { id: "drd", type: "num", label: "Dividends-received deduction", answer: 20000, tol: 0, explain: "Under 20% owned: 50% × $40,000 = $20,000." },
-    { id: "ti", type: "num", label: "Taxable income", answer: 459000, tol: 0, explain: "$524,000 − $45,000 − $20,000 = $459,000." },
-    { id: "tax", type: "num", label: "Federal income tax", answer: 96390, tol: 0, explain: "21% × $459,000 = $96,390." },
+    { id: "ti", type: "num", label: "Taxable income", answer: 464240, tol: 0, explain: "$524,000 − $39,760 − $20,000 = $464,240." },
+    { id: "tax", type: "num", label: "Federal income tax", answer: 97490, tol: 1, explain: "21% × $464,240 = $97,490." },
     { id: "cap", type: "select", label: "The $7,000 net capital loss", options: ["Is carried back 3 years and forward 5 years as a short-term capital loss", "Is deducted up to $3,000 this year", "Is carried forward indefinitely", "Is deducted in full against ordinary income"], answer: "Is carried back 3 years and forward 5 years as a short-term capital loss", explain: "Corporations can't deduct net capital losses against ordinary income." },
     { id: "m3", type: "select", label: "Halsey reconciles book and taxable income on", options: ["Schedule M-3", "Schedule M-1", "Schedule M-2 only", "No schedule; it's optional"], answer: "Schedule M-3", explain: "Corporations with total assets of $10 million or more file Schedule M-3." }
+  ]
+}
+,{
+  id: "TBS-REG-BASIS", gap: "REG-III.B", grp: "III.B", area: "III Property transactions", minutes: 18,
+  title: "Basis of business assets and first-year cost recovery",
+  task: "Bryce Ortega opened a sole proprietorship on July 1, 2026. Compute the basis and 2026 deduction amounts. Round to the nearest dollar.",
+  exhibits: [
+    { name: "Machine", body: `<table class="ex"><tr><td>Price</td><td>$48,000</td></tr><tr><td>Sales tax</td><td>$3,000</td></tr><tr><td>Delivery</td><td>$1,000</td></tr><tr><td>Installation</td><td>$2,000</td></tr><tr><td>Placed in service</td><td>July 2026; 7-year MACRS, half-year convention</td></tr><tr><td>Elections</td><td>Bryce elects out of bonus depreciation and takes no Section 179. Year-1 7-year rate: 14.29%.</td></tr></table>` },
+    { name: "Other assets", body: `<table class="ex"><tr><td>Personal car converted to 100% business use</td><td>Cost $30,000; fair value at conversion $18,000</td></tr><tr><td>Building lot received as a gift from his father</td><td>Father's basis $40,000; fair value at the gift $52,000; no gift tax paid</td></tr><tr><td>Stock</td><td>Bought 100 shares at $50 on March 1; sold them at $40 on March 10; bought 100 shares of the same stock at $42 on March 20</td></tr></table>` },
+    { name: "Startup costs", body: `<p>Bryce spent $53,000 investigating and setting up the business before it opened July 1, 2026. He elects to deduct and amortize startup costs. Rule: deduct up to $5,000, reduced dollar for dollar above $50,000; amortize the rest over 180 months from the month the business starts.</p>` }
+  ],
+  cells: [
+    { id: "mach", type: "num", label: "Basis of the machine", answer: 54000, tol: 0, explain: "All costs to buy it and get it ready: $48,000 + $3,000 + $1,000 + $2,000 = $54,000." },
+    { id: "dep", type: "num", label: "2026 MACRS depreciation on the machine", answer: 7717, tol: 1, explain: "$54,000 × 14.29% = $7,717." },
+    { id: "bonus", type: "select", label: "If Bryce had not elected out, bonus depreciation on the machine would be", options: ["100% of basis, because it was acquired after January 19, 2025", "40% of basis", "60% of basis", "Not allowed for a sole proprietor"], answer: "100% of basis, because it was acquired after January 19, 2025", explain: "The 2025 law made 100% bonus permanent for qualified property acquired after January 19, 2025." },
+    { id: "car", type: "num", label: "Depreciable basis of the car", answer: 18000, tol: 0, explain: "Converted personal-use property: the lower of adjusted basis ($30,000) or fair value at conversion ($18,000)." },
+    { id: "lot", type: "num", label: "Basis of the gifted lot", answer: 40000, tol: 0, explain: "Fair value exceeds the donor's basis, so the donee takes the donor's $40,000 (no gift tax adjustment)." },
+    { id: "wash", type: "num", label: "Basis of the 100 shares bought March 20", answer: 5200, tol: 0, explain: "The $1,000 loss is a wash sale (repurchase within 30 days), so it's added to the new shares: $4,200 + $1,000 = $5,200." },
+    { id: "start", type: "num", label: "Total 2026 startup cost deduction", answer: 3700, tol: 0, explain: "Immediate: $5,000 − ($53,000 − $50,000) = $2,000. Amortize $51,000 / 180 × 6 months = $1,700. Total $3,700." }
+  ]
+},
+{
+  id: "TBS-REG-CONTRACT", gap: "REG-II.B", grp: "II.B", area: "II Business law", minutes: 15,
+  title: "Contract formation, agency authority and remedies",
+  task: "Read the timeline for Corbin Supply (a merchant) and answer each question.",
+  exhibits: [
+    { name: "Timeline", body: `<table class="ex"><tr><td>Feb 1</td><td>Corbin's sales manager signs a letter to Reyes Builders: "We will sell you 2,000 tiles at $10 each. This offer stays open until April 1."</td></tr><tr><td>Feb 20</td><td>Corbin emails Reyes revoking the offer.</td></tr><tr><td>Mar 5</td><td>Reyes mails a signed acceptance. It arrives Mar 8.</td></tr><tr><td>Mar 6</td><td>Corbin fires its buyer, Dale. Corbin's regular vendors are not told.</td></tr><tr><td>Mar 9</td><td>Dale orders $6,000 of grout for Corbin from a vendor he has used for years.</td></tr><tr><td>Mar 15</td><td>Corbin refuses to deliver the tiles. Reyes buys equivalent tiles elsewhere for $23,500 in a reasonable, good-faith purchase and spends $400 on extra freight.</td></tr></table>` }
+  ],
+  cells: [
+    { id: "law", type: "select", label: "The tile deal is governed by", options: ["UCC Article 2 (sale of goods)", "Common law (services)", "UCC Article 9", "The statute of frauds only"], answer: "UCC Article 2 (sale of goods)", explain: "Tiles are goods." },
+    { id: "rev", type: "select", label: "Corbin's February 20 revocation is", options: ["Ineffective: it was a merchant's firm offer", "Effective when sent", "Effective when received", "Effective because there was no consideration"], answer: "Ineffective: it was a merchant's firm offer", explain: "A merchant's signed written assurance to hold an offer open is irrevocable for the stated time, up to three months (UCC 2-205). Feb 1 to Apr 1 is under three months." },
+    { id: "when", type: "select", label: "The contract was formed on", options: ["March 5, when the acceptance was mailed", "March 8, when it arrived", "February 1", "No contract was formed"], answer: "March 5, when the acceptance was mailed", explain: "Mailbox rule: an acceptance by a reasonable means is effective when sent." },
+    { id: "grout", type: "select", label: "Is Corbin bound by Dale's March 9 grout order?", options: ["Yes, by apparent authority, because the vendor had no notice", "No, Dale's authority ended when he was fired", "Only if Corbin ratifies it", "Only if the order was in writing"], answer: "Yes, by apparent authority, because the vendor had no notice", explain: "Apparent authority continues for third parties who dealt with the agent until they get notice of termination." },
+    { id: "dmg", type: "num", label: "Reyes's damages from Corbin (cover)", answer: 3900, tol: 0, explain: "Cover price $23,500 − contract price $20,000 + incidental $400 = $3,900 (UCC 2-712)." },
+    { id: "sof", type: "select", label: "Does the statute of frauds block Reyes's claim?", options: ["No: Corbin's signed letter satisfies it", "Yes: there's no writing signed by Reyes", "Yes: goods over $500 need a notarized contract", "No: the statute of frauds doesn't apply to merchants"], answer: "No: Corbin's signed letter satisfies it", explain: "Goods of $500 or more need a writing signed by the party being sued. Corbin signed the offer letter." }
+  ]
+},
+{
+  id: "TBS-REG-PASSIVE", gap: "REG-IV.D", grp: "IV.D", area: "IV Individuals", minutes: 16,
+  title: "Passive activity and at-risk limits",
+  task: "Kim Tran's 2026 modified AGI (before any passive losses) is $130,000. Apply the loss limits in order.",
+  exhibits: [
+    { name: "Activities", body: `<table class="ex"><tr><td>Rental duplex (Kim actively participates; not a real estate professional)</td><td>Loss $30,000</td></tr><tr><td>Limited partnership interest (no participation)</td><td>Income $6,000</td></tr><tr><td>Graphic design LLC (Kim materially participates)</td><td>Kim's share of loss $9,000. Kim's basis $8,000, of which $3,000 comes from nonrecourse debt (not qualified real property financing)</td></tr></table>` },
+    { name: "Rule reminder", body: `<p>Rental real estate allowance for active participants: up to $25,000, reduced by 50% of modified AGI above $100,000.</p>` }
+  ],
+  cells: [
+    { id: "net", type: "num", label: "Net passive loss before the rental allowance", answer: 24000, tol: 0, explain: "Rental loss $30,000 − passive income $6,000 = $24,000." },
+    { id: "allow", type: "num", label: "Rental allowance Kim can use against nonpassive income", answer: 10000, tol: 0, explain: "$25,000 − 50% × ($130,000 − $100,000) = $10,000." },
+    { id: "susp", type: "num", label: "Suspended rental loss carried forward", answer: 14000, tol: 0, explain: "$24,000 − $10,000 = $14,000." },
+    { id: "basis", type: "num", label: "Design LLC loss allowed by the basis limit", answer: 8000, tol: 0, explain: "Losses can't exceed basis: $8,000." },
+    { id: "atrisk", type: "num", label: "Design LLC loss Kim can deduct after the at-risk limit", answer: 5000, tol: 0, explain: "At-risk excludes the $3,000 of nonrecourse debt: $8,000 − $3,000 = $5,000. Material participation means the passive rules don't limit it further." },
+    { id: "disp", type: "select", label: "If Kim sells the duplex to an unrelated buyer next year, the suspended rental losses", options: ["Become fully deductible", "Are lost", "Can only offset the gain on the sale", "Carry over to the buyer"], answer: "Become fully deductible", explain: "A fully taxable disposition of the entire interest to an unrelated party frees suspended passive losses." }
+  ]
+},
+{
+  id: "TBS-REG-FILING", gap: "REG-IV.F", grp: "IV.F", area: "IV Individuals", minutes: 15,
+  title: "Filing status, dependents and credits",
+  task: "Alex Moreno is unmarried, with 2026 AGI of $70,000 (below every phase-out here). Determine the status and credits.",
+  exhibits: [
+    { name: "Household", body: `<table class="ex"><tr><td>Son, age 17 at year-end</td><td>Lived with Alex all year; Alex provides all support</td></tr><tr><td>Daughter, age 20</td><td>Full-time first-year college student; lived with Alex except while at school; Alex provides all support</td></tr><tr><td>Alex's mother</td><td>Lives in a nursing home Alex pays for; her gross income is $3,000; Alex provides over half her support</td></tr><tr><td>Home</td><td>Alex pays all costs of the home</td></tr></table>` },
+    { name: "Expenses and given amounts", body: `<table class="ex"><tr><td>Daughter's qualified tuition and books</td><td>$4,600</td></tr><tr><td>Child tax credit</td><td>Qualifying child under age 17 at year-end</td></tr><tr><td>Credit for other dependents</td><td>$500 per dependent who doesn't qualify for the child tax credit</td></tr><tr><td>American Opportunity credit</td><td>100% of the first $2,000 + 25% of the next $2,000; 40% refundable</td></tr></table>` }
+  ],
+  cells: [
+    { id: "status", type: "select", label: "Alex's filing status", options: ["Head of household", "Single", "Qualifying surviving spouse", "Married filing separately"], answer: "Head of household", explain: "Unmarried, pays the cost of a home where qualifying children live (temporary absence at school counts as living there)." },
+    { id: "ctc", type: "num", label: "Number of children qualifying for the child tax credit", answer: 0, tol: 0, explain: "The son is 17 at year-end, so he's not under 17. The daughter is 20." },
+    { id: "odc", type: "num", label: "Credit for other dependents", answer: 1500, tol: 0, explain: "Son, daughter (qualifying child as a student under 24) and mother (qualifying relative: income under the exemption amount, over half support): 3 × $500 = $1,500." },
+    { id: "aotc", type: "num", label: "American Opportunity credit", answer: 2500, tol: 0, explain: "$2,000 + 25% × $2,000 = $2,500 (the maximum; expenses above $4,000 don't add more)." },
+    { id: "ref", type: "num", label: "Refundable part of the American Opportunity credit", answer: 1000, tol: 0, explain: "40% × $2,500 = $1,000." },
+    { id: "nonref", type: "num", label: "Total nonrefundable credits from these items", answer: 3000, tol: 0, explain: "Other dependents $1,500 + nonrefundable AOTC $1,500 = $3,000." }
+  ]
+}
+];
+
+// Canon CPA Review — TCP sims. Original practice; keys re-derived in tests/verify.js.
+window.TCP_SIMS = [
+{
+  id: "TBS-TCP-GIFT", gap: "TCP-I.C", grp: "I.C", area: "I Individuals", minutes: 18,
+  title: "Gift tax: split gifts, exclusions and Form 709",
+  task: "Sam and Jordan Patel, married US citizens, made the 2026 transfers below and elect to split all gifts to third parties. Neither made taxable gifts before. Compute the amounts per spouse unless told otherwise.",
+  exhibits: [
+    { name: "2026 transfers (all from Sam's separate funds)", body: `<table class="ex"><tr><td>Cash to their son</td><td>$80,000</td></tr><tr><td>Daughter's tuition, paid directly to her university</td><td>$40,000</td></tr><tr><td>To an irrevocable trust for their grandchildren, who can't receive anything until age 25</td><td>$60,000</td></tr><tr><td>Cash to a public charity</td><td>$25,000</td></tr><tr><td>Cash to Jordan (spouse)</td><td>$100,000</td></tr></table>` },
+    { name: "Given amounts", body: `<table class="ex"><tr><td>2026 annual exclusion</td><td>$19,000 per donee</td></tr><tr><td>2026 basic exclusion amount</td><td>$15,000,000</td></tr></table>` }
+  ],
+  cells: [
+    { id: "son", type: "num", label: "Taxable gift to the son, per spouse", answer: 21000, tol: 0, explain: "Split: $40,000 each − $19,000 exclusion = $21,000." },
+    { id: "tuit", type: "num", label: "Taxable gift for the tuition, per spouse", answer: 0, tol: 0, explain: "Tuition paid directly to the school is excluded." },
+    { id: "trust", type: "num", label: "Taxable gift to the trust, per spouse", answer: 30000, tol: 0, explain: "A future interest gets no annual exclusion: $60,000 / 2 = $30,000 each." },
+    { id: "char", type: "num", label: "Taxable gift to the charity, per spouse", answer: 0, tol: 0, explain: "Fully offset by the charitable deduction." },
+    { id: "spouse", type: "num", label: "Taxable gift to Jordan", answer: 0, tol: 0, explain: "Unlimited marital deduction for a US-citizen spouse." },
+    { id: "tot", type: "num", label: "Total taxable gifts, per spouse", answer: 51000, tol: 0, explain: "$21,000 + $30,000 = $51,000." },
+    { id: "left", type: "num", label: "Basic exclusion left for each spouse after 2026", answer: 14949000, tol: 0, explain: "$15,000,000 − $51,000 = $14,949,000. No gift tax is due." },
+    { id: "f709", type: "select", label: "Who files Form 709?", options: ["Both spouses, by April 15, 2027", "Only Sam", "Nobody, because no tax is due", "Only if the trust gift exceeds $1 million"], answer: "Both spouses, by April 15, 2027", explain: "Each spouse has taxable gifts, and gift splitting needs both spouses' consent on a return." }
+  ]
+},
+{
+  id: "TBS-TCP-FORMLIQ", gap: "TCP-III.A", grp: "III.A", area: "III Entity planning", minutes: 18,
+  title: "Forming a corporation under Section 351, and liquidating one",
+  task: "Part 1: Ana, Ben and Cal form Delta Corp. Part 2 is a separate company. Compute each amount.",
+  exhibits: [
+    { name: "Part 1: Delta Corp formation", body: `<table class="ex"><tr><th>Person</th><th>Gives</th><th>Gets</th></tr><tr><td>Ana</td><td>Land: basis $60,000, fair value $100,000</td><td>Stock worth $90,000 + $10,000 cash</td></tr><tr><td>Ben</td><td>Cash $50,000</td><td>Stock worth $50,000</td></tr><tr><td>Cal</td><td>Legal and setup services</td><td>Stock worth $15,000</td></tr></table>` },
+    { name: "Part 2: Omega Inc. liquidation", body: `<p>Omega, a C corporation, completely liquidates. It distributes a building (adjusted basis $200,000, fair value $260,000) to its sole shareholder, an individual whose stock basis is $150,000 (held 6 years). No liabilities.</p>` }
+  ],
+  cells: [
+    { id: "ctl", type: "select", label: "Does Section 351 apply to Ana and Ben?", options: ["Yes: property transferors own 140/155 (about 90%), at least 80%", "No: Cal's stock breaks control", "No: Ana received boot", "Only to Ben"], answer: "Yes: property transferors own 140/155 (about 90%), at least 80%", explain: "Cal's services stock doesn't count, but Ana and Ben together still have 80% or more." },
+    { id: "again", type: "num", label: "Gain Ana recognizes", answer: 10000, tol: 0, explain: "Realized $40,000; recognized up to boot, $10,000." },
+    { id: "abasis", type: "num", label: "Ana's basis in her Delta stock", answer: 60000, tol: 0, explain: "$60,000 + $10,000 gain − $10,000 boot = $60,000." },
+    { id: "land", type: "num", label: "Delta's basis in the land", answer: 70000, tol: 0, explain: "$60,000 + $10,000 gain recognized by Ana." },
+    { id: "cal", type: "num", label: "Cal's ordinary income", answer: 15000, tol: 0, explain: "Stock received for services is compensation: $15,000 (also his stock basis)." },
+    { id: "ocorp", type: "num", label: "Omega's recognized gain on the distribution", answer: 60000, tol: 0, explain: "Section 336: as if sold. $260,000 − $200,000 = $60,000." },
+    { id: "osh", type: "num", label: "Shareholder's long-term capital gain", answer: 110000, tol: 0, explain: "Section 331: $260,000 − $150,000 = $110,000." },
+    { id: "obld", type: "num", label: "Shareholder's basis in the building", answer: 260000, tol: 0, explain: "Fair value at distribution." }
+  ]
+},
+{
+  id: "TBS-TCP-DISPOSE", gap: "TCP-IV.B", grp: "IV.B", area: "IV Property transactions", minutes: 20,
+  title: "Business asset sales: recapture, Section 1231 netting and lookback",
+  task: "Rosa Lin, a sole proprietor, sold these business assets in 2026, all held more than a year. Her net Section 1231 losses from 2021-2025 not yet recaptured total $8,000.",
+  exhibits: [
+    { name: "Sales", body: `<table class="ex"><tr><th>Asset</th><th>Cost</th><th>Accumulated depreciation</th><th>Sale price</th></tr><tr><td>Machine A</td><td>$80,000</td><td>$50,000</td><td>$45,000</td></tr><tr><td>Machine B</td><td>$40,000</td><td>$10,000</td><td>$52,000</td></tr><tr><td>Land (parking lot)</td><td>$27,000</td><td>—</td><td>$20,000</td></tr><tr><td>Building (straight-line)</td><td>$300,000</td><td>$60,000</td><td>$330,000</td></tr></table>` }
+  ],
+  cells: [
+    { id: "a1245", type: "num", label: "Section 1245 ordinary income on Machine A", answer: 15000, tol: 0, explain: "Gain $45,000 − $30,000 = $15,000, all within the $50,000 of depreciation." },
+    { id: "b1245", type: "num", label: "Section 1245 ordinary income on Machine B", answer: 10000, tol: 0, explain: "Gain $22,000; recapture limited to depreciation $10,000. The other $12,000 is Section 1231." },
+    { id: "u1250", type: "num", label: "Unrecaptured Section 1250 gain on the building", answer: 60000, tol: 0, explain: "Gain $90,000; straight-line depreciation $60,000 is unrecaptured 1250 gain (up to 25%). No ordinary 1250 recapture with straight-line." },
+    { id: "net1231", type: "num", label: "Net Section 1231 gain", answer: 95000, tol: 0, explain: "Machine B $12,000 + building $90,000 − land loss $7,000 = $95,000." },
+    { id: "look", type: "num", label: "Net Section 1231 gain treated as ordinary under the 5-year lookback", answer: 8000, tol: 0, explain: "Recapture the $8,000 of prior unrecaptured net 1231 losses." },
+    { id: "ltcg", type: "num", label: "Net Section 1231 gain treated as long-term capital gain", answer: 87000, tol: 0, explain: "$95,000 − $8,000 = $87,000." },
+    { id: "ord", type: "num", label: "Total ordinary income from these sales", answer: 33000, tol: 0, explain: "$15,000 + $10,000 + $8,000 = $33,000." }
   ]
 }
 ];
@@ -1286,9 +1590,7 @@ window.REG_MCQ = [
 { id:"R26", grp:"III.A", gap:"REG-III.A", area:"III.A", q:"A donor gives stock with basis $8,000 and fair value $5,000. The donee sells it for $4,000. The donee's loss is:", c:["$1,000","$4,000","$0","$3,000"], a:0, why:"For loss, basis is the lower of donor basis or fair value at gift: $5,000. $5,000 − $4,000 = $1,000.", calc:"5000-4000" },
 { id:"R27", grp:"III.B", gap:"REG-III.B", area:"III.B", q:"Nonresidential real property placed in service is depreciated for tax using:", c:["39 years, straight-line, mid-month","27.5 years, straight-line, mid-month","39 years, 150% declining balance, half-year","15 years, straight-line, half-year"], a:0, why:"Nonresidential real property: 39-year SL mid-month. Residential rental: 27.5." },
 { id:"R28", grp:"III.B", gap:"REG-III.B", area:"III.B", q:"A company with $30,000 of business taxable income (before Section 179) buys $80,000 of equipment and elects Section 179 for all of it (limit not reached). Its Section 179 deduction this year is:", c:["$30,000, with $50,000 carried forward","$80,000","$0","$30,000, with the rest lost"], a:0, why:"Section 179 can't exceed business taxable income; the excess carries forward.", calc:"30000" },
-{ id:"R29", grp:"III.C", gap:"REG-III.C", area:"III.C", q:"A taxpayer sells land (basis $90,000) to the buyer, who pays $60,000 cash and assumes a $70,000 mortgage. The realized gain is:", c:["$40,000","$30,000 loss","$130,000","$60,000"], a:0, why:"Amount realized = $60,000 + $70,000 debt relief = $130,000; − $90,000 = $40,000.", calc:"60000+70000-90000" },
-{ id:"R30", grp:"III.C", gap:"REG-III.C", area:"III.C", q:"A taxpayer sells stock at a $4,000 loss to her brother. The brother later sells it for $3,000 more than he paid. The brother's recognized gain is:", c:["$0","$3,000","$1,000","$7,000"], a:0, why:"The sister's loss is disallowed under Section 267, but the brother can use it to offset his later gain, up to the gain: $3,000 − $3,000 = $0." },
-{ id:"R31", grp:"III.C", gap:"REG-III.C", area:"III.C", q:"Equipment cost $100,000, accumulated tax depreciation $60,000, sold for $70,000. The Section 1245 ordinary income is:", c:["$30,000","$60,000","$70,000","$0"], a:0, why:"Gain = $70,000 − $40,000 = $30,000, all recaptured as ordinary (limited to the $60,000 depreciation).", calc:"70000-(100000-60000)" },
+{ id:"R29", grp:"IV.A", gap:"REG-IV.A", area:"IV.A", q:"A taxpayer sells land (basis $90,000) to the buyer, who pays $60,000 cash and assumes a $70,000 mortgage. The realized gain is:", c:["$40,000","$30,000 loss","$130,000","$60,000"], a:0, why:"Amount realized = $60,000 + $70,000 debt relief = $130,000; − $90,000 = $40,000.", calc:"60000+70000-90000" },
 { id:"R32", grp:"IV.A", gap:"REG-IV.A", area:"IV.A", q:"Which is excluded from gross income?", c:["Compensatory damages for a broken leg","Punitive damages","Interest on a Treasury bond","Unemployment compensation"], a:0, why:"Damages for physical injury are excluded; punitive damages, federal bond interest and unemployment are taxable." },
 { id:"R33", grp:"IV.A", gap:"REG-IV.A", area:"IV.A", q:"A single taxpayer sells a home owned and lived in for 4 years for a $310,000 gain. The taxable gain is:", c:["$60,000","$310,000","$0","$185,000"], a:0, why:"Section 121 excludes $250,000 for a single filer: $310,000 − $250,000 = $60,000.", calc:"310000-250000" },
 { id:"R34", grp:"IV.B", gap:"REG-IV.B", area:"IV.B", q:"An S corporation shareholder-employee receives wages of $60,000 and a K-1 with $40,000 ordinary income. Self-employment income is:", c:["$0","$40,000","$100,000","$60,000"], a:0, why:"Wages are subject to FICA, not SE tax; S corporation K-1 income isn't SE income." },
@@ -1314,12 +1616,52 @@ window.REG_MCQ = [
 { id:"R54", grp:"V.F", gap:"REG-V.F", area:"V.F", q:"A small exempt organization with gross receipts normally of $35,000 files:", c:["Form 990-N (e-Postcard)","Form 990","Form 990-EZ","Form 1120"], a:0, why:"990-N is for organizations with gross receipts normally $50,000 or less." }
 ];
 
+// Canon CPA Review — TCP MCQs. Original practice. Indexed amounts are given in the question when needed.
+window.TCP_MCQ = [
+{ id:"T01", grp:"I.A", gap:"TCP-I.A", area:"I.A", q:"Last year a taxpayer's tax was $18,000 and AGI was $120,000. This year's tax will be $25,000. The minimum total estimated tax and withholding to avoid a penalty is:", c:["$18,000","$19,800","$22,500","$25,000"], a:0, why:"Lower of 90% of this year ($22,500) or 100% of last year ($18,000; AGI wasn't over $150,000).", calc:"Math.min(0.9*25000,18000)" },
+{ id:"T02", grp:"I.A", gap:"TCP-I.A", area:"I.A", q:"An employee exercises incentive stock options with a $40,000 spread and holds the shares. For regular tax, the exercise creates:", c:["No income, but a $40,000 AMT adjustment","$40,000 of wages","$40,000 of capital gain","$40,000 of ordinary income and an AMT preference"], a:0, why:"ISO exercise isn't regular income; the spread is an AMT adjustment." },
+{ id:"T03", grp:"I.B", gap:"TCP-I.B", area:"I.B", q:"Which taxpayer materially participates in a business?", c:["One who works 520 hours in it during the year","One who works 90 hours, less than an employee","One who only invests as a limited partner","One who reviews monthly statements"], a:0, why:"More than 500 hours is one of the material participation tests." },
+{ id:"T04", grp:"I.B", gap:"TCP-I.B", area:"I.B", q:"Which debt increases a taxpayer's amount at risk in a real estate activity?", c:["Qualified nonrecourse financing from a commercial lender secured by the property","Nonrecourse seller financing from a related party","A loan from another partner that the taxpayer has no liability for","None; real estate is exempt from at-risk rules"], a:0, why:"Qualified nonrecourse financing (third-party lender, secured by real property) counts as at risk." },
+{ id:"T05", grp:"I.C", gap:"TCP-I.C", area:"I.C", q:"In 2026 (annual exclusion $19,000) a single donor gives a niece $50,000 cash. The taxable gift is:", c:["$31,000","$50,000","$12,000","$0"], a:0, why:"$50,000 − $19,000 = $31,000. It uses lifetime exclusion; no tax is likely due.", calc:"50000-19000" },
+{ id:"T06", grp:"I.C", gap:"TCP-I.C", area:"I.C", q:"Which transfer is NOT a gift for gift tax purposes?", c:["Paying a friend's hospital bill directly to the hospital","Giving a friend $25,000 cash","Paying a friend's credit card balance","Adding a friend as joint owner of a bank account who then withdraws funds"], a:0, why:"Medical (and tuition) payments made directly to the provider are excluded." },
+{ id:"T07", grp:"I.C", gap:"TCP-I.C", area:"I.C", q:"A father gives his son stock (basis $10,000, fair value $40,000). The son sells it for $45,000. The son's gain is:", c:["$35,000","$5,000","$45,000","$0"], a:0, why:"Carryover basis $10,000: $45,000 − $10,000 = $35,000. Gifting low-basis assets moves the gain to the donee.", calc:"45000-10000" },
+{ id:"T08", grp:"I.D", gap:"TCP-I.D", area:"I.D", q:"A 40-year-old withdraws $12,000 from a traditional IRA (all pre-tax) with no exception. The total federal cost besides regular income tax is:", c:["$1,200 additional tax","$0","$2,400","$3,000"], a:0, why:"10% additional tax on early distributions: $1,200.", calc:"0.10*12000" },
+{ id:"T09", grp:"I.D", gap:"TCP-I.D", area:"I.D", q:"Which account has no required minimum distributions for the original owner?", c:["Roth IRA","Traditional IRA","SEP IRA","401(k) of a retired former employee"], a:0, why:"Roth IRA owners don't take RMDs." },
+{ id:"T10", grp:"II.A", gap:"TCP-II.A", area:"II.A", q:"A calendar-year C corporation's Form 1120 is due (without extension) on:", c:["April 15","March 15","May 15","June 15"], a:0, why:"15th day of the 4th month after year-end." },
+{ id:"T11", grp:"II.A", gap:"TCP-II.A", area:"II.A", q:"Taxable income $300,000; federal income tax $63,000; municipal interest $5,000; DRD $15,000. Current E&P is:", c:["$257,000","$300,000","$237,000","$242,000"], a:0, why:"$300,000 + $5,000 + $15,000 − $63,000 = $257,000.", calc:"300000+5000+15000-63000" },
+{ id:"T12", grp:"II.B", gap:"TCP-II.B", area:"II.B", q:"An S corporation with accumulated E&P of $8,000 and AAA of $20,000 distributes $25,000; shareholder basis is ample. The dividend portion is:", c:["$5,000","$8,000","$0","$25,000"], a:0, why:"AAA first ($20,000 tax-free), then E&P: $5,000 dividend.", calc:"25000-20000" },
+{ id:"T13", grp:"II.B", gap:"TCP-II.B", area:"II.B", q:"A C corporation elected S status 3 years ago. It sells land it owned at conversion, with $50,000 of built-in gain then. The corporation:", c:["Pays built-in gains tax on $50,000 at 21%","Owes nothing; S corporations pay no tax","Pays tax only if it has accumulated E&P","Passes the tax through to shareholders only"], a:0, why:"Built-in gain recognized within 5 years after conversion is taxed at the corporate level.", calc:"50000" },
+{ id:"T14", grp:"II.C", gap:"TCP-II.C", area:"II.C", q:"A partner with outside basis $12,000 receives a current distribution of $15,000 cash. The partner recognizes:", c:["$3,000 gain","No gain","$15,000 gain","$12,000 gain"], a:0, why:"Cash exceeds outside basis by $3,000.", calc:"15000-12000" },
+{ id:"T15", grp:"II.C", gap:"TCP-II.C", area:"II.C", q:"A partner with outside basis $10,000 receives land (inside basis $14,000) in a current distribution. The partner's basis in the land is:", c:["$10,000","$14,000","$4,000","Fair value"], a:0, why:"Limited to outside basis.", calc:"Math.min(10000,14000)" },
+{ id:"T16", grp:"II.D", gap:"TCP-II.D", area:"II.D", q:"A trust that must distribute all income currently, makes no charitable gifts and distributes no principal is a:", c:["Simple trust","Complex trust","Grantor trust","Charitable remainder trust"], a:0, why:"Those are the simple-trust conditions." },
+{ id:"T17", grp:"II.D", gap:"TCP-II.D", area:"II.D", q:"A simple trust's personal exemption is:", c:["$300","$100","$600","$0"], a:0, why:"Simple trust $300; complex $100; estate $600." },
+{ id:"T18", grp:"II.E", gap:"TCP-II.E", area:"II.E", q:"An exempt organization must file Form 990-T when its gross unrelated business income is at least:", c:["$1,000","$500","$5,000","$50,000"], a:0, why:"Gross UBI of $1,000 or more requires Form 990-T." },
+{ id:"T19", grp:"II.E", gap:"TCP-II.E", area:"II.E", q:"An exempt organization that fails to file its required annual return for 3 consecutive years:", c:["Automatically loses its exemption","Pays a $100 penalty","Becomes a private foundation","Must file Form 1023-EZ"], a:0, why:"Automatic revocation after 3 consecutive years of not filing." },
+{ id:"T20", grp:"III.A", gap:"TCP-III.A", area:"III.A", q:"Two people form a corporation: one transfers land (basis $30,000, fair value $80,000) for 80% of the stock; the other performs services for 20%. The land transferor recognizes:", c:["$0","$50,000","$16,000","$80,000"], a:0, why:"The property transferor alone owns 80% right after the transfer, so Section 351 applies. The service provider has $20,000 of income." },
+{ id:"T21", grp:"III.A", gap:"TCP-III.A", area:"III.A", q:"A shareholder transfers property (basis $40,000, fair value $90,000) subject to a $55,000 liability to a controlled corporation for stock. Gain recognized is:", c:["$15,000","$0","$50,000","$55,000"], a:0, why:"Liabilities over basis are gain (357(c)): $55,000 − $40,000.", calc:"55000-40000" },
+{ id:"T22", grp:"III.A", gap:"TCP-III.A", area:"III.A", q:"In a complete liquidation, a C corporation distributes land (basis $100,000, fair value $160,000) to its shareholder. The corporation recognizes:", c:["$60,000 gain","No gain","Gain only if the shareholder sells","$160,000 gain"], a:0, why:"Section 336: the corporation recognizes gain as if it sold the property.", calc:"160000-100000" },
+{ id:"T23", grp:"III.B", gap:"TCP-III.B", area:"III.B", q:"The accumulated earnings tax is imposed at a rate of:", c:["20%","21%","37%","15%"], a:0, why:"Accumulated earnings tax: 20%." },
+{ id:"T24", grp:"III.B", gap:"TCP-III.B", area:"III.B", q:"A C corporation pays its owner-employee a salary the IRS finds unreasonably high. The excess is:", c:["Reclassified as a nondeductible dividend","Still deductible","Treated as a loan","Subject to the accumulated earnings tax"], a:0, why:"Unreasonable compensation is recast as a dividend: no corporate deduction." },
+{ id:"T25", grp:"III.C", gap:"TCP-III.C", area:"III.C", q:"To voluntarily revoke an S election, the corporation needs consent from shareholders holding:", c:["More than 50% of the shares","100% of the shares","At least two-thirds of the shares","A majority of shareholders by count"], a:0, why:"More than half of the outstanding shares." },
+{ id:"T26", grp:"III.C", gap:"TCP-III.C", area:"III.C", q:"An S corporation's sole owner-employee takes $0 salary and $150,000 of distributions from a profitable business. The main risk is:", c:["Reclassification of part of the distributions as wages subject to payroll tax","Loss of S status","Double taxation","Built-in gains tax"], a:0, why:"Shareholder-employees must receive reasonable compensation." },
+{ id:"T27", grp:"III.D", gap:"TCP-III.D", area:"III.D", q:"Partner B contributes equipment (basis $20,000, fair value $50,000) to a 50/50 partnership, which sells it the next week for $50,000. B's share of the gain is:", c:["$30,000","$15,000","$0","$25,000"], a:0, why:"Built-in gain at contribution goes to the contributor (704(c)).", calc:"50000-20000" },
+{ id:"T28", grp:"III.D", gap:"TCP-III.D", area:"III.D", q:"A buyer pays more than the seller partner's share of inside basis for a partnership interest. To step up its share of inside basis, the partnership should:", c:["Have a Section 754 election in effect","Make a Section 179 election","Terminate the partnership","Elect S status"], a:0, why:"Section 754 allows a 743(b) basis adjustment for the buyer." },
+{ id:"T29", grp:"IV.A", gap:"TCP-IV.A", area:"IV.A", q:"A taxpayer exchanges an apartment building (basis $400,000) for land worth $520,000 plus $30,000 cash. Recognized gain is:", c:["$30,000","$150,000","$0","$120,000"], a:0, why:"Realized $150,000; recognized = lower of realized or boot ($30,000).", calc:"30000" },
+{ id:"T30", grp:"IV.A", gap:"TCP-IV.A", area:"IV.A", q:"A warehouse (basis $200,000) is destroyed; insurance pays $350,000. Within the replacement period the owner buys a new warehouse for $320,000 and elects Section 1033. Recognized gain is:", c:["$30,000","$150,000","$0","$120,000"], a:0, why:"Gain recognized to the extent proceeds aren't reinvested: $350,000 − $320,000.", calc:"350000-320000" },
+{ id:"T31", grp:"IV.B", gap:"TCP-IV.B", area:"IV.B", q:"Equipment cost $100,000, accumulated tax depreciation $60,000, sold for $70,000. The Section 1245 ordinary income is:", c:["$30,000","$60,000","$70,000","$0"], a:0, why:"Gain $70,000 − $40,000 = $30,000, all recaptured as ordinary (limited to the $60,000 depreciation).", calc:"70000-(100000-60000)" },
+{ id:"T32", grp:"IV.B", gap:"TCP-IV.B", area:"IV.B", q:"An individual has net Section 1231 gain of $25,000 this year and had $10,000 of net 1231 losses two years ago (not yet recaptured). This year's long-term capital gain from 1231 is:", c:["$15,000","$25,000","$10,000","$0"], a:0, why:"5-year lookback: $10,000 is ordinary; $15,000 is LTCG.", calc:"25000-10000" },
+{ id:"T33", grp:"IV.B", gap:"TCP-IV.B", area:"IV.B", q:"An individual has a $9,000 net capital loss and no capital gains. This year's deduction against ordinary income and the carryforward are:", c:["$3,000 deduction; $6,000 carryforward","$9,000 deduction","$0; carry back 3 years","$3,000 deduction; the rest is lost"], a:0, why:"$3,000 annual limit; the rest carries forward indefinitely." },
+{ id:"T34", grp:"IV.C", gap:"TCP-IV.C", area:"IV.C", q:"A taxpayer sells stock at a $4,000 loss to her brother. The brother later sells it for $3,000 more than he paid. The brother's recognized gain is:", c:["$0","$3,000","$1,000","$7,000"], a:0, why:"The sister's loss is disallowed under Section 267, but the brother can use it to offset his later gain, up to the gain: $3,000 − $3,000 = $0." },
+{ id:"T35", grp:"IV.C", gap:"TCP-IV.C", area:"IV.C", q:"Which buyer is a related party under Section 267 for a loss sale by the taxpayer?", c:["The taxpayer's grandson","The taxpayer's sister-in-law","The taxpayer's cousin","A corporation the taxpayer owns 40% of"], a:0, why:"Lineal descendants are related; in-laws and cousins aren't; entities must be more than 50% owned." },
+{ id:"T36", grp:"IV.C", gap:"TCP-IV.C", area:"IV.C", q:"A parent makes a $9,000 interest-free gift loan to an adult child, who uses it to buy a car. Imputed interest under Section 7872 is:", c:["None; gift loans of $10,000 or less are exempt","Interest at the federal rate","Limited to the child's net investment income","Interest at 10%"], a:0, why:"De minimis exception for gift loans of $10,000 or less (not used to buy income-producing assets)." }
+];
+
 </script>
 <script>
 (() => {
 const CPA = window.CPA;
 // Each live section brings its own content; the views read whichever section is active.
-const CONTENT = { FAR: { sims: window.FAR_SIMS, mcq: window.FAR_MCQ, lessons: window.FAR_LESSONS }, REG: { sims: window.REG_SIMS || [], mcq: window.REG_MCQ || [], lessons: window.REG_LESSONS || [] } };
+const CONTENT = { FAR: { sims: window.FAR_SIMS, mcq: window.FAR_MCQ, lessons: window.FAR_LESSONS }, REG: { sims: window.REG_SIMS || [], mcq: window.REG_MCQ || [], lessons: window.REG_LESSONS || [] }, TCP: { sims: window.TCP_SIMS || [], mcq: window.TCP_MCQ || [], lessons: window.TCP_LESSONS || [] } };
 const LIVE = s => !!CONTENT[s];
 let SIMS, MCQ, LESSONS, SECDEF, GROUPS, GAPS;
 const GRP_FIX = { M37: 'III.C', M38: 'I.A', M39: 'I.A', M40: 'I.C' };
@@ -1616,7 +1958,8 @@ function openLesson(g) {
   const draw = () => {
     $('#app').innerHTML = `<div class="card lesson"><div class="row"><div style="flex:1"><span class="mute small">${secId()} ${g} · ${esc(G.name)} · ~${L.mins} min</span><h2 style="margin:4px 0">${esc(L.title)}</h2></div><span class="pill p-${G.status}">course: ${G.status}</span></div>
       <p><b>${esc(L.big)}</b></p><h3>Rules to know</h3><ul>${L.rules.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      ${G.note ? `<p class="note">${esc('Your files: ' + (G.src === '—' ? 'none found' : G.src) + '. ' + G.note)}</p>` : `<p class="mute small">Your files: ${esc(G.src === '—' ? 'none found' : G.src)}</p>`}</div>
+      ${G.note ? `<p class="note">${esc('Your files: ' + (G.src === '—' ? 'none found' : G.src) + '. ' + G.note)}</p>` : `<p class="mute small">Your files: ${esc(G.src === '—' ? 'none found' : G.src)}</p>`}
+      ${L.checked || L.unchecked ? `<div class="small" style="margin-top:8px">${L.checked ? `<div><b>Checked against a primary source:</b> ${esc(L.checked)}</div>` : ''}${L.unchecked ? `<div class="note" style="margin-top:6px"><b>Not yet checked against a primary source</b> (written from Claude's knowledge, so verify before you rely on it): ${esc(L.unchecked)}</div>` : ''}</div>` : ''}</div>
     <div class="card"><h3>Worked example · ${esc(L.example.title)}</h3><p>${esc(L.example.facts)}</p>${L.example.steps.slice(0, shown).map((x, i) => `<div class="step"><b>Step ${i + 1}.</b> ${esc(x)}</div>`).join('')}
       ${shown < L.example.steps.length ? `<p class="mute small">Try the next step yourself, then reveal it.</p><button class="btn ghost" id="nextStep">Reveal step ${shown + 1} of ${L.example.steps.length}</button>` : `<div class="fb ok"><b>Answer:</b> ${esc(L.example.answer)}</div>`}</div>
     <div class="card"><h3>Traps</h3><ul>${L.traps.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -1642,7 +1985,7 @@ R.section = id => {
   const sec = CPA.sections.find(x => x.id === id), f = CPA.format[id];
   const cnt = st => sec.areas.reduce((n, a) => n + a.groups.filter(g => g.status === st).length, 0);
   $('#app').innerHTML = `<div class="card"><h2>${id} · ${esc(sec.name)}</h2><p>${sec.core ? 'Core section.' : 'Discipline section (your pick).'} ${f[0]} MCQs + ${f[1]} TBS in 4 hours, testlets ${f[2]}, scored ${f[3]}.</p>
-    <p class="note">Not built yet. Order: FAR and REG (live) → <b>TCP</b> → AUD. This page shows the 2027 blueprint areas and what your course files cover, so the build starts from your gaps.</p>
+    <p class="note">Not built yet. Order: FAR, REG and TCP (live) → <b>AUD</b>. This page shows the 2027 blueprint areas and what your course files cover, so the build starts from your gaps.</p>
     <p>${cnt('covered')} covered · ${cnt('thin')} thin · ${cnt('missing')} missing</p><div class="row"><button class="btn ghost" id="toFar">Back to FAR</button></div></div>
     <div class="card"><table><tr><th>Area</th><th>Weight</th><th>Content</th><th>Your course source</th><th>Courses</th></tr>${sec.areas.map(a => a.groups.map(g => `<tr><td><b>${a.id}</b> ${esc(a.name)}</td><td>${a.w}</td><td>${esc(g.name)}${g.note ? '<div class="mute small">' + esc(g.note) + '</div>' : ''}</td><td class="small">${esc(g.src)}</td><td><span class="pill p-${g.status}">${g.status}</span></td></tr>`).join('')).join('')}</table></div>`;
   $('#toFar').onclick = () => { S.section = 'FAR'; save(); useSection('FAR'); go('home'); };
@@ -1689,7 +2032,7 @@ const A = window.FARAPP, $ = A.$, esc = A.esc;
 const strip = h => String(h).replace(/<\/(td|th)>/g, ' | ').replace(/<\/tr>|<br\s*\/?>|<\/p>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
 let sample = null, chat = [], busyAI = false, ctrl = null;
 
-const RULES = `You are the built-in tutor of "Canon CPA Review", Jonathon's personal CPA exam study app (2027 blueprints). FAR covers US GAAP and governmental/NFP reporting; REG covers federal taxation, tax procedure and ethics, and business law. get_screen tells you which section he's in. For REG, say when a dollar amount is indexed yearly and use the amounts given in the question.
+const RULES = `You are the built-in tutor of "Canon CPA Review", Jonathon's personal CPA exam study app (2027 blueprints). FAR covers US GAAP and governmental/NFP reporting; REG covers federal taxation, tax procedure and ethics, and business law. TCP (his discipline) covers tax compliance and planning: individuals, gift tax, entities, trusts, property dispositions. get_screen tells you which section he's in. For REG, say when a dollar amount is indexed yearly and use the amounts given in the question.
 How to work:
 - Call get_screen first to see what he is looking at. Call get_progress for study-plan questions. Call get_answer_key only after he has submitted.
 - PRACTICE mode (an untimed sim he has not submitted): hints only, one rung at a time: 1) name the concept/rule, 2) point to the exhibit that matters, 3) give the setup or formula, 4) a partial step. Never state a final answer or the correct option before he submits, even if asked. Say he can submit to see the full explanation.
@@ -1786,7 +2129,7 @@ async function genMore(gaps) {
   const examples = A.MCQ.filter(m => gaps.includes(m.gap)).slice(0, 2).map(m => ({ q: m.q, c: m.c, a: m.a, why: m.why }));
   A.$('#app').insertAdjacentHTML('afterbegin', '<div class="card note" id="genNote">Claude is writing 3 new questions… (about 20 seconds)</div>'); window.scrollTo(0, 0);
   try {
-    const v = await sample.json(`Write 3 NEW original CPA exam ${A.section} multiple-choice questions (${A.section === 'REG' ? 'federal tax law and business law; state any indexed dollar amounts in the question' : 'US GAAP'}, 2027 blueprint) on: ${names}.
+    const v = await sample.json(`Write 3 NEW original CPA exam ${A.section} multiple-choice questions (${A.section === 'FAR' ? 'US GAAP' : 'federal tax law' + (A.section === 'REG' ? ' and business law' : ' compliance and planning') + '; state any indexed dollar amounts in the question'}, 2027 blueprint) on: ${names}.
 Make them application-level with realistic numbers, one clearly correct answer and three plausible distractors built from common mistakes. Do not copy any review-course question. Check your arithmetic twice.
 Style examples (do not repeat them): ${JSON.stringify(examples)}
 Return ONLY a JSON array of 3 objects: {"gap": one of ${JSON.stringify(gaps)}, "q": string, "c": [4 strings], "a": index 0-3 of the correct choice, "why": 1-3 sentence explanation with the calculation}.`, { modelTier: 'complex' });
