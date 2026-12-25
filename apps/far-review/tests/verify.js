@@ -2,7 +2,7 @@
 // Run: node tests/verify.js   (exit 1 on any mismatch)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['sims.js', 'sims2.js', 'mcq.js', 'mcq2.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
+for (const f of ['blueprint.js', 'lessons.js', 'sims.js', 'sims2.js', 'sims3.js', 'mcq.js', 'mcq2.js', 'mcq3.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
 const SIMS = ctx.window.FAR_SIMS, MCQ = ctx.window.FAR_MCQ;
 let fails = 0, checks = 0;
 const R = Math.round;
@@ -79,6 +79,30 @@ eq('TBS-G21-SUBSEQ', 'adj', -(40000 + (90000 - 60000) + (120000 - 100000)));
   const re = 1500000 + 400000 - div, aoci = 20000 - 12000, ts = 3000 * 18;
   eq('TBS-G11-EQUITY', 'cs', cs); eq('TBS-G11-EQUITY', 'apic', apic); eq('TBS-G11-EQUITY', 'div', div); eq('TBS-G11-EQUITY', 're', re);
   eq('TBS-G11-EQUITY', 'aoci', aoci); eq('TBS-G11-EQUITY', 'ts', ts); eq('TBS-G11-EQUITY', 'tot', cs + apic + re + aoci - ts); eq('TBS-G11-EQUITY', 'ci', 400000 - 12000); }
+// Bank reconciliation (sims3)
+{ const bank = 42750 + 5200 - (2150 + 3480 + 990) + 410, book = 40900 - 35 - 1250 + 2060 - 25 + (870 - 780);
+  eq('TBS-IIA-BANKREC', 'bank', bank); eq('TBS-IIA-BANKREC', 'book', book); eq('TBS-IIA-BANKREC', 'bookadj', book - 40900);
+  checks++; if (bank !== book) { fails++; console.log('FAIL bank rec does not tie'); }
+  eq('TBS-IIA-BANKREC', 'ce', book + 300 + 10000); }
+// Revenue allocation
+{ const ssp = [90000, 10000, 50000], tot = ssp.reduce((a, b) => a + b), al = ssp.map(x => 120000 * x / tot);
+  eq('TBS-IIIC-REVENUE', 'hw', al[0]); eq('TBS-IIIC-REVENUE', 'inst', al[1]); eq('TBS-IIIC-REVENUE', 'sup', al[2]);
+  eq('TBS-IIIC-REVENUE', 'rev', R(al[0] + al[1] + al[2] * 10 / 24)); eq('TBS-IIIC-REVENUE', 'cl', R(al[2] * 14 / 24)); }
+// Cash to accrual
+{ const rev = 410000 + (42000 - 30000) + (8000 - 5000), sal = 150000 + (6500 - 4000), rent = 36000 + 3000, sup = 12000 - (3500 - 2000), ins = 9000 - (2400 - 1500);
+  eq('TBS-IE-CASH2ACC', 'rev', rev); eq('TBS-IE-CASH2ACC', 'sal', sal); eq('TBS-IE-CASH2ACC', 'rent', rent); eq('TBS-IE-CASH2ACC', 'sup', sup); eq('TBS-IE-CASH2ACC', 'ins', ins);
+  eq('TBS-IE-CASH2ACC', 'ni', rev - sal - rent - sup - ins - 7000); eq('TBS-IE-CASH2ACC', 'cashni', 410000 - (150000 + 36000 + 12000 + 9000)); }
+// NFP
+{ const rel = 90000, prog = rel + 180000, mg = 60000 + 12000;
+  eq('TBS-IB-NFP', 'rel', rel); eq('TBS-IB-NFP', 'prog', prog); eq('TBS-IB-NFP', 'mg', mg);
+  eq('TBS-IB-NFP', 'wo', 300000 + 50000 + 8000 + 12000 + rel - (prog + mg + 40000)); eq('TBS-IB-NFP', 'wr', 120000 + 200000 - rel); }
+// Blueprint + lessons: every FAR group has a lesson, every item maps to a real group
+{ const CPA = ctx.window.CPA, L = ctx.window.FAR_LESSONS, far = CPA.sections.find(s => s.id === 'FAR');
+  const ids = new Set(far.areas.flatMap(a => a.groups.map(g => g.id)));
+  for (const g of ids) { checks++; if (!L.find(l => l.grp === g)) { fails++; console.log('FAIL no lesson for ' + g); } }
+  for (const l of L) { checks++; if (!ids.has(l.grp) || !l.example || !l.example.steps.length || !l.rules.length) { fails++; console.log('FAIL lesson shape ' + l.grp); } }
+  const fix = { M37: 'III.C', M38: 'I.A', M39: 'I.A', M40: 'I.C' };
+  for (const x of [...SIMS, ...MCQ]) { const g = x.grp || fix[x.id] || CPA.gapGroup[x.gap]; checks++; if (!ids.has(g)) { fails++; console.log('FAIL no group for ' + x.id + ' (' + x.gap + ')'); } } }
 // Structural checks
 for (const s of SIMS) for (const c of s.cells) { if (c.type === 'select') { checks++; if (!c.options.includes(c.answer)) { fails++; console.log(`FAIL ${s.id}.${c.id} answer not in options`); } } }
 const ids = new Set();

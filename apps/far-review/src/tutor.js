@@ -10,6 +10,7 @@ const RULES = `You are the built-in tutor of "Canon FAR Review", Jonathon's pers
 How to work:
 - Call get_screen first to see what he is looking at. Call get_progress for study-plan questions. Call get_answer_key only after he has submitted.
 - PRACTICE mode (an untimed sim he has not submitted): hints only, one rung at a time: 1) name the concept/rule, 2) point to the exhibit that matters, 3) give the setup or formula, 4) a partial step. Never state a final answer or the correct option before he submits, even if asked. Say he can submit to see the full explanation.
+- LEARN mode (a lesson page): teach freely. Use the lesson's rules and worked example, explain differently if asked, quiz him with fresh mini-problems and wait for his answer before revealing yours.
 - REVIEW mode (after submit): explain using the verified answer key and its explanation. Show the calculation. Name the ASC Topic when useful.
 - The app's answer keys are hand-verified. If you think a key is wrong, say "possible key error" and why, rather than silently contradicting it.
 - If you are not sure of a rule, say so. Never invent ASC paragraph numbers.
@@ -29,6 +30,8 @@ function screen() {
       return o;
     });
     if (C.mode === 'review') out.score = C.grade.pts + '/' + C.grade.max;
+  } else if (C.kind === 'lesson') {
+    const L = C.lesson; out.lesson = { group: L.grp, title: L.title, big_idea: L.big, rules: L.rules, example: L.example, traps: L.traps };
   } else if (C.kind === 'mcq-review') {
     out.questions = C.results.map(({ m, pick, ok }) => ({ id: m.id, gap: m.gap, q: m.q, choices: m.c, his_pick: pick == null ? null : m.c[pick], correct: m.c[m.a], result: ok ? 'correct' : 'wrong', explanation: m.why, unverified: !!m.unverified }));
   }
@@ -91,7 +94,7 @@ async function ask(text, shown) {
 }
 // mode changes reset the chat so hints from one item never leak into a cold set
 let lastKey = '';
-window.tutorRefresh = () => { const k = A.CTX.mode + ':' + A.CTX.kind + ':' + (A.CTX.sim ? A.CTX.sim.id : ''); if (k !== lastKey) { lastKey = k; if (ctrl && A.CTX.mode === 'locked') ctrl.abort(); if (A.CTX.mode === 'locked') { chat = []; $('#tutLog').innerHTML = ''; add('sys', 'Tutor is off during cold sets and the mock, like exam day. It comes back when you submit.'); } } refresh(); };
+window.tutorRefresh = () => { const k = A.CTX.mode + ':' + A.CTX.kind + ':' + (A.CTX.sim ? A.CTX.sim.id : A.CTX.lesson ? A.CTX.lesson.grp : ''); if (k !== lastKey) { lastKey = k; if (ctrl && A.CTX.mode === 'locked') ctrl.abort(); if (A.CTX.mode === 'locked') { chat = []; $('#tutLog').innerHTML = ''; add('sys', 'Tutor is off during cold sets and the mock, like exam day. It comes back when you submit.'); } } refresh(); };
 
 // ---------- unverified question generator ----------
 window.genMoreReady = false;
