@@ -63,5 +63,56 @@ window.AUD_SIMS = [
     { id: "e", type: "select", label: "Situation E", options: ["Unmodified opinion on the tax basis, with a paragraph describing the basis", "Adverse opinion because it isn't GAAP", "Qualified opinion", "Disclaimer of opinion"], answer: "Unmodified opinion on the tax basis, with a paragraph describing the basis", explain: "Special purpose framework: opine on that basis and alert readers to it." },
     { id: "f", type: "select", label: "Situation F", options: ["Adverse opinion", "Qualified opinion", "Disclaimer of opinion", "Unmodified opinion with an emphasis-of-matter paragraph"], answer: "Adverse opinion", explain: "Material and pervasive misstatement." }
   ]
+},
+{
+  id: "TBS-AUD-INDEP", gap: "AUD-I.A", grp: "I.A", area: "I Ethics", minutes: 14,
+  title: "Independence: impaired or not?",
+  task: "For each separate situation, decide whether independence is impaired under the rules that apply. Assume a nonissuer audit client unless the situation says issuer.",
+  exhibits: [
+    { name: "Situations", body: `<table class="ex"><tr><td>1</td><td>The engagement partner's spouse owns 100 shares of the client.</td></tr><tr><td>2</td><td>The firm prepares the client's income tax return; management reviews and approves it.</td></tr><tr><td>3</td><td>A staff auditor on the engagement has a car loan from the client bank on normal terms, secured by the car.</td></tr><tr><td>4</td><td>The firm records the client's monthly journal entries. The client's controller (qualified) oversees the work, approves the entries and takes responsibility.</td></tr><tr><td>5</td><td>Same bookkeeping service as #4, but the client is an issuer.</td></tr><tr><td>6</td><td>Fees for last year's audit are still unpaid more than a year after they were billed, when this year's report is issued.</td></tr></table>` }
+  ],
+  cells: [
+    { id: "s1", type: "select", label: "Situation 1", options: ["Impaired", "Not impaired"], answer: "Impaired", explain: "An immediate family member's direct financial interest is attributed to the covered member." },
+    { id: "s2", type: "select", label: "Situation 2", options: ["Not impaired", "Impaired"], answer: "Not impaired", explain: "Tax preparation is allowed when management takes responsibility for the return." },
+    { id: "s3", type: "select", label: "Situation 3", options: ["Not impaired", "Impaired"], answer: "Not impaired", explain: "A secured automobile loan from a financial institution client on normal terms is a permitted loan." },
+    { id: "s4", type: "select", label: "Situation 4", options: ["Not impaired", "Impaired"], answer: "Not impaired", explain: "Nonattest services are OK if a qualified person oversees them and management takes responsibility." },
+    { id: "s5", type: "select", label: "Situation 5", options: ["Impaired", "Not impaired"], answer: "Impaired", explain: "SEC rules bar bookkeeping for issuer audit clients (17 CFR 210.2-01(c)(4))." },
+    { id: "s6", type: "select", label: "Situation 6", options: ["Impaired", "Not impaired"], answer: "Impaired", explain: "Fees unpaid for more than a year before the current report act like a loan to the client (self-interest)." },
+    { id: "threat", type: "select", label: "If the partner's brother were the client's CFO, the main threat is", options: ["Familiarity", "Advocacy", "Self-review", "Adverse interest"], answer: "Familiarity", explain: "A close relative in a key position creates a familiarity threat." }
+  ]
+},
+{
+  id: "TBS-AUD-RISK", gap: "AUD-II.E", grp: "II.E", area: "II Risk", minutes: 15,
+  title: "Audit risk model, assertions and fraud response",
+  task: "You're planning revenue and receivables at Lark Devices. The CFO's bonus depends on hitting a revenue target. Answer each part.",
+  exhibits: [
+    { name: "Risk assessment", body: `<table class="ex"><tr><td>Acceptable audit risk</td><td>5%</td></tr><tr><td>Inherent risk</td><td>100%</td></tr><tr><td>Control risk (controls tested and partly effective)</td><td>50%</td></tr></table><p>Audit risk = inherent risk × control risk × detection risk.</p>` },
+    { name: "Planned procedures", body: `<table class="ex"><tr><td>P1</td><td>Trace shipping documents to recorded sales invoices</td></tr><tr><td>P2</td><td>Confirm receivable balances with customers</td></tr><tr><td>P3</td><td>Compare the allowance with the aging and with cash collected after year-end</td></tr><tr><td>P4</td><td>Examine sales invoices from the last week of December and first week of January for shipping dates</td></tr></table>` }
+  ],
+  cells: [
+    { id: "dr", type: "num", label: "Allowable detection risk (%)", answer: 10, tol: 0.01, explain: "5% ÷ (100% × 50%) = 10%." },
+    { id: "dr2", type: "num", label: "Detection risk if control risk were 100% (%)", answer: 5, tol: 0.01, explain: "5% ÷ (100% × 100%) = 5%: more substantive work." },
+    { id: "p1", type: "select", label: "P1 mainly tests", options: ["Completeness", "Existence", "Valuation", "Cutoff"], answer: "Completeness", explain: "From source documents into the records." },
+    { id: "p2", type: "select", label: "P2 mainly tests", options: ["Existence", "Completeness", "Valuation", "Presentation"], answer: "Existence", explain: "Confirmations show recorded receivables exist." },
+    { id: "p3", type: "select", label: "P3 mainly tests", options: ["Valuation", "Existence", "Completeness", "Rights"], answer: "Valuation", explain: "Collectibility = valuation of receivables." },
+    { id: "p4", type: "select", label: "P4 mainly tests", options: ["Cutoff", "Completeness", "Valuation", "Classification"], answer: "Cutoff", explain: "Sales recorded in the right period." },
+    { id: "tri", type: "select", label: "The CFO's bonus is which fraud triangle element?", options: ["Incentive/pressure", "Opportunity", "Rationalization", "Capability"], answer: "Incentive/pressure", explain: "Pay tied to targets creates pressure." },
+    { id: "resp", type: "select", label: "A good overall response to the revenue fraud risk", options: ["Add unpredictability, such as testing unexpected locations or timing", "Rely more on management inquiry", "Raise materiality", "Shift testing to interim dates"], answer: "Add unpredictability, such as testing unexpected locations or timing", explain: "Unpredictability, skepticism and more experienced staff respond to fraud risk; interim testing and higher materiality go the wrong way." }
+  ]
+},
+{
+  id: "TBS-AUD-CONFIRM", gap: "AUD-III.D", grp: "III.D", area: "III Evidence", minutes: 16,
+  title: "Receivable confirmation exceptions",
+  task: "You sent positive confirmations to five customers selected from a receivables population with a book value of $920,000. Evaluate the results.",
+  exhibits: [
+    { name: "Results", body: `<table class="ex"><tr><th>Customer</th><th>Book</th><th>Reply</th><th>Follow-up found</th></tr><tr><td>A</td><td>$12,000</td><td>$9,000</td><td>Customer mailed $3,000 on Dec 30; client received it Jan 3</td></tr><tr><td>B</td><td>$8,000</td><td>$0</td><td>Invoice dated Dec 28, but goods shipped Jan 2 (FOB shipping point)</td></tr><tr><td>C</td><td>$15,000</td><td>$14,000</td><td>Client billed the wrong price; the customer is right</td></tr><tr><td>D</td><td>$6,000</td><td>No reply after a second request</td><td>—</td></tr><tr><td>E</td><td>$5,000</td><td>$5,500</td><td>Client under-billed by $500; the customer is right</td></tr></table>` }
+  ],
+  cells: [
+    { id: "a", type: "select", label: "Customer A's difference is", options: ["A timing difference, not a misstatement", "A $3,000 overstatement", "A $3,000 understatement", "Fraud"], answer: "A timing difference, not a misstatement", explain: "Payment in transit at year-end; the client's balance was right on Dec 31." },
+    { id: "b", type: "select", label: "Customer B's exception mainly affects", options: ["Cutoff (existence of the receivable and occurrence of the sale)", "Completeness", "Valuation only", "Classification"], answer: "Cutoff (existence of the receivable and occurrence of the sale)", explain: "A January shipment recorded as a December sale." },
+    { id: "d", type: "select", label: "Best alternative procedure for Customer D", options: ["Examine cash received after year-end that applies to the Dec 31 balance", "Send a negative confirmation", "Accept the balance", "Ask the sales manager"], answer: "Examine cash received after year-end that applies to the Dec 31 balance", explain: "Subsequent receipts give strong evidence of existence; then shipping documents if needed." },
+    { id: "mis", type: "num", label: "Net overstatement of receivables in the sample", answer: 8500, tol: 0, explain: "B $8,000 + C $1,000 − E $500 = $8,500. A is a timing difference." },
+    { id: "proj", type: "num", label: "Projected misstatement for the population (ratio of misstatement to sample book value)", answer: 170000, tol: 0, explain: "Sample book value $46,000. $8,500 ÷ $46,000 × $920,000 = $170,000." }
+  ]
 }
 ];

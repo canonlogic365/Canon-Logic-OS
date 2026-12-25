@@ -2,7 +2,7 @@
 // Run: node tests/verify.js   (exit 1 on any mismatch)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['blueprint.js', 'lessons.js', 'sims.js', 'sims2.js', 'sims3.js', 'sims4.js', 'mcq.js', 'mcq2.js', 'mcq3.js', 'mcq4.js', 'reg_lessons.js', 'reg_sims.js', 'reg_mcq.js', 'tcp_lessons.js', 'tcp_sims.js', 'tcp_mcq.js', 'aud_lessons.js', 'aud_sims.js', 'aud_mcq.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
+for (const f of ['blueprint.js', 'lessons.js', 'sims.js', 'sims2.js', 'sims3.js', 'sims4.js', 'mcq.js', 'mcq2.js', 'mcq3.js', 'mcq4.js', 'mcq5.js', 'reg_lessons.js', 'reg_sims.js', 'reg_mcq.js', 'tcp_lessons.js', 'tcp_sims.js', 'tcp_mcq.js', 'aud_lessons.js', 'aud_sims.js', 'aud_mcq.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), ctx);
 const SIMS = ctx.window.FAR_SIMS, MCQ = ctx.window.FAR_MCQ;
 let fails = 0, checks = 0;
 const R = Math.round;
@@ -203,6 +203,8 @@ for (const m of MCQ) {
   const sdr = 2 / 80 * 100; t('TBS-AUD-SAMPLE', 'sdr', sdr); t('TBS-AUD-SAMPLE', 'allow', 7.6 - sdr); t('TBS-AUD-SAMPLE', 'proj', 3000 / 150000 * 4500000);
   checks++; if (!(7.6 > 5)) { fails++; console.log('FAIL sample rely'); }
   const items = [85000, 70000, 60000, 6000, -15000].filter(x => Math.abs(x) >= 10000); t('TBS-AUD-MISSTATE', 'acc', items.length); t('TBS-AUD-MISSTATE', 'tot', items.reduce((a, b) => a + b, 0)); t('TBS-AUD-MISSTATE', 'fact', 85000 - 15000);
+  t('TBS-AUD-RISK', 'dr', 0.05 / (1 * 0.5) * 100); t('TBS-AUD-RISK', 'dr2', 0.05 / (1 * 1) * 100);
+  { const mis = 8000 + (15000 - 14000) - (5500 - 5000), sbv = 12000 + 8000 + 15000 + 6000 + 5000; t('TBS-AUD-CONFIRM', 'mis', mis); t('TBS-AUD-CONFIRM', 'proj', mis / sbv * 920000); }
   const aud = ctx.window.CPA.sections.find(s => s.id === 'AUD'), ids = new Set(aud.areas.flatMap(a => a.groups.map(g => g.id)));
   checks++; if (ids.size !== 27) { fails++; console.log('FAIL AUD should have 27 groups, has ' + ids.size); }
   for (const g of ids) { checks++; if (!AL.find(l => l.grp === g)) { fails++; console.log('FAIL no AUD lesson for ' + g); } }
