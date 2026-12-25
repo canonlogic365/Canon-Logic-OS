@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.10.2 (2026-12-25)
+
+- The home screen page is public, so its built-in fallback data is now sanitized by `home/build.py`: no thread history (sessions snapshot is empty), no to-do lists, no `data`/`notes`/`source` fields, neutral text for private apps. Live data still loads for the owner through the files capability.
+- Build: `python3 home/build.py /mnt/project-files/canon-os/registry.json home/index.html`.
+
 ## v0.10.1 (2026-12-25)
 
 - Canon CPA Review (was FAR Review; now FAR, REG, TCP, AUD) and Canon Motion in the School zone.
