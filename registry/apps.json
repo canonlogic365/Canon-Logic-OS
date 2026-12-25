@@ -1,7 +1,7 @@
 {
   "schema": "canon-os.registry/0.2",
-  "updated": "2026-12-20T21:59:07Z",
-  "updated_by": "claude (home screen thread, Claude-native relink)",
+  "updated": "2026-12-25T04:29:44Z",
+  "updated_by": "claude (home screen thread: CPA Review + Canon Motion versions)",
   "notes": "Live registry for Canon Logic OS. The home screen reads this file. Claude threads edit it directly; a snapshot is committed to github.com/canonlogic365/Canon-Logic-OS (registry/apps.json) with each release. Fields marked guess:true were inferred by Claude and need Jonathon to confirm.",
   "apps": [
     {
@@ -89,6 +89,19 @@
       "guess": false
     },
     {
+      "id": "learning-lab",
+      "name": "Canon Learning Lab",
+      "group": "Life",
+      "purpose": "Grade 3 and 4 TEKS math and science: fresh printable sheets, photo grading, weak-spot tracking.",
+      "status": "active",
+      "link": "https://claude.ai/artifact/1hs9hCFykAfFm4rnYxhn5m",
+      "data": "Private to your Claude account (artifact db, data/users). Photos are not kept.",
+      "repo": null,
+      "platform": "claude",
+      "guess": false,
+      "folder": "Kids' learning"
+    },
+    {
       "id": "learning-library",
       "name": "Canon Learning Library",
       "group": "Life",
@@ -170,10 +183,10 @@
       "id": "foodspace",
       "name": "Food Space",
       "group": "Life",
-      "purpose": "Kitchen app run in Claude: versioned recipe vault, Claude Kitchen (ideas, use what I have, paste a recipe), Tune with Claude from cook notes, cook mode with timers, thermometer gates, read-aloud and ask-while-cooking, cook log with rating ladder.",
+      "purpose": "Cozy kitchen app run in Claude: step-by-step recipes with a photo beside every step, versioned recipe vault, meal plan, shopping list and pantry, macros per serving, family scores, recipes from top chef sites, Claude Kitchen and Tune, cook mode with timers and thermometer gates.",
       "status": "active",
       "link": "https://claude.ai/artifact/TfPmbfMppKXRpzPwxgeRBd",
-      "data": "Your Claude account (artifact db, private per person); photos in artifact assets; backup export/import",
+      "data": "Your Claude account (artifact db, private per person); photos in artifact assets (generated on the NucBox via Codex, or drawn by Claude); backup export/import",
       "repo": "canonlogic365/FoodSpace-",
       "platform": "claude-artifact",
       "guess": false,
@@ -299,15 +312,28 @@
     },
     {
       "id": "far-review",
-      "name": "Canon FAR Review",
+      "name": "Canon CPA Review",
       "group": "School",
-      "purpose": "CPA FAR practice: task-based sims, MCQ bank, daily cold review, mock testlet, error log, and a built-in Claude tutor (hints only during sims).",
+      "purpose": "CPA exam practice for FAR, REG, TCP and AUD: task-based sims, MCQ bank, daily cold review, mock testlets, error log, and a built-in Claude tutor (hints only during sims).",
       "status": "active",
       "link": "https://claude.ai/artifact/NrY8A6J4SobcRVCLK687o2",
       "data": "Your Claude account (artifact db, synced progress). NucBox copy: Canon\\far-review\\index.html.",
       "platform": "claude-artifact",
       "source": "PR 7 (apps/far-review)",
-      "guess": false
+      "guess": false,
+      "version": "v0.7"
+    },
+    {
+      "id": "canon-motion",
+      "name": "Canon Motion",
+      "group": "School",
+      "purpose": "A movement book you can move: drag a 3D body and see which bones turn and which muscles work. Elbow, shoulder, spine, hip, knee and ankle.",
+      "status": "active",
+      "link": "https://claude.ai/artifact/BdbCaUnhtHYdSiSQutj6EC",
+      "data": "None saved. Source: project files canon-os/apps/canon-motion.",
+      "platform": "claude-artifact",
+      "guess": false,
+      "version": "v0.4"
     },
     {
       "id": "tax-guide",
@@ -407,7 +433,7 @@
     {
       "slot": "school",
       "label": "School",
-      "verb": "Masterclass set, then FAR review",
+      "verb": "Masterclass set, then CPA review",
       "app": "classroom",
       "also": "far-review"
     },

@@ -1721,6 +1721,14 @@
               badges.appendChild(platBadge);
             }
 
+            if (app.version && /^v?\d[\w.\-]{0,15}$/.test(String(app.version))) {
+              const verBadge = document.createElement("span");
+              verBadge.className = "badge badge-platform badge-version";
+              verBadge.textContent = String(app.version).charAt(0) === "v" ? String(app.version) : "v" + app.version;
+              verBadge.title = "Latest version (from the registry)";
+              badges.appendChild(verBadge);
+            }
+
             if (app.guess === true) {
               const guessBadge = document.createElement("span");
               guessBadge.className = "badge badge-guess";

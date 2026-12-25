@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.10.1 (2026-12-25)
+
+- Canon CPA Review (was FAR Review; now FAR, REG, TCP, AUD) and Canon Motion in the School zone.
+- Optional `version` field on apps, shown as a badge on the tile.
+
 ## v0.10 (2026-12-20): Claude-native relink
 
 - New **School** zone (Masterclass Classroom + Canon FAR Review) and **Website** zone (public site, Canon Lab, public Tax Guide tester, Canon Spark, Verba Detect page).
